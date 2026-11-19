@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Projet ---
+*.joblib
+*.parquet
+*.ova
+*.vmdk
+*.mp4
+.env
