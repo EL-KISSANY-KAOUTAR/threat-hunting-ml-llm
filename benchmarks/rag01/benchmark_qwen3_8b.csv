@@ -1,0 +1,25 @@
+﻿modele,scenario_id,scenario,mitre_attendu,reponse,temps_secondes,tokens_generes,pic_vram_gio
+Qwen3-8B-NF4,SOC-01,PowerShell suspect,T1059.001,"1. Résumé : Un processus PowerShell a été lancé depuis Word, avec une commande encodée, ce qui soulève des inquiétudes. L'origine du processus est suspecte.  
+2. Indicateurs suspects :  
+   - Exécution de PowerShell avec commande encodée.  
+   - Processus parent Word (winword.exe).  
+   - Sévérité élevée détectée par Wazuh.  
+3. Techniques MITRE potentielles :  
+   - T1059 : Command and Scripting Interpreter (PowerShell).  
+   - T1086 : PowerShell with encoded command.  
+   - T1085 : Process injection (via process parent).  
+4. Vérifications recommandées :  
+   - Analyser la commande encodée pour identifier le payload.  
+   - Vérifier l'historique d'exécution de winword.exe.  
+   - Examiner les logs de sécurité pour des activités anormales.  
+5. Conclusion : La source et la nature de la commande encodée restent à confirmer.",24.71,236,9.18
+Qwen3-8B-NF4,SOC-02,Brute force SSH,T1110,"1. Résumé : 45 échecs de connexion SSH en 2 minutes sur l'hôte SRV-LINUX01 ciblant le compte admin depuis une IP source inconnue.  
+2. Indicateurs suspects : 45 échecs SSH en 2 minutes, compte admin ciblé, IP source 192.0.2.25.  
+3. Techniques MITRE potentielles : T1110 (Brute Force), T1095 (SSH Brute Force), T1053 (Credential Dumping).  
+4. Vérifications recommandées : Analyser les logs d'authentification, vérifier les connexions SSH récentes, examiner les logs de l'IP source.  
+5. Conclusion : Ce qui reste à confirmer est la nature des échecs (brute force, attaque automatisée, etc.) et la provenance de l'IP source.",15.76,207,9.18
+Qwen3-8B-NF4,SOC-03,Reconnaissance réseau,T1046,"1. Résumé : L'hôte SRV-WEB01 a contacté 35 ports TCP en 20 secondes depuis l'IP 198.51.100.20. Cette activité pourrait indiquer une exploration active ou une fuite de données.  
+2. Indicateurs suspects : 35 ports TCP contactés en 20 secondes, IP source inconnue, activité intensive en courte période.  
+3. Techniques MITRE potentielles : T1046 (Exploitation de vulnérabilités), T1040 (Scan de ports), T1012 (Recherche de vulnérabilités).  
+4. Vérifications recommandées : Vérifier les logs d'application pour des connexions anormales, analyser le trafic réseau pour des protocoles suspects, vérifier les vulnérabilités des ports ouverts.  
+5. Conclusion : L'activité intensive sur 35 ports en courte période reste à confirmer comme une exploration ou une fuite de données.",18.19,235,9.18
