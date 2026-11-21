@@ -229,3 +229,4 @@ __marimo__/
 *.vmdk
 *.mp4
 .env
+/data/raw/enterprise-attack-20.1.json
