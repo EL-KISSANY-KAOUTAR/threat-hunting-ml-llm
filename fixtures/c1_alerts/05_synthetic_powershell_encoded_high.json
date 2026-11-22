@@ -1,0 +1,89 @@
+{
+  "agent": {
+    "ip": "192.168.174.146",
+    "name": "SOC-ENDPOINT",
+    "id": "001"
+  },
+  "manager": {
+    "name": "ubuntu2204"
+  },
+  "data": {
+    "win": {
+      "eventdata": {
+        "originalFileName": "PowerShell.EXE",
+        "image": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+        "product": "Microsoft® Windows® Operating System",
+        "parentProcessGuid": "{b16e4c4d-f30a-6b01-2b01-000000000600}",
+        "description": "Windows PowerShell",
+        "logonGuid": "{b16e4c4d-f2b9-6b01-24d7-010000000000}",
+        "parentCommandLine": "cmd.exe /c fixture",
+        "processGuid": "{b16e4c4d-f30a-6b01-2d01-000000000600}",
+        "logonId": "0x1d724",
+        "parentProcessId": "10940",
+        "processId": "10968",
+        "currentDirectory": "C:\\\\WINDOWS",
+        "utcTime": "2026-11-26 10:03:11.900",
+        "hashes": "SHA256=2B335DE3C724DDB63A4D14E57C8F5A742A87C1D07A41BE0EBAAC4E32A693D153",
+        "parentImage": "C:\\\\Windows\\\\System32\\\\cmd.exe",
+        "company": "Microsoft Corporation",
+        "commandLine": "powershell.exe -NoProfile -EncodedCommand VwByAGkAdABlAC0ASABvAHMAdAAgACcAZgBpAHgAdAB1AHIAZQAnAA==",
+        "integrityLevel": "Medium",
+        "fileVersion": "10.0.26100.7920 (WinBuild.160101.0800)",
+        "user": "WIN11-AGENT\\\\analyst",
+        "terminalSessionId": "1",
+        "parentUser": "WIN11-AGENT\\\\analyst"
+      },
+      "system": {
+        "eventID": "1",
+        "keywords": "0x8000000000000000",
+        "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+        "level": "4",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "opcode": "0",
+        "message": "[FIXTURE SYNTHETIQUE] Process Create",
+        "version": "5",
+        "systemTime": "2026-11-26T10:03:11.9000000Z",
+        "eventRecordID": "374968",
+        "threadID": "2384",
+        "computer": "WIN11-AGENT",
+        "task": "1",
+        "processID": "4020",
+        "severityValue": "INFORMATION",
+        "providerName": "Microsoft-Windows-Sysmon"
+      }
+    }
+  },
+  "rule": {
+    "firedtimes": 1,
+    "mail": false,
+    "level": 12,
+    "description": "[FIXTURE SYNTHETIQUE] PowerShell executed with an encoded command",
+    "groups": [
+      "sysmon",
+      "sysmon_eid1_detections",
+      "windows"
+    ],
+    "mitre": {
+      "technique": [
+        "PowerShell"
+      ],
+      "id": [
+        "T1059.001"
+      ],
+      "tactic": [
+        "Execution"
+      ]
+    },
+    "id": "999001"
+  },
+  "decoder": {
+    "name": "windows_eventchannel"
+  },
+  "input": {
+    "type": "log"
+  },
+  "@timestamp": "2026-11-26T10:03:12.000Z",
+  "location": "EventChannel",
+  "id": "1795300000.000001",
+  "timestamp": "2026-11-26T10:03:12.000+0000"
+}

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "C3_dataset_row_v1",
+  "title": "C3 - Ligne du jeu de donnees ML (v1)",
+  "description": "Une ligne de data/dataset_v1.parquet (ou .csv) : une alerte C1 aplatie, rapprochee de la verite terrain C2. Producteur : E2 (build_dataset.py). Consommateurs : E3 (ML supervise), E4 (ML non supervise). En CSV, les listes sont ecrites separees par ';' et une cellule vide signifie null.",
+  "type": "object",
+  "required": [
+    "alert_id", "timestamp", "agent_name", "rule_id", "rule_level", "rule_description",
+    "rule_groups", "mitre_ids", "event_id", "command_line", "image", "parent_image", "user",
+    "run_id", "campaign", "label_gt", "a1_class", "split"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "alert_id": { "description": "= C1.id", "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "timestamp": {
+      "description": "= C1.timestamp (UTC).",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|[+-]\\d{2}:?\\d{2})$"
+    },
+    "agent_name": { "description": "= C1.agent.name", "type": "string", "minLength": 1 },
+    "rule_id": { "description": "= C1.rule.id", "type": "string" },
+    "rule_level": {
+      "description": "= C1.rule.level (RuleLevel). Inclus dans le protocole A, exclu du protocole B.",
+      "type": "integer", "minimum": 0, "maximum": 16
+    },
+    "rule_description": { "type": "string" },
+    "rule_groups": { "type": "array", "items": { "type": "string" } },
+    "mitre_ids": {
+      "description": "= C1.rule.mitre.id, liste vide si absent.",
+      "type": "array",
+      "items": { "type": "string", "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$" }
+    },
+    "event_id": { "description": "= C1.data.win.system.eventID, null pour Linux.", "type": ["string", "null"] },
+    "command_line": {
+      "description": "= C1.data.win.eventdata.commandLine (barres obliques normalisees), null si absent.",
+      "type": ["string", "null"]
+    },
+    "image": { "type": ["string", "null"] },
+    "parent_image": { "type": ["string", "null"] },
+    "user": { "type": ["string", "null"] },
+    "run_id": {
+      "description": "Execution C2 dont la fenetre (host + start_utc..end_utc) contient l'alerte ; null si aucune.",
+      "type": ["string", "null"]
+    },
+    "campaign": { "type": ["integer", "null"] },
+    "label_gt": {
+      "description": "Etiquette de verite terrain : attack / benign (alerte dans la fenetre d'une execution C2), unlabeled (hors de toute fenetre : exclue de l'entrainement supervise).",
+      "type": "string",
+      "enum": ["attack", "benign", "unlabeled"]
+    },
+    "a1_class": {
+      "description": "Classe facon article A1, derivee de rule_level : low = 0-6, medium = 7-11, high = 12+. Seuils alignes sur les categories du tableau de bord Wazuh (Low 0-6, Medium 7-11, High 12-14, Critical 15+ ; High et Critical regroupes). A ne JAMAIS utiliser comme caracteristique.",
+      "type": "string",
+      "enum": ["low", "medium", "high"]
+    },
+    "split": {
+      "description": "Affectation : train / test (selon le protocole) ; validation = campagne V ; unassigned avant decoupage.",
+      "type": "string",
+      "enum": ["train", "test", "validation", "unassigned"]
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "label_gt": { "enum": ["attack", "benign"] } } },
+      "then": { "properties": { "run_id": { "type": "string" }, "campaign": { "type": "integer" } } }
+    }
+  ]
+}

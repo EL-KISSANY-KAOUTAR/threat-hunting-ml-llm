@@ -1,0 +1,3 @@
+run_id,campaign,scenario_id,mitre_id,host,start_utc,end_utc,kind,operator,notes
+R-010,1,S03,,SOC-ENDPOINT,2026-11-26T11:02:00+01:00,2026-11-26T11:05:00+01:00,attack,E1,ERREURS : heure locale (+01:00) et technique manquante pour une attaque
+R-011,1,S04,T1053.005,SOC-ENDPOINT,2026-11-26T10:10:00Z,2026-11-26T10:05:00Z,attack,E1,ERREUR : fin avant le debut

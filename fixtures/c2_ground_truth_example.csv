@@ -1,0 +1,4 @@
+run_id,campaign,scenario_id,mitre_id,host,start_utc,end_utc,kind,operator,notes
+R-001,1,S03,T1059.001,SOC-ENDPOINT,2026-11-26T10:02:00Z,2026-11-26T10:05:00Z,attack,E1,PowerShell encodee (Atomic Red Team) - exemple fictif
+R-002,1,S06,T1110.001,ubuntu2204,2026-11-26T10:20:00Z,2026-11-26T10:22:00Z,attack,E1,10 echecs SSH (test J1) - exemple fictif
+R-003,1,B01,,SOC-ENDPOINT,2026-11-26T10:30:00Z,2026-11-26T11:00:00Z,benign,script,Generateur d'activite normale - exemple fictif

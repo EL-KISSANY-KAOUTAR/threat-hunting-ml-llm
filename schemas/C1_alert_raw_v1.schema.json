@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "C1_alert_raw_v1",
+  "title": "C1 - Alerte Wazuh brute (v1)",
+  "description": "Une alerte telle qu'elle est stockee dans l'indexeur Wazuh (index wazuh-alerts-4.x-*, champ _source) ou dans /var/ossec/logs/alerts/alerts.json. Producteur : Wazuh (labo E1/E2). Consommateurs : service ML (E4), constructeur du jeu de donnees (E2), copilote (E5), interface (E2). Wazuh ajoute beaucoup d'autres champs (pci_dss, gdpr...) : ils sont acceptes mais non garantis.",
+  "type": "object",
+  "required": ["id", "timestamp", "agent", "manager", "rule", "decoder", "location"],
+  "properties": {
+    "id": {
+      "description": "Identifiant unique de l'alerte attribue par Wazuh (ex. 1795287085.843106). C'est la cle de jointure avec C3, C4 et C5.",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "timestamp": {
+      "description": "Heure de l'alerte en UTC. Format reel Wazuh : 2026-11-21T18:51:25.824+0000 (et non ...Z).",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|[+-]\\d{2}:?\\d{2})$"
+    },
+    "@timestamp": {
+      "description": "Copie de l'heure ajoutee par l'indexeur, au format ...Z. Facultatif : utiliser 'timestamp'.",
+      "type": "string"
+    },
+    "agent": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": {
+          "description": "000 = le serveur Wazuh lui-meme ; 001 = SOC-ENDPOINT.",
+          "type": "string",
+          "pattern": "^[0-9]{3,}$"
+        },
+        "name": {
+          "description": "Nom de l'agent Wazuh. C'EST CE NOM qui sert au rapprochement avec la verite terrain (C2.host), pas le nom Windows (data.win.system.computer).",
+          "type": "string",
+          "minLength": 1
+        },
+        "ip": {
+          "description": "Absent pour l'agent 000 (serveur).",
+          "type": "string"
+        }
+      }
+    },
+    "manager": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "required": ["id", "level", "description", "groups"],
+      "properties": {
+        "id": {
+          "description": "Identifiant de la regle Wazuh, sous forme de TEXTE (ex. \"60106\").",
+          "type": "string",
+          "minLength": 1
+        },
+        "level": {
+          "description": "Niveau de la regle (RuleLevel). ATTENTION : risque de fuite si les etiquettes en derivent (voir protocoles A/B et ML-11).",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "description": { "type": "string", "minLength": 1 },
+        "groups": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "firedtimes": { "type": "integer", "minimum": 0 },
+        "mitre": {
+          "description": "FACULTATIF : present seulement si la regle est associee a MITRE ATT&CK. Une technique MITRE n'est pas une preuve d'attaque.",
+          "type": "object",
+          "required": ["id"],
+          "properties": {
+            "id": {
+              "type": "array",
+              "items": { "type": "string", "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$" },
+              "minItems": 1
+            },
+            "tactic": { "type": "array", "items": { "type": "string" } },
+            "technique": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "decoder": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "parent": { "type": "string" }
+      }
+    },
+    "location": {
+      "description": "Source du journal : EventChannel (Windows), journald (Linux), wazuh-monitord...",
+      "type": "string"
+    },
+    "full_log": {
+      "description": "Ligne de journal brute. Presente pour Linux, generalement absente pour Windows EventChannel.",
+      "type": "string"
+    },
+    "data": {
+      "description": "Contenu decode. Pour Windows : data.win.system (eventID, channel, computer...) et data.win.eventdata (commandLine, image, parentImage, user... pour Sysmon). ATTENTION : Wazuh double les barres obliques dans les chemins Windows (C:\\\\Windows) ; normaliser avant d'utiliser comme caracteristique.",
+      "type": "object",
+      "properties": {
+        "win": {
+          "type": "object",
+          "properties": {
+            "system": {
+              "type": "object",
+              "properties": {
+                "eventID": {
+                  "description": "Numero d'evenement Windows ou Sysmon, sous forme de TEXTE (ex. \"1\", \"4624\").",
+                  "type": "string",
+                  "pattern": "^[0-9]+$"
+                },
+                "channel": { "type": "string" },
+                "computer": {
+                  "description": "Nom Windows de la machine (ex. WIN11-AGENT). Ne pas utiliser pour le rapprochement : utiliser agent.name.",
+                  "type": "string"
+                },
+                "providerName": { "type": "string" },
+                "systemTime": { "type": "string" }
+              }
+            },
+            "eventdata": {
+              "type": "object",
+              "properties": {
+                "commandLine": { "type": "string" },
+                "image": { "type": "string" },
+                "parentImage": { "type": "string" },
+                "parentCommandLine": { "type": "string" },
+                "user": { "type": "string" },
+                "utcTime": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

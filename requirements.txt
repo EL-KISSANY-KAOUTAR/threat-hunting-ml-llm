@@ -1,0 +1,5 @@
+jsonschema>=4.18
+pytest>=7
+# facultatif, seulement pour valider des fichiers .parquet :
+# pandas>=2
+# pyarrow>=14

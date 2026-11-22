@@ -1,0 +1,92 @@
+{
+  "agent": {
+    "ip": "192.168.174.146",
+    "name": "SOC-ENDPOINT",
+    "id": "001"
+  },
+  "manager": {
+    "name": "ubuntu2204"
+  },
+  "data": {
+    "win": {
+      "eventdata": {
+        "originalFileName": "CONHOST.EXE",
+        "image": "C:\\\\Windows\\\\System32\\\\conhost.exe",
+        "product": "Microsoft® Windows® Operating System",
+        "parentProcessGuid": "{b16e4c4d-f30a-6b01-2b01-000000000600}",
+        "description": "Console Window Host",
+        "logonGuid": "{b16e4c4d-f2b9-6b01-24d7-010000000000}",
+        "parentCommandLine": "\\\"C:\\\\Windows\\\\System32\\\\cmd.exe\\\" /q /c rmdir /s /q \\\"C:\\\\Users\\\\analyst\\\\AppData\\\\Local\\\\Microsoft\\\\OneDrive\\\\25.087.0506.0001\\\"",
+        "processGuid": "{b16e4c4d-f30a-6b01-2d01-000000000600}",
+        "logonId": "0x1d724",
+        "parentProcessId": "10940",
+        "processId": "10968",
+        "currentDirectory": "C:\\\\WINDOWS",
+        "utcTime": "2026-11-21 19:37:46.233",
+        "hashes": "SHA256=2B335DE3C724DDB63A4D14E57C8F5A742A87C1D07A41BE0EBAAC4E32A693D153",
+        "parentImage": "C:\\\\Windows\\\\System32\\\\cmd.exe",
+        "company": "Microsoft Corporation",
+        "commandLine": "\\\\??\\\\C:\\\\WINDOWS\\\\system32\\\\conhost.exe 0xffffffff -ForceV1",
+        "integrityLevel": "Medium",
+        "fileVersion": "10.0.26100.7920 (WinBuild.160101.0800)",
+        "user": "WIN11-AGENT\\\\analyst",
+        "terminalSessionId": "1",
+        "parentUser": "WIN11-AGENT\\\\analyst"
+      },
+      "system": {
+        "eventID": "1",
+        "keywords": "0x8000000000000000",
+        "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+        "level": "4",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "opcode": "0",
+        "message": "\"Process Create:\r\nRuleName: -\r\nUtcTime: 2026-11-21 19:37:46.233\r\nProcessGuid: {b16e4c4d-f30a-6b01-2d01-000000000600}\r\nProcessId: 10968\r\nImage: C:\\Windows\\System32\\conhost.exe\r\nFileVersion: 10.0.26100.7920 (WinBuild.160101.0800)\r\nDescription: Console Window Host\r\nProduct: Microsoft® Windows® Operating System\r\nCompany: Microsoft Corporation\r\nOriginalFileName: CONHOST.EXE\r\nCommandLine: \\??\\C:\\WINDOWS\\system32\\conhost.exe 0xffffffff -ForceV1\r\nCurrentDirectory: C:\\WINDOWS\r\nUser: WIN11-AGENT\\analyst\r\nLogonGuid: {b16e4c4d-f2b9-6b01-24d7-010000000000}\r\nLogonId: 0x1D724\r\nTerminalSessionId: 1\r\nIntegrityLevel: Medium\r\nHashes: SHA256=2B335DE3C724DDB63A4D14E57C8F5A742A87C1D07A41BE0EBAAC4E32A693D153\r\nParentProcessGuid: {b16e4c4d-f30a-6b01-2b01-000000000600}\r\nParentProcessId: 10940\r\nParentImage: C:\\Windows\\System32\\cmd.exe\r\nParentCommandLine: \"C:\\Windows\\System32\\cmd.exe\" /q /c rmdir /s /q \"C:\\Users\\analyst\\AppData\\Local\\Microsoft\\OneDrive\\25.087.0506.0001\"\r\nParentUser: WIN11-AGENT\\analyst\"",
+        "version": "5",
+        "systemTime": "2026-11-21T19:37:46.2406683Z",
+        "eventRecordID": "374968",
+        "threadID": "2384",
+        "computer": "WIN11-AGENT",
+        "task": "1",
+        "processID": "4020",
+        "severityValue": "INFORMATION",
+        "providerName": "Microsoft-Windows-Sysmon"
+      }
+    }
+  },
+  "rule": {
+    "firedtimes": 3,
+    "mail": false,
+    "level": 3,
+    "description": "Suspicious Windows cmd shell execution",
+    "groups": [
+      "sysmon",
+      "sysmon_eid1_detections",
+      "windows"
+    ],
+    "mitre": {
+      "technique": [
+        "Account Discovery",
+        "Windows Command Shell"
+      ],
+      "id": [
+        "T1087",
+        "T1059.003"
+      ],
+      "tactic": [
+        "Discovery",
+        "Execution"
+      ]
+    },
+    "id": "92032"
+  },
+  "decoder": {
+    "name": "windows_eventchannel"
+  },
+  "input": {
+    "type": "log"
+  },
+  "@timestamp": "2026-11-21T19:37:47.401Z",
+  "location": "EventChannel",
+  "id": "1795289867.3791457",
+  "timestamp": "2026-11-21T19:37:47.401+0000"
+}

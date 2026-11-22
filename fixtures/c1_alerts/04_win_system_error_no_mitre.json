@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "ip": "192.168.174.146",
+    "name": "SOC-ENDPOINT",
+    "id": "001"
+  },
+  "manager": {
+    "name": "ubuntu2204"
+  },
+  "data": {
+    "win": {
+      "eventdata": {
+        "updateType": "SBAT",
+        "hResult": "-2147020471"
+      },
+      "system": {
+        "eventID": "1796",
+        "keywords": "0x8000000000000000",
+        "providerGuid": "{7d5387b0-cbe0-11da-a94d-0800200c9a66}",
+        "level": "2",
+        "channel": "System",
+        "opcode": "0",
+        "message": "\"La mise à jour du démarrage sécurisé n'a pas pu mettre à jour SBAT en raison de l'erreur Le démarrage sécurisé n’est pas activé sur cet ordinateur.. Pour plus d'informations, consultez https://go.microsoft.com/fwlink/?linkid=2169931\"",
+        "version": "3",
+        "systemTime": "2026-11-21T19:41:27.9799473Z",
+        "eventRecordID": "601",
+        "threadID": "7792",
+        "computer": "WIN11-AGENT",
+        "task": "0",
+        "processID": "7572",
+        "severityValue": "ERROR",
+        "providerName": "Microsoft-Windows-TPM-WMI"
+      }
+    }
+  },
+  "rule": {
+    "firedtimes": 3,
+    "mail": false,
+    "level": 5,
+    "description": "Windows System error event",
+    "groups": [
+      "windows",
+      "windows_system",
+      "system_error"
+    ],
+    "id": "61102",
+    "gpg13": [
+      "4.3"
+    ],
+    "gdpr": [
+      "IV_35.7.d"
+    ]
+  },
+  "decoder": {
+    "name": "windows_eventchannel"
+  },
+  "input": {
+    "type": "log"
+  },
+  "@timestamp": "2026-11-21T19:41:29.270Z",
+  "location": "EventChannel",
+  "id": "1795290089.3841566",
+  "timestamp": "2026-11-21T19:41:29.270+0000"
+}

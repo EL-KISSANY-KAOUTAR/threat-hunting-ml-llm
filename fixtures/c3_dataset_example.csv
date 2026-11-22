@@ -1,0 +1,4 @@
+alert_id,timestamp,agent_name,rule_id,rule_level,rule_description,rule_groups,mitre_ids,event_id,command_line,image,parent_image,user,run_id,campaign,label_gt,a1_class,split
+1795300000.000001,2026-11-26T10:03:12.000+0000,SOC-ENDPOINT,999001,12,[FIXTURE SYNTHETIQUE] PowerShell executed with an encoded command,sysmon;sysmon_eid1_detections;windows,T1059.001,1,powershell.exe -NoProfile -EncodedCommand VwByAGkAdABlAC0ASABvAHMAdAAgACcAZgBpAHgAdAB1AHIAZQAnAA==,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,C:\Windows\System32\cmd.exe,WIN11-AGENT\analyst,R-001,1,attack,high,unassigned
+1795289943.3823681,2026-11-21T19:39:03.600+0000,SOC-ENDPOINT,60106,3,Windows Logon Success,windows;windows_security;authentication_success,T1078,4624,,,,,,,unlabeled,low,unassigned
+1795290089.3841566,2026-11-21T19:41:29.270+0000,SOC-ENDPOINT,61102,5,Windows System error event,windows;windows_system;system_error,,1796,,,,,,,unlabeled,low,unassigned
