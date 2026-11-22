@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "C2_ground_truth_v1",
+  "title": "C2 - Ligne de verite terrain (v1)",
+  "description": "Une ligne du fichier data/ground_truth.csv : une execution d'un scenario (attaque simulee ou activite normale). Producteur : E1 (Khadija) et le generateur d'activite normale (E4). Consommateur : constructeur du jeu de donnees (E2). Format CSV, separateur virgule, encodage UTF-8. TOUTES LES HEURES EN UTC.",
+  "type": "object",
+  "required": ["run_id", "campaign", "scenario_id", "mitre_id", "host", "start_utc", "end_utc", "kind", "operator"],
+  "properties": {
+    "run_id": {
+      "description": "Identifiant unique de l'execution (ex. R-007).",
+      "type": "string",
+      "pattern": "^R-[0-9]{3,}$"
+    },
+    "campaign": {
+      "description": "Numero de campagne : 1, 2, 3 pour l'apprentissage ; 99 pour la campagne de validation V.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "scenario_id": {
+      "description": "Identifiant du scenario dans data/scenarios.yaml (ex. S03), ou B01, B02... pour l'activite normale.",
+      "type": "string",
+      "pattern": "^(S|B)[0-9]{2,}$"
+    },
+    "mitre_id": {
+      "description": "Technique ATT&CK simulee. Vide (null) pour une activite normale.",
+      "type": ["string", "null"],
+      "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$"
+    },
+    "host": {
+      "description": "DOIT etre egal a agent.name dans Wazuh (ex. SOC-ENDPOINT), pas au nom Windows (WIN11-AGENT).",
+      "type": "string",
+      "minLength": 1
+    },
+    "start_utc": {
+      "description": "Debut de l'execution en UTC (finir par Z ou +00:00). Ex. 2026-11-26T10:02:00Z",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|\\+00:?00)$"
+    },
+    "end_utc": {
+      "description": "Fin de l'execution en UTC. Doit etre posterieure a start_utc (verifie par validate.py).",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|\\+00:?00)$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["attack", "benign"]
+    },
+    "operator": {
+      "description": "Qui a lance l'execution (E1, E4, script...).",
+      "type": "string",
+      "minLength": 1
+    },
+    "notes": {
+      "type": ["string", "null"]
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "attack" } } },
+      "then": { "properties": { "mitre_id": { "type": "string" } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "benign" } } },
+      "then": { "properties": { "mitre_id": { "type": "null" } } }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "C4_ml_alert_v1",
+  "title": "C4 - Alerte enrichie par le ML (v1)",
+  "description": "Document ecrit par le service ML (E4, ml/worker.py) dans l'index ml-alerts, un par alerte C1. Consommateurs : service copilote (E4/E5), interface (E2). Le verdict ML s'ajoute a la preuve sans la remplacer : l'alerte C1 originale reste consultable via alert_id.",
+  "type": "object",
+  "required": [
+    "alert_id", "alert_timestamp", "agent_name", "model_version",
+    "rf_label", "rf_proba", "dbscan_cluster", "dbscan_noise",
+    "route_to_copilot", "status", "error_msg", "created_at"
+  ],
+  "properties": {
+    "alert_id": { "description": "= C1.id (cle de jointure, unique : pas de doublon).", "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "alert_timestamp": { "description": "= C1.timestamp", "type": "string" },
+    "agent_name": { "description": "= C1.agent.name", "type": "string" },
+    "model_version": { "description": "Ex. rf_smoke, rf_v1 (voir la fiche du modele).", "type": "string", "minLength": 1 },
+    "rf_label": { "description": "Classe predite par le Random Forest ; null si status = error.", "type": ["string", "null"] },
+    "rf_proba": { "description": "Probabilite de la classe predite.", "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "dbscan_cluster": { "description": "Numero de groupe DBSCAN ; -1 = bruit.", "type": ["integer", "null"], "minimum": -1 },
+    "dbscan_noise": {
+      "description": "true si DBSCAN classe l'alerte comme bruit (point isole). Isole ne veut pas dire attaque. Aucun score composite RF + DBSCAN n'est defini.",
+      "type": ["boolean", "null"]
+    },
+    "route_to_copilot": { "description": "true si l'alerte doit etre envoyee au copilote.", "type": "boolean" },
+    "status": { "type": "string", "enum": ["pending", "done", "error"] },
+    "error_msg": { "type": ["string", "null"] },
+    "created_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|[+-]\\d{2}:?\\d{2})$"
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "error" } } },
+      "then": { "properties": { "error_msg": { "type": "string", "minLength": 1 } } },
+      "else": { "properties": { "error_msg": { "type": "null" } } }
+    },
+    {
+      "if": { "properties": { "status": { "const": "done" } } },
+      "then": {
+        "properties": {
+          "rf_label": { "type": "string" },
+          "rf_proba": { "type": "number" }
+        }
+      }
+    }
+  ]
+}

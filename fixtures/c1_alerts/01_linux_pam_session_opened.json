@@ -1,0 +1,79 @@
+{
+  "predecoder": {
+    "hostname": "ubuntu2204",
+    "program_name": "sudo",
+    "timestamp": "Nov 21 18:51:19"
+  },
+  "agent": {
+    "name": "ubuntu2204",
+    "id": "000"
+  },
+  "manager": {
+    "name": "ubuntu2204"
+  },
+  "data": {
+    "srcuser": "ubuntu",
+    "uid": "1000",
+    "dstuser": "root"
+  },
+  "rule": {
+    "mail": false,
+    "level": 3,
+    "pci_dss": [
+      "10.2.5"
+    ],
+    "hipaa": [
+      "164.312.b"
+    ],
+    "tsc": [
+      "CC6.8",
+      "CC7.2",
+      "CC7.3"
+    ],
+    "description": "PAM: Login session opened.",
+    "groups": [
+      "pam",
+      "syslog",
+      "authentication_success"
+    ],
+    "nist_800_53": [
+      "AU.14",
+      "AC.7"
+    ],
+    "gdpr": [
+      "IV_32.2"
+    ],
+    "firedtimes": 1,
+    "mitre": {
+      "technique": [
+        "Valid Accounts"
+      ],
+      "id": [
+        "T1078"
+      ],
+      "tactic": [
+        "Defense Evasion",
+        "Persistence",
+        "Privilege Escalation",
+        "Initial Access"
+      ]
+    },
+    "id": "5501",
+    "gpg13": [
+      "7.8",
+      "7.9"
+    ]
+  },
+  "decoder": {
+    "parent": "pam",
+    "name": "pam"
+  },
+  "full_log": "Nov 21 18:51:19 ubuntu2204 sudo[60746]: pam_unix(sudo:session): session opened for user root(uid=0) by ubuntu(uid=1000)",
+  "input": {
+    "type": "log"
+  },
+  "@timestamp": "2026-11-21T18:51:20.806Z",
+  "location": "journald",
+  "id": "1795287080.841933",
+  "timestamp": "2026-11-21T18:51:20.806+0000"
+}
