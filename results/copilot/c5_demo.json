@@ -1,0 +1,45 @@
+{
+  "alert_id": "1795300000.000001",
+  "status": "done",
+  "guide": "1. OBSERVATIONS  \nUn processus PowerShell.exe a été exécuté avec une commande encodée, décodée en \"Write-Host 'fixture'\". L'alerte Wazuh indique une exécution PowerShell avec une commande encodée. La prédiction ML classe cet événement comme \"attack\" avec une probabilité de 0.87, mais DBSCAN identifie le point comme isolé (noise=true).\n\n2. HYPOTHESES MITRE  \n- Utilisation de PowerShell pour l'exécution de commandes [S1].  \n- Obfuscation de la commande via l'encodage [S2].  \n- Aucune technique MITRE liée aux fonctionnalités d'accessibilité ou au Control Panel n'est justifiée par les observations.\n\n3. RECOMMANDATIONS  \n- Vérifier les processus PowerShell exécutés récemment et leurs commandes [S1].  \n- Analyser les commandes encodées pour détecter des tentatives d'obfuscation [S2].  \n- Examiner les fichiers exécutables modifiés dans les dossiers système [S3].\n\n4. LIMITES  \nLa prédiction ML et DBSCAN ne constituent pas une preuve d'attaque. Une commande encodée ne prouve pas une activité malveillante. Une analyse approfondie est nécessaire pour confirmer ou infirmer une menace.",
+  "sources": [
+    {
+      "ref": "S1",
+      "collection": "mitre",
+      "chunk_id": "f670234a-cf6c-5edc-b84d-4c6c43bd36b8",
+      "title": "T1059.001 - PowerShell",
+      "url": "https://attack.mitre.org/techniques/T1059/001"
+    },
+    {
+      "ref": "S2",
+      "collection": "mitre",
+      "chunk_id": "4180abc3-1777-5063-97e7-02cdc42dd88a",
+      "title": "T1027 - Obfuscated Files or Information",
+      "url": "https://attack.mitre.org/techniques/T1027"
+    },
+    {
+      "ref": "S3",
+      "collection": "mitre",
+      "chunk_id": "7d8e0336-70c7-5db4-ae04-b3a4f3fc4e5f",
+      "title": "T1546.008 - Accessibility Features",
+      "url": "https://attack.mitre.org/techniques/T1546/008"
+    },
+    {
+      "ref": "S4",
+      "collection": "mitre",
+      "chunk_id": "473a7c40-1cd5-56e5-b54c-db0e34723b9f",
+      "title": "T1218.002 - Control Panel",
+      "url": "https://attack.mitre.org/techniques/T1218/002"
+    }
+  ],
+  "citation_check": {
+    "passed": true,
+    "n_citations": 5,
+    "invalid_citations": []
+  },
+  "llm_model": "qwen3:8b",
+  "prompt_version": "guide_v1",
+  "latency_s": 135.1,
+  "error_msg": null,
+  "created_at": "2026-11-24T11:18:15Z"
+}
