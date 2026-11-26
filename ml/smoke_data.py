@@ -1,0 +1,116 @@
+"""[ARTIFICIEL] Jeu de donnees du smoke test ML-02.
+
+Lignes conformes au contrat C3, ENTIEREMENT INVENTEES et deterministes (aucun
+tirage aleatoire) : elles servent seulement a verifier que le banc
+d'entrainement fonctionne de bout en bout. Elles ne proviennent ni du labo,
+ni de la verite terrain C2, et ne permettent AUCUNE conclusion sur les
+performances reelles.
+
+Reperes :
+- toutes les descriptions commencent par "[ARTIFICIEL]" ;
+- les alert_id commencent par 1799 ; les run_id par "ART-" ;
+- campagne 1 = train, campagne 2 = test (comme le futur protocole B, sans en
+  etre l'implementation) ;
+- quelques lignes unlabeled, validation et unassigned verifient qu'elles sont
+  exclues ou ignorees, jamais reaffectees.
+"""
+from __future__ import annotations
+
+DATA_ORIGIN = (
+    "ARTIFICIEL : ml/smoke_data.py, lignes C3 inventees et deterministes ; "
+    "ni labo, ni verite terrain"
+)
+
+# Mot present UNIQUEMENT dans le test : sert a verifier que transform n'apprend rien.
+TEST_ONLY_WORD = "motartificielvuseulemententest"
+
+_ATTACK = [  # (rule_level, description, groups, mitre, command_line)
+    (12, "[ARTIFICIEL] PowerShell executed with an encoded command",
+     ["sysmon", "sysmon_eid1_detections", "windows"], ["T1059.001"],
+     "powershell.exe -NoProfile -EncodedCommand QQBSAFQASQBGAEkAQwBJAEUATAA="),
+    (10, "[ARTIFICIEL] Discovery command executed",
+     ["sysmon", "sysmon_eid1_detections", "windows"], ["T1033"],
+     "cmd.exe /c whoami /all"),
+    (11, "[ARTIFICIEL] Scheduled task created",
+     ["sysmon", "sysmon_eid1_detections", "windows"], ["T1053.005"],
+     "schtasks.exe /create /tn artificiel /tr notepad.exe /sc once /st 23:59"),
+    (10, "[ARTIFICIEL] Multiple SSH authentication failures",
+     ["syslog", "sshd", "authentication_failures"], ["T1110.001"], None),
+]
+_BENIGN = [
+    (3, "[ARTIFICIEL] Windows Logon Success",
+     ["windows", "windows_security", "authentication_success"], ["T1078"], None),
+    (4, "[ARTIFICIEL] Process creation by user application",
+     ["sysmon", "windows"], [],
+     "notepad.exe C:\\Users\\analyst\\Documents\\notes.txt"),
+    (3, "[ARTIFICIEL] Process creation by user application",
+     ["sysmon", "windows"], [], "explorer.exe /select,C:\\Users\\analyst\\Desktop"),
+    (5, "[ARTIFICIEL] PAM login session opened",
+     ["pam", "syslog", "authentication_success"], ["T1078"], None),
+]
+
+
+def _a1_class(level: int) -> str:
+    return "low" if level <= 6 else "medium" if level <= 11 else "high"
+
+
+def _row(n: int, template, *, label_gt, split, campaign, run_id, day, command=None):
+    level, description, groups, mitre, cmd = template
+    cmd = cmd if command is None else command
+    linux = "syslog" in groups
+    return {
+        "alert_id": f"1799{n:06d}.{n:06d}",
+        "timestamp": f"2026-11-{day:02d}T{8 + n % 10:02d}:{(7 * n) % 60:02d}:00.000+0000",
+        "agent_name": "ubuntu2204" if linux else "SOC-ENDPOINT",
+        "rule_id": str(990000 + n),
+        "rule_level": level,
+        "rule_description": description,
+        "rule_groups": list(groups),
+        "mitre_ids": list(mitre),
+        "event_id": None if linux else ("1" if cmd else "4624"),
+        "command_line": None if linux else cmd,
+        "image": None,
+        "parent_image": None,
+        "user": None,
+        "run_id": run_id,
+        "campaign": campaign,
+        "label_gt": label_gt,
+        "a1_class": _a1_class(level),
+        "split": split,
+    }
+
+
+def make_smoke_rows() -> list[dict]:
+    """Retourne les lignes C3 artificielles (toujours les memes, dans le meme ordre).
+
+    train : 8 attack + 8 benign (campagne 1)  ; test : 4 attack + 4 benign (campagne 2)
+    + 3 unlabeled (2 en train, 1 en test), 1 validation, 1 unassigned.
+    """
+    rows, n = [], 0
+    plan = [("train", 1, 26, 2), ("test", 2, 27, 1)]  # split, campagne, jour, repetitions
+    for split, campaign, day, reps in plan:
+        for _ in range(reps):
+            for label, templates in (("attack", _ATTACK), ("benign", _BENIGN)):
+                for t in templates:
+                    n += 1
+                    rows.append(_row(n, t, label_gt=label, split=split, campaign=campaign,
+                                     run_id=f"ART-R{campaign}{'A' if label == 'attack' else 'B'}",
+                                     day=day))
+    # Une ligne de test contient un mot jamais vu a l'entrainement.
+    for r in rows:
+        if r["split"] == "test" and r["label_gt"] == "attack" and r["command_line"]:
+            r["command_line"] = f"{r['command_line']} {TEST_ONLY_WORD}"
+            break
+    # Lignes hors fenetre : unlabeled (pas de run_id), jamais converties en benign.
+    for split, day in (("train", 26), ("train", 26), ("test", 27)):
+        n += 1
+        rows.append(_row(n, _BENIGN[1], label_gt="unlabeled", split=split, campaign=None,
+                         run_id=None, day=day, command="svchost.exe -k artificiel"))
+    # Lignes qui ne doivent etre ni en train ni en test.
+    n += 1
+    rows.append(_row(n, _ATTACK[1], label_gt="attack", split="validation", campaign=99,
+                     run_id="ART-R99A", day=28))
+    n += 1
+    rows.append(_row(n, _BENIGN[0], label_gt="benign", split="unassigned", campaign=1,
+                     run_id="ART-R1B", day=26))
+    return rows

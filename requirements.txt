@@ -3,3 +3,12 @@ pytest>=7
 # facultatif, seulement pour valider des fichiers .parquet :
 # pandas>=2
 # pyarrow>=14
+
+# ML supervise (E3, ML-01 et ML-02) : versions exactes testees, car un pipeline
+# sauvegarde avec joblib doit etre recharge avec la meme version de scikit-learn.
+# ml/features.py et ml/train.py importent directement ces paquets.
+scikit-learn==1.9.1
+pandas==3.1.1
+numpy==2.5.5
+scipy==1.18.1
+joblib==1.6.0

@@ -1,3 +1,15 @@
+# Journal des preuves
+
+Une ligne par preuve utile au rapport : quoi, où la retrouver, et son état de relecture.
+
+| Date | Ticket | Auteur | Preuve | Où la retrouver | Relecture |
+|---|---|---|---|---|---|
+| 22/11/2026 | ML-01 | E3 | Pipeline scikit-learn de caractéristiques C3 (Month, Day, Hour, Minute en UTC ; one-hot de rule_description ; groupes multi-hot ; TF-IDF de command_line ; bascule rule_level). `.venv/Scripts/python.exe -m pytest -v` : 26 tests passés (18 ML-01 + 8 contrats), Python 3.12.10, scikit-learn 1.9.1. Exécuté uniquement sur les fixtures (pas encore sur `dataset_v1`). | `ml/features.py`, `tests/test_features.py`, `ml/README.md` (branche `feature/e3-ml-01-ml-02`) | En attente (E4) |
+| 23/11/2026 | ML-02 | E3 | Banc Random Forest (100 arbres, graine 42), Pipeline complet ML-01 + RF sauvegardé. **SMOKE TEST — DONNÉES ARTIFICIELLES — AUCUNE CONCLUSION SUR LES PERFORMANCES RÉELLES.** `.venv/Scripts/python.exe -m ml.train smoke` : cible label_gt, include_rule_level=False, 29 lignes artificielles (train 16, test 8, 3 unlabeled exclues, 1 validation et 1 unassigned ignorées), précision/rappel/F1 = 1,000 pour attack et benign, matrice [[4, 0], [0, 4]] ; scores attendus car les lignes de test reprennent les modèles de l'entraînement. Empreinte des données SHA-256 `67531e0e…2ef92`. `.venv/Scripts/python.exe -m pytest -v` : 43 tests passés (17 ML-02 + 18 ML-01 + 8 contrats) ; `pip check` sans erreur. Chargement par le service de E4 non encore testé. | `ml/train.py`, `ml/smoke_data.py`, `tests/test_train.py`, `ml/README.md` ; artefacts locaux non versionnés `models/rf_smoke.{joblib,metadata.json,metrics.json}` | En attente (E4) |
+| 23/11/2026 | ML-02 | E3 | Comportement d'inférence observé sur `rf_smoke` : colonnes en plus et absence d'étiquettes acceptées ; `timestamp` nul ou colonne nécessaire absente → erreur explicite ; `rule_groups` en chaîne → erreur. Sur les 5 fixtures C1, les caractéristiques sont identiques avec ou sans normalisation des doubles barres obliques. Aucune conversion C1 → C3 dans le dépôt (vérifié sur `main` et toutes les branches distantes). Avant commit : `pytest -q` → 43 passed ; `pip check` sans erreur. | `ml/README.md` (section Inférence) | En attente (E4) ; intégration INT-01 non testée |
+| 23/11/2026 | DOC-01 | E3 | Brouillon du plan du rapport et de la liste de contrôle des sections, d'après le planning final. | `docs/report/plan_rapport.md` | En attente (E2) ; non accepté à ce jour |
+| 23/11/2026 | GOV-03 | E3 | Environnement Python commun et poste de E3 relevés ; machines de l'équipe à confirmer. | `docs/environment.md` | — |
+| 23/11/2026 | GOV-01 | E3 | Gabarit de décision D1 ; aucune réponse du professeur archivée à ce jour. | `docs/decisions/D1_perimetre_A1_A2.md` | Preuve manquante |
 # Evidence Log — Threat Hunting ML & LLM
 
 ## Sprint 1 — E1 : Infrastructure et collecte
