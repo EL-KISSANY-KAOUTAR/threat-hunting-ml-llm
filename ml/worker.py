@@ -211,13 +211,17 @@ class ES:
         if user:
             self.s.auth = (user, password or "")
         self.s.verify = verify
+        if not verify:  # --insecure : certificat auto-signe du labo, on masque l'avertissement repete
+            import urllib3
+            urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
     def latest_alerts(self, limit: int):
         body = {"size": limit, "sort": [{"timestamp": {"order": "desc"}}]}
         r = self.s.post(f"{self.url}/{ALERT_INDEX}/_search", json=body, timeout=30)
         r.raise_for_status()
         for hit in r.json()["hits"]["hits"]:
-            yield hit["_id"], hit["_source"]
+            src = hit["_source"]
+            yield src.get("id", hit["_id"]), src
 
     def write_c4(self, doc: dict) -> str:
         # op_type=create : si le document existe deja (meme alert_id), ES repond 409 -> pas de doublon.
