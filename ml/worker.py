@@ -170,6 +170,7 @@ def build_c4(alert: dict, model, benign_label: str) -> dict | None:
         doc["rf_proba"] = round(proba, 4)
         # A CONFIRMER EN EQUIPE : regle de routage vers le copilote.
         doc["route_to_copilot"] = label != benign_label
+        doc["status"] = "done"  # C4 v1.1 : prediction terminee (rf_label et rf_proba remplis)
     except Exception as exc:  # une alerte mal formee ne doit pas arreter le service
         doc["status"] = "error"
         doc["error_msg"] = str(exc) or exc.__class__.__name__
@@ -268,7 +269,7 @@ def main(argv=None) -> int:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         out = args.out.open("w", encoding="utf-8")
 
-    counts = {"pending": 0, "error": 0, "ignorees": 0}
+    counts = {"pending": 0, "done": 0, "error": 0, "ignorees": 0}
     try:
         for source_name, alert in alerts:
             doc = build_c4(alert, model, args.benign_label)
@@ -288,7 +289,7 @@ def main(argv=None) -> int:
         if out:
             out.close()
 
-    print(f"Termine : {counts['pending']} ok, {counts['error']} en erreur, {counts['ignorees']} ignorees")
+    print(f"Termine : {counts['done']} ok, {counts['error']} en erreur, {counts['ignorees']} ignorees")
     return 0
 
 
