@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "C4_ml_alert_v1",
-  "title": "C4 - Alerte enrichie par le ML (v1)",
-  "description": "Document ecrit par le service ML (E4, ml/worker.py) dans l'index ml-alerts, un par alerte C1. Consommateurs : service copilote (E4/E5), interface (E2). Le verdict ML s'ajoute a la preuve sans la remplacer : l'alerte C1 originale reste consultable via alert_id.",
+  "$id": "C4_ml_alert_v1.1",
+  "title": "C4 - Alerte enrichie par le ML (v1.1)",
+  "description": "Document ecrit par le service ML (E4, ml/worker.py) dans l'index ml-alerts, un par alerte C1. Consommateurs : service copilote (E4/E5), interface (E2). Le verdict ML s'ajoute a la preuve sans la remplacer : l'alerte C1 originale reste consultable via alert_id. v1.1 (26/11/2026) : status decrit UNIQUEMENT l'etat du traitement ML ; la decision d'envoyer au copilote est portee par route_to_copilot.",
   "type": "object",
   "required": [
     "alert_id", "alert_timestamp", "agent_name", "model_version",
@@ -10,20 +10,27 @@
     "route_to_copilot", "status", "error_msg", "created_at"
   ],
   "properties": {
-    "alert_id": { "description": "= C1.id (cle de jointure, unique : pas de doublon).", "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "alert_id": { "description": "= C1.id. Cle de jointure et identifiant du document dans ml-alerts : un seul document par alerte.", "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
     "alert_timestamp": { "description": "= C1.timestamp", "type": "string" },
     "agent_name": { "description": "= C1.agent.name", "type": "string" },
     "model_version": { "description": "Ex. rf_smoke, rf_v1 (voir la fiche du modele).", "type": "string", "minLength": 1 },
-    "rf_label": { "description": "Classe predite par le Random Forest ; null si status = error.", "type": ["string", "null"] },
-    "rf_proba": { "description": "Probabilite de la classe predite.", "type": ["number", "null"], "minimum": 0, "maximum": 1 },
-    "dbscan_cluster": { "description": "Numero de groupe DBSCAN ; -1 = bruit.", "type": ["integer", "null"], "minimum": -1 },
+    "rf_label": { "description": "Classe predite par le Random Forest. Rempli si status = done ; null si pending ou error.", "type": ["string", "null"] },
+    "rf_proba": { "description": "Part des arbres ayant vote pour rf_label. Rempli si status = done ; null si pending ou error.", "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "dbscan_cluster": { "description": "Numero de groupe DBSCAN ; -1 = bruit ; null tant que ML-07 n'est pas branche.", "type": ["integer", "null"], "minimum": -1 },
     "dbscan_noise": {
       "description": "true si DBSCAN classe l'alerte comme bruit (point isole). Isole ne veut pas dire attaque. Aucun score composite RF + DBSCAN n'est defini.",
       "type": ["boolean", "null"]
     },
-    "route_to_copilot": { "description": "true si l'alerte doit etre envoyee au copilote.", "type": "boolean" },
-    "status": { "type": "string", "enum": ["pending", "done", "error"] },
-    "error_msg": { "type": ["string", "null"] },
+    "route_to_copilot": {
+      "description": "Decision d'envoyer l'alerte au copilote. C'est CE CHAMP, et non status, que lit le copilote. Toujours false si status = pending ou error.",
+      "type": "boolean"
+    },
+    "status": {
+      "description": "Etat du traitement ML uniquement : pending = pas encore traitee par le ML ; done = prediction terminee ; error = echec du traitement ML. Une alerte non routee vers le copilote est done avec route_to_copilot = false.",
+      "type": "string",
+      "enum": ["pending", "done", "error"]
+    },
+    "error_msg": { "description": "Obligatoire si status = error ; null sinon.", "type": ["string", "null"] },
     "created_at": {
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|[+-]\\d{2}:?\\d{2})$"
@@ -39,8 +46,15 @@
       "if": { "properties": { "status": { "const": "done" } } },
       "then": {
         "properties": {
-          "rf_label": { "type": "string" },
+          "rf_label": { "type": "string", "minLength": 1 },
           "rf_proba": { "type": "number" }
+        }
+      },
+      "else": {
+        "properties": {
+          "rf_label": { "type": "null" },
+          "rf_proba": { "type": "null" },
+          "route_to_copilot": { "const": false }
         }
       }
     }
