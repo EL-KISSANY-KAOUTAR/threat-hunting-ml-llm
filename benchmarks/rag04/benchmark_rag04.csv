@@ -1,0 +1,121 @@
+﻿alert_id,mode,expected_mitre,duration_seconds,output_tokens,retrieved_ids,response
+SOC-01,sans_rag,T1059.001,103.46,433,,"1. **Résumé de l'alerte**  
+L'alerte SOC-01 signale une exécution suspecte de PowerShell via l'interpréteur `powershell.exe`, lancée depuis le processus `winword.exe` (Microsoft Word). La commande est encodée, ce qui suggère une tentative de contourner les contrôles de sécurité ou de masquer la commande réelle.
+
+2. **Trois indicateurs suspects**  
+- Exécution de PowerShell depuis Word, un processus non typiquement utilisé pour lancer des scripts.  
+- Commande encodée, indiquant une possible obfuscation ou tentative de dissimuler la commande.  
+- Sévérité élevée, signalant un niveau de risque critique.
+
+3. **Techniques MITRE pertinentes et justification**  
+- **T1059** : Utilisation de PowerShell pour exécuter des commandes, souvent utilisé pour la commande et le contrôle.  
+- **T1027** : Obfuscation de commandes, en lien avec l'encodage de la commande PowerShell.  
+- **T1021** : Exécution via un processus non typique, comme Word, pour contourner les contrôles de sécurité.
+
+4. **Trois vérifications recommandées**  
+- Décodage de la commande PowerShell pour identifier son contenu.  
+- Vérification de l'historique des processus exécutés depuis Word.  
+- Analyse de la source de l'exécution de PowerShell pour détecter un compromettant.
+
+5. **Conclusion et limites**  
+Cette alerte soulève des inquiétudes liées à une exécution de PowerShell encodée depuis Word, potentiellement liée à une activité malveillante. Cependant, sans analyse approfondie, il est impossible de confirmer la nature exacte de l'activité. Les techniques MITRE proposées offrent un cadre pour investiguer davantage."
+SOC-01,avec_rag,T1059.001,16204.22,488,T1059.001;T1027;T1027.010;T1569.002,"1. **Résumé de l'alerte**  
+L'alerte SOC-01 signale une exécution suspecte de PowerShell via l'interpréteur `powershell.exe`, lancée depuis le processus `winword.exe` (Microsoft Word). La commande utilisée est encodée, ce qui suggère une obfuscation visant à éviter la détection.
+
+2. **Trois indicateurs suspects**  
+- Exécution de PowerShell depuis Word, un processus non typiquement associé à des commandes PowerShell.  
+- Utilisation d'une commande encodée, indiquant une possible obfuscation.  
+- L'absence de contexte clair sur la commande exécutée, rendant difficile l'analyse immédiate.
+
+3. **Techniques MITRE pertinentes et justification**  
+- **T1059.001 - PowerShell** : L'utilisation de `powershell.exe` pour exécuter des commandes est une technique courante pour l'exécution.  
+- **T1027.010 - Command Obfuscation** : L'encodage de la commande suggère une obfuscation pour contourner les mécanismes de détection.  
+- **T1027 - Obfuscated Files or Information** : L'obfuscation de la commande est un moyen d'éviter la détection par signature ou analyse statique.
+
+4. **Trois vérifications recommandées**  
+- Analyser le contenu de la commande encodée pour identifier les actions potentielles.  
+- Vérifier les processus enfants de `winword.exe` pour détecter d'éventuelles exécutions malveillantes.  
+- Examiner les logs de sécurité et les fichiers temporaires pour repérer des traces d'activités suspectes.
+
+5. **Conclusion et limites**  
+L'alerte suggère une exécution de PowerShell obfusquée depuis Word, ce qui peut indiquer une tentative de compromission. Cependant, sans analyse approfondie de la commande encodée, il est impossible de confirmer la menace. Les techniques MITRE citées sont pertinentes, mais leur validation nécessite des preuves supplémentaires."
+SOC-02,sans_rag,T1110.001,133.67,528,,"1. **Résumé de l'alerte**  
+L'alerte SOC-02 signale 45 tentatives de connexion SSH ratées en 2 minutes depuis l'IP 192.0.2.25, ciblant le compte administrateur sur le serveur SRV-LINUX01. La gravité est élevée en raison de la quantité et de la rapidité des tentatives, suggérant une attaque de force brute.
+
+2. **Trois indicateurs suspects**  
+- 45 tentatives SSH ratées en 2 minutes.  
+- Ciblage spécifique du compte administrateur.  
+- IP source 192.0.2.25, qui est une adresse de test (non routable sur Internet).
+
+3. **Techniques MITRE pertinentes et justification**  
+- **T1110 - Brute Force** : Les 45 tentatives SSH en 2 minutes suggèrent une attaque de force brute visant à compromettre le compte administrateur.  
+- **T1078 - Brute Force : PAM** : Le système Linux utilise PAM pour gérer les authentifications SSH, ce qui rend ce type d'attaque possible.  
+- **T1071 - Initial Access** : L'attaque vise à obtenir un accès initial via le compte administrateur, ce qui est une technique courante pour pénétrer un système.
+
+4. **Trois vérifications recommandées**  
+- Vérifier les logs SSH pour identifier les tentatives de connexion et les échecs.  
+- Examiner les configurations de l'authentification SSH (par exemple, `sshd_config`) pour détecter des vulnérabilités.  
+- Vérifier si l'IP 192.0.2.25 est liée à une source connue ou à une attaque précédente.
+
+5. **Conclusion et limites**  
+L'alerte suggère une attaque de force brute ciblant un compte administrateur. Cependant, sans analyse approfondie des logs et de la source de l'attaque, il est difficile de confirmer une compromission. Les techniques MITRE proposées sont justifiées par la nature des tentatives SSH et leur volume. La gravité élevée est appropriée, mais des vérifications supplémentaires sont nécessaires pour évaluer le risque réel."
+SOC-02,avec_rag,T1110.001,169.06,520,T1110.001;T1563.001;T1608.001;T1003.002,"1. **Résumé de l'alerte**  
+L'alerte SOC-02 indique 45 tentatives de connexion SSH ratées en 2 minutes depuis l'IP 192.0.2.25, ciblant le compte administrateur sur le serveur SRV-LINUX01. L'alerte est classée en niveau élevé, suggérant une attaque possible de type ""password guessing"" ou d'essai de connexion brute-force.
+
+2. **Trois indicateurs suspects**  
+- 45 tentatives SSH ratées en 2 minutes.  
+- Ciblage spécifique du compte administrateur.  
+- IP source 192.0.2.25, qui est une adresse de test (non réelle).
+
+3. **Techniques MITRE pertinentes et justification**  
+- **T1110.001 - Password Guessing** : Les 45 tentatives SSH ratées en un court laps de temps suggèrent une tentative de deviner le mot de passe administrateur.  
+- **T1563.001 - SSH Hijacking** : Bien que non confirmé, la nature des tentatives pourrait indiquer une tentative de se connecter à un compte administrateur pour une attaque de lateral movement.  
+- **T1608.001 - Upload Malware** : Non confirmé, mais si l'attaque réussit, elle pourrait permettre l'upload de logiciels malveillants.
+
+4. **Trois vérifications recommandées**  
+- Vérifier les logs SSH pour identifier les tentatives de connexion et les échecs.  
+- Analyser les connexions SSH réussies depuis l'IP 192.0.2.25.  
+- Vérifier si des fichiers malveillants ont été uploadés via SSH ou d'autres protocoles.
+
+5. **Conclusion et limites**  
+L'alerte suggère une tentative de brute-force SSH ciblant un compte administrateur. Bien que T1110.001 soit pertinente, aucune technique n'est confirmée sans preuves supplémentaires. Les limites incluent le manque de preuves de compromission ou d'upload de malware. Une analyse approfondie des logs et des connexions est nécessaire pour confirmer l'attaque."
+SOC-03,sans_rag,T1046,94.18,499,,"1. **Résumé de l'alerte**  
+L'alerte SOC-03 signale que le serveur SRV-WEB01 a contacté 35 ports TCP différents en 20 secondes depuis l'IP 198.51.100.20. Cette activité est classée comme de **gravité moyenne** et pourrait indiquer une activité suspecte, comme une fuite de données ou une tentative de compromission.
+
+2. **Trois indicateurs suspects**  
+- 35 ports TCP différents contactés en 20 secondes.  
+- L'IP source 198.51.100.20, qui n’est pas associée à l’infrastructure.  
+- La rapidité des connexions, pouvant suggérer une activité automatisée ou malveillante.
+
+3. **Techniques MITRE pertinentes et justification**  
+- **T1048 - Network Denial of Service** : La surcharge de ports peut être une tentative de saturation du réseau.  
+- **T1041 - Network Sniffing** : La connexion à de nombreux ports peut permettre de capturer des données en transit.  
+- **T1040 - Network Discovery** : La reconnaissance des ports peut être une étape de découverte de l’infrastructure.
+
+4. **Trois vérifications recommandées**  
+- Vérifier les logs de connexion du serveur SRV-WEB01 pour identifier les processus ou applications impliqués.  
+- Analyser les flux de trafic depuis l’IP 198.51.100.20 pour détecter des comportements anormaux.  
+- Vérifier si des processus malveillants ou des outils de reconnaissance sont en cours d’exécution sur le serveur.
+
+5. **Conclusion et limites**  
+L’alerte soulève des inquiétudes liées à une activité réseau inhabituelle. Cependant, sans preuve supplémentaire, il ne peut pas être confirmé qu’il s’agit d’une attaque. Les vérifications recommandées permettront de clarifier la nature de l’activité. La gravité moyenne reflète un risque potentiel, mais pas une certitude."
+SOC-03,avec_rag,T1046,138.63,525,T1110.001;T1499.001;T1571;T1016.001,"1. **Résumé de l'alerte**  
+L'alerte SOC-03 indique que l'hôte SRV-WEB01 a contacté 35 ports TCP différents en 20 secondes depuis l'IP 198.51.100.20. Cette activité est classée comme modérée, suggérant une possible exploration ou une tentative de compromission.
+
+2. **Trois indicateurs suspects**  
+- 35 ports TCP différents contactés en 20 secondes.  
+- L'IP source 198.51.100.20, qui pourrait être un serveur de scan ou un point de commande.  
+- La rapidité des connexions, pouvant indiquer une tentative de débordement ou de reconnaissance.
+
+3. **Techniques MITRE pertinentes et justification**  
+- **T1571 - Non-Standard Port** : L'utilisation de multiples ports TCP peut être un moyen pour les attaquants de contourner les filtres de port standard.  
+- **T1016.001 - Internet Connection Discovery** : La rapidité des connexions peut être une méthode pour vérifier la connectivité réseau et identifier des chemins vers des serveurs de commandement.  
+- **T1499.001 - OS Exhaustion Flood** : Une telle charge de connexions pourrait provoquer une surcharge du système, bien que la nature de l'alerte ne confirme pas un débordement.
+
+4. **Trois vérifications recommandées**  
+- Vérifier les logs de connexion de l'hôte SRV-WEB01 pour identifier les tentatives de connexion suspectes.  
+- Analyser les flux réseau depuis l'IP 198.51.100.20 pour détecter des comportements anormaux.  
+- Examiner les configurations de pare-feu et de firewall pour vérifier si des ports non standard sont autorisés.
+
+5. **Conclusion et limites**  
+L'alerte suggère une activité suspecte, mais aucune technique MITRE n'est confirmée sans preuve supplémentaire. Les vérifications recommandées permettront de clarifier la nature de l'activité. La limite réside dans le fait que l'alerte ne fournit pas de preuves directes de compromission ou d'attaque."
