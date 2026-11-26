@@ -231,3 +231,4 @@ __marimo__/
 .env
 # Sorties locales du smoke test ML-02 (donnees artificielles)
 models/rf_smoke.*
+/data/raw/enterprise-attack-20.1.json
