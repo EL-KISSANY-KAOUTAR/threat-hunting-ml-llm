@@ -1,0 +1,7 @@
+MITRE ATT&CK ID: T1008
+Technique: Fallback Channels
+Tactics: command-and-control
+Source: https://attack.mitre.org/techniques/T1008
+
+Description:
+Adversaries may use fallback or alternate communication channels if the primary channel is compromised or inaccessible in order to maintain reliable command and control and to avoid data transfer thresholds.
