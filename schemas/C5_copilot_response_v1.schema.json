@@ -1,49 +1,131 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "C5_copilot_response_v1",
-  "title": "C5 - Reponse du copilote (v1)",
-  "description": "Document ecrit par le service copilote (generate_guide(), E5 ; enveloppe E4) dans l'index copilot-responses. Consommateur : interface (E2). La forme exacte de citation_check est une PROPOSITION a valider par E5.",
+  "$id": "C5_copilot_response_v1.1",
+  "title": "C5 - Reponse du copilote (v1.1)",
+  "description": "Document ecrit par le service copilote (generate_guide(), E5 ; enveloppe E4) dans l'index copilot-responses. Consommateur : interface (E2). La forme exacte de citation_check est une PROPOSITION a valider par E5. v1.1 (26/11/2026) : un seul C5 par alerte. Dans l'index copilot-responses, l'identifiant du document est alert_id, ecrit en op_type=create : une alerte deja traitee ne recoit pas de second guide (proposition E4, acceptee). Le copilote ne traite que les C4 avec status = done et route_to_copilot = true.",
   "type": "object",
   "required": [
-    "alert_id", "status", "guide", "sources", "citation_check",
-    "llm_model", "prompt_version", "latency_s", "error_msg", "created_at"
+    "alert_id",
+    "status",
+    "guide",
+    "sources",
+    "citation_check",
+    "llm_model",
+    "prompt_version",
+    "latency_s",
+    "error_msg",
+    "created_at"
   ],
   "properties": {
-    "alert_id": { "description": "= C1.id = C4.alert_id", "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
-    "status": { "type": "string", "enum": ["done", "error"] },
+    "alert_id": {
+      "description": "= C1.id = C4.alert_id. Identifiant du document dans copilot-responses : un seul C5 par alerte.",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "done",
+        "error"
+      ]
+    },
     "guide": {
       "description": "Guide d'investigation genere. Doit distinguer observation, hypothese et recommandation, et citer ses sources sous la forme [S1], [S2]... Null si status = error.",
-      "type": ["string", "null"]
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "sources": {
       "description": "Passages RAG reellement fournis au LLM, dans l'ordre [S1], [S2]...",
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["ref", "collection", "chunk_id", "title", "url"],
+        "required": [
+          "ref",
+          "collection",
+          "chunk_id",
+          "title",
+          "url"
+        ],
         "properties": {
-          "ref": { "description": "Etiquette citee dans le guide, ex. S1.", "type": "string", "pattern": "^S[0-9]+$" },
-          "collection": { "type": "string", "enum": ["mitre", "nist", "ir"] },
-          "chunk_id": { "type": "string", "minLength": 1 },
-          "title": { "type": "string" },
-          "url": { "type": "string", "pattern": "^https?://" }
+          "ref": {
+            "description": "Etiquette citee dans le guide, ex. S1.",
+            "type": "string",
+            "pattern": "^S[0-9]+$"
+          },
+          "collection": {
+            "type": "string",
+            "enum": [
+              "mitre",
+              "nist",
+              "ir"
+            ]
+          },
+          "chunk_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://"
+          }
         }
       }
     },
     "citation_check": {
       "description": "Resultat du verificateur de citations : chaque citation du guide renvoie-t-elle a une source fournie ?",
-      "type": ["object", "null"],
-      "required": ["passed", "n_citations", "invalid_citations"],
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "passed",
+        "n_citations",
+        "invalid_citations"
+      ],
       "properties": {
-        "passed": { "type": "boolean" },
-        "n_citations": { "type": "integer", "minimum": 0 },
-        "invalid_citations": { "type": "array", "items": { "type": "string" } }
+        "passed": {
+          "type": "boolean"
+        },
+        "n_citations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid_citations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
-    "llm_model": { "description": "Ex. llama3.2:3b-instruct-q4_K_M", "type": "string", "minLength": 1 },
-    "prompt_version": { "description": "Ex. guide_v1", "type": "string", "minLength": 1 },
-    "latency_s": { "type": ["number", "null"], "minimum": 0 },
-    "error_msg": { "type": ["string", "null"] },
+    "llm_model": {
+      "description": "Ex. llama3.2:3b-instruct-q4_K_M",
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt_version": {
+      "description": "Ex. guide_v1",
+      "type": "string",
+      "minLength": 1
+    },
+    "latency_s": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "error_msg": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "created_at": {
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|[+-]\\d{2}:?\\d{2})$"
@@ -51,13 +133,33 @@
   },
   "allOf": [
     {
-      "if": { "properties": { "status": { "const": "error" } } },
-      "then": { "properties": { "error_msg": { "type": "string", "minLength": 1 } } },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "error"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "error_msg": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
       "else": {
         "properties": {
-          "guide": { "type": "string", "minLength": 1 },
-          "citation_check": { "type": "object" },
-          "error_msg": { "type": "null" }
+          "guide": {
+            "type": "string",
+            "minLength": 1
+          },
+          "citation_check": {
+            "type": "object"
+          },
+          "error_msg": {
+            "type": "null"
+          }
         }
       }
     }

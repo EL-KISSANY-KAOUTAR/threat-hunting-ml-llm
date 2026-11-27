@@ -67,3 +67,21 @@ def test_les_alertes_reelles_de_l_indexeur_sont_acceptees_telles_quelles(tmp_pat
     f.write_text(json.dumps(response), encoding="utf-8")
     n, errors = validate("C1", [f])
     assert n == 5 and errors == []
+
+
+# --------------------------------------------------------------------------- v1.1 (26/11/2026)
+def test_c4_v1_1_statut_incoherent_rejete():
+    """pending avec un verdict, done sans verdict, error routee vers le copilote : refuses."""
+    n, errors = validate("C4", [FIX / "invalid" / "c4_invalid_v1_1.jsonl"])
+    bad_lines = {label for label, _ in errors}
+    assert n == 3
+    assert len(bad_lines) == 3                 # les 3 lignes sont rejetees
+    messages = " ".join(m for _, m in errors)
+    assert "rf_label" in messages              # pending avec rf_label / done sans rf_label
+    assert "route_to_copilot" in messages      # error avec route_to_copilot = true
+
+
+def test_c5_v1_1_un_seul_guide_par_alerte():
+    n, errors = validate("C5", [FIX / "invalid" / "c5_duplicate_alert_id.jsonl"])
+    assert n == 2
+    assert any("double" in m for _, m in errors)
