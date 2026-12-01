@@ -114,6 +114,27 @@ Avant l'envoi : `python tools/validate.py C3 <fichier>` doit afficher `n/n docum
 5. Effectifs : tableau campagne × `label_gt` (B exige attack **et** benign dans les campagnes 1-2 et dans la campagne 3) ; tableau `a1_class` hors validation (A exige **au moins 13 alertes par classe** avec SMOTE k=5 et 10 plis).
 6. Un `run_id` n'appartient qu'à une campagne ; aucun `alert_id` en double.
 
+### Contrôle préalable à réception (`ml/precheck.py`) — n'entraîne aucun modèle
+
+```bash
+.venv/Scripts/python.exe -m ml.precheck --data data/dataset_v1.csv     --expected-sha256 <empreinte annoncée par E2> --ground-truth data/ground_truth.csv     --out results/precheck/precheck_dataset_v1.json
+```
+
+Statut global : **BLOQUÉ** (code 1), **À COMPLÉTER** (code 2 : preuve absente) ou **PRÊT** (code 0). Seul PRÊT autorise les commandes `run`.
+
+| Contrôle | Niveau si échec | Comment |
+|---|---|---|
+| Format lisible, pas de BOM, empreinte = celle annoncée | BLOQUANT (empreinte non fournie : À VÉRIFIER) | SHA-256 du fichier exact |
+| Schéma C3, `alert_id` en double | BLOQUANT | `tools/validate.py` réutilisé |
+| Lignes artificielles, type et valeurs de `campaign`, `a1_class` ↔ `rule_level` | BLOQUANT | |
+| Un `run_id` dans une seule campagne | BLOQUANT | une seule étiquette par `run_id`, `unlabeled` sans `run_id` : À VÉRIFIER |
+| Avec C2 (`--ground-truth`) : `run_id` connus, campagne, `label_gt` = `kind`, `agent_name` = `host`, horodatage dans la fenêtre | BLOQUANT | fenêtres qui se chevauchent : À VÉRIFIER |
+| Réservation de V (`campaign 99` ⇔ `split=validation`) | BLOQUANT | même fonction que A et B |
+| **Lignes `unlabeled` et période de V** | sans C2 : **À VÉRIFIER** ; avec C2 : BLOQUANT si une ligne `unlabeled` tombe dans la période des exécutions 99 | `campaign = null` ne prouve **rien** sur la provenance ; preuves à recueillir listées dans le bilan |
+| Effectifs A **après découpage 80/20 et dans chaque pli** (entraînement et évaluation du pli) | BLOQUANT | mêmes fonctions que `run` (aucun ajustement) |
+| Effectifs B par campagne × classe, train et test | BLOQUANT si une classe manque | désaccords de `split` : À VÉRIFIER |
+| Exécutions des deux côtés en A ; `rule_description` → `a1_class` | INFO | à lire pour ML-11 |
+
 ## ML-04 — Protocole A (`ml/protocol_a.py`)
 
 **Statut (01/12/2026) : ML-04 N'EST PAS TERMINÉE.**
