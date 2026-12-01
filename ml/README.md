@@ -235,6 +235,37 @@ Sorties : `config.json` (configuration complète, SHA-256 du fichier et des lign
 - Une seule campagne de test : pas d'intervalle de confiance. La comparaison avec A compare **deux protocoles** (étiquettes, RuleLevel et découpage changent ensemble).
 - Les étiquettes dépendent du rapprochement machine + fenêtre de temps de E2 (voir `schemas/README.md`).
 
+## ML-11 — Contrôle ciblé de RuleLevel (`ml/ml11.py`, Sprint 3)
+
+**Statut : code prêt et testé sur données ARTIFICIELLES ; aucune exécution réelle** (elle suppose `results/expA/` produit sur le jeu gelé).
+
+Définition (planning, fiche S3-E3) : protocole A relancé **sans `rule_level`**, avec les mêmes étiquettes `a1_class`, le même découpage 80/20, la même graine et les mêmes paramètres.
+
+```bash
+.venv/Scripts/python.exe -m ml.protocol_a run --data data/dataset_v1.csv                 # d'abord : results/expA/
+.venv/Scripts/python.exe -m ml.ml11 run --data data/dataset_v1.csv --exp-a results/expA   # écrit results/ml11/
+.venv/Scripts/python.exe -m ml.ml11 artificial --out-dir <dossier temporaire>             # A puis ML-11, artificiel
+```
+
+| Règle | Mise en œuvre |
+|---|---|
+| Mêmes lignes et même découpage | Relit `results/expA/split_assignment.csv` : mêmes alertes en train et en test, **dans le même ordre** (l'ordre fixe les 10 plis). Refus si une alerte manque, est en trop, en double, change de côté, ou si l'ordre change |
+| Mêmes données | L'empreinte des lignes doit être égale à `data_rows_sha256` de `results/expA/config.json` |
+| Même graine et mêmes paramètres | 80/20, CV 10 plis, SMOTE, RF 100 arbres : les valeurs de `config.json` de A doivent égaler les constantes du code, sinon refus |
+| Découpage authentique | Le découpage enregistré doit être exactement celui que la graine reproduit sur ces données |
+| Seule différence | `include_rule_level=False`. Même fonction `fit_evaluate` que A. Un test prouve qu'avec `include_rule_level=True` elle redonne **exactement** les résultats de A |
+
+Sorties : `config.json` (références et empreintes des fichiers de A, paramètres partagés, `differences_vs_A`), `metrics.json`, `predictions_test.csv`, `comparison_with_A.json` (moyennes de CV, exactitude et F1 par classe de A et de ML-11).
+
+**Ce que ML-11 ne corrige pas.**
+
+- **La cible reste dérivée des règles Wazuh.** `rule_description` et `rule_groups` identifient souvent la règle, dont le niveau est fixe : `a1_class` peut rester déductible sans `rule_level`. Le diagnostic `rule_description_a1_class` mesure cette part sans modèle.
+- **Le découpage reste aléatoire par alerte.** Des alertes d'une même exécution restent en entraînement et en test.
+
+ML-11 mesure la dépendance de A envers la **variable** `rule_level`, toutes choses égales par ailleurs ; ce n'est pas une mesure de détection indépendante.
+
+Sur données artificielles, les scores de A et de ML-11 sont tous deux parfaits, et chaque description du test a été vue en entraînement avec une seule classe. Ce n'est **pas** un résultat : cela illustre la première limite.
+
 ## Livraison de `rf_v1` à E4 (ML-05 → service ML)
 
 Vérification **sans réentraînement** (`ml/check_delivery.py`) : fichiers, métadonnées (protocole B, `label_gt`, classes `attack`/`benign`, `include_rule_level=false`, colonnes d'entrée = celles que construit `ml/worker.py`), empreintes, versions (scikit-learn identique obligatoire), chargement par `ml.worker.SklearnModel`, chaîne C1 → C4 sur `fixtures/c1_alerts` validée par `tools/validate.py C4`.

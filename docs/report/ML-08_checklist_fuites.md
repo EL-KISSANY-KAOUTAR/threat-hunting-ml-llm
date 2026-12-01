@@ -61,6 +61,14 @@ Commandes utiles :
 | 5.2 | Effectifs contrôlés après découpage et dans chaque pli, avec les **mêmes** fonctions que `run` | `check_protocol_a`, `check_protocol_b` | `test_sizes_are_reported_after_split_and_in_folds` | | |
 | 5.3 | Livraison : métadonnées, empreintes, versions, chargement par `SklearnModel`, C4 valide ; modèle artificiel jamais « livrable » | `ml/check_delivery.py` | `tests/test_check_delivery.py` | | |
 
+## 6. ML-11 (contrôle ciblé de RuleLevel, branche `feature/e3-ml-11`)
+
+| # | Point à examiner | Où regarder | Test associé | Verdict | Remarque |
+|---|---|---|---|---|---|
+| 6.1 | A et ML-11 passent par la même fonction ; seule `include_rule_level` change | `ml/protocol_a.py` : `fit_evaluate` ; `ml/ml11.py` : `run_ml11` | `test_ml11.py::test_control_with_rule_level_reproduces_protocol_a_exactly`, `test_only_rule_level_differs` | | |
+| 6.2 | Mêmes alertes, même ordre (mêmes plis), même empreinte, mêmes paramètres ; refus sinon | `ml/ml11.py` : `load_split_assignment`, `rebuild_split`, `check_parameters` | `test_incompatible_split_is_refused`, `test_different_data_is_refused`, `test_different_parameters_are_refused` | | |
+| 6.3 | L'interprétation n'affirme pas que ML-11 corrige la cible dérivée des règles ni le mélange d'exécutions | `INTERPRETATION_NOTE`, `comparison_with_A.json` | `test_outputs_and_interpretation` | | |
+
 ## Auto-vérification de E3 (01/12/2026) — **ce n'est pas la relecture indépendante**
 
 Faite par l'autrice du code sur données **artificielles** uniquement. Elle ne remplace ni la lecture du code par E4 ni l'exécution sur le jeu réel.
