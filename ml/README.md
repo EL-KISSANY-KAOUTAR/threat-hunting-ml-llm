@@ -90,6 +90,30 @@ Fichiers produits, **ignorés par Git et à ne jamais committer** :
 
 **Scores du smoke test :** les lignes de test reprennent les mêmes modèles de lignes que l'entraînement. Des scores parfaits sont donc attendus et ne prouvent rien, sauf que le banc fonctionne de bout en bout.
 
+## Livraison du jeu gelé attendue pour ML-04 / ML-05 (E2 → E3)
+
+**Aucune expérience réelle n'est lancée avant réception et vérification de ces éléments.** Formats vérifiés le 01/12/2026 avec `tools/validate.py C3` et `ml.protocol_a` / `ml.protocol_b` (112 lignes artificielles) :
+
+| Format | Accepté ? | Remarque |
+|---|---|---|
+| **CSV** UTF-8 **sans BOM**, en-tête = noms des colonnes C3, listes séparées par `;`, cellule vide = `null`, `campaign` entier (`1`, pas `1.0`) | ✅ | Format recommandé |
+| **JSONL** (un objet C3 par ligne, listes en vraies listes JSON) ou JSON | ✅ | Le plus sûr pour les listes |
+| CSV avec BOM (Excel, `Export-Csv -Encoding UTF8` de PowerShell 5.1) | ❌ | Toutes les lignes refusées (1re colonne lue `﻿alert_id`) |
+| `DataFrame.to_csv()` de pandas sans préparation | ❌ | Listes écrites `['a', 'b']`, `campaign` écrit `1.0` |
+| `to_csv()` après `";".join` des listes et `campaign.astype("Int64")` | ✅ | |
+| Parquet | ❌ | Ni `pyarrow` ni `fastparquet` dans l'environnement (le validateur échoue) ; possible seulement après ajout d'une version fixée |
+
+Avant l'envoi : `python tools/validate.py C3 <fichier>` doit afficher `n/n document(s) valide(s)`.
+
+À fournir avec le fichier (hors Git : `data/dataset_v*.csv` et `*.parquet` sont ignorés) :
+
+1. Emplacement, date et heure du gel, commit de `build_dataset.py`, fichier C2 utilisé et fiche du jeu.
+2. **SHA-256 du fichier exact** et commande utilisée (`Get-FileHash -Algorithm SHA256` ou `sha256sum`) ; vérifié par E3 avant toute exécution.
+3. Les 18 colonnes obligatoires de C3 (le schéma complet est validé).
+4. **Validation V sans ambiguïté** : si des lignes de campagne 99 sont présentes, `campaign = 99` ⇔ `split = validation` sur chaque ligne (sinon arrêt). Les lignes `unlabeled` ont `campaign = null` : elles ne peuvent pas être reconnues comme appartenant à V. Il faut donc confirmer qu'**aucune alerte du jeu v1, même `unlabeled`, ne date de la période de V** (heures de fin de la campagne 3 et de début de V), et livrer V dans un fichier séparé avec sa propre empreinte.
+5. Effectifs : tableau campagne × `label_gt` (B exige attack **et** benign dans les campagnes 1-2 et dans la campagne 3) ; tableau `a1_class` hors validation (A exige **au moins 13 alertes par classe** avec SMOTE k=5 et 10 plis).
+6. Un `run_id` n'appartient qu'à une campagne ; aucun `alert_id` en double.
+
 ## ML-04 — Protocole A (`ml/protocol_a.py`)
 
 **Statut (01/12/2026) : ML-04 N'EST PAS TERMINÉE.**
@@ -185,7 +209,7 @@ Sorties : `config.json` (configuration complète, SHA-256 du fichier et des lign
 
 ### Limites et points ouverts
 
-- **Lecture Parquet impossible** dans l'environnement actuel : ni `pyarrow` ni `fastparquet` (absents de `requirements.txt`). CSV, JSONL et JSON fonctionnent. À décider avec E2 : livrer en CSV C3, ou fixer une version de `pyarrow`.
+- **Lecture Parquet impossible** dans l'environnement actuel : ni `pyarrow` ni `fastparquet` (absents de `requirements.txt`). Formats acceptés : voir « Livraison du jeu gelé attendue » ci-dessus.
 - **Git** (modèle de PR : « aucune donnée brute, aucun modèle commité ») : `*.joblib` et `*.parquet` sont ignorés globalement, donc `models/rf_v1.joblib` n'est jamais commité ; il est recréé par la commande ci-dessus ou transmis à E4 hors Git. Un jeu C3 en CSV (`data/dataset_v*.csv`) est aussi ignoré. **Versionnables** : `models/rf_v1.metadata.json`, `models/rf_v1.card.md` (fiche du modèle, livrable du planning) et `results/expB/` (configuration, métriques, prédictions par `alert_id` : pas de contenu d'alerte brute).
 - Une seule campagne de test : pas d'intervalle de confiance. La comparaison avec A compare **deux protocoles** (étiquettes, RuleLevel et découpage changent ensemble).
 - Les étiquettes dépendent du rapprochement machine + fenêtre de temps de E2 (voir `schemas/README.md`).
