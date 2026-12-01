@@ -235,6 +235,21 @@ Sorties : `config.json` (configuration complète, SHA-256 du fichier et des lign
 - Une seule campagne de test : pas d'intervalle de confiance. La comparaison avec A compare **deux protocoles** (étiquettes, RuleLevel et découpage changent ensemble).
 - Les étiquettes dépendent du rapprochement machine + fenêtre de temps de E2 (voir `schemas/README.md`).
 
+## Livraison de `rf_v1` à E4 (ML-05 → service ML)
+
+Vérification **sans réentraînement** (`ml/check_delivery.py`) : fichiers, métadonnées (protocole B, `label_gt`, classes `attack`/`benign`, `include_rule_level=false`, colonnes d'entrée = celles que construit `ml/worker.py`), empreintes, versions (scikit-learn identique obligatoire), chargement par `ml.worker.SklearnModel`, chaîne C1 → C4 sur `fixtures/c1_alerts` validée par `tools/validate.py C4`.
+
+Procédure (à exécuter **seulement** après un contrôle préalable PRÊT et `ml.protocol_b run`) :
+
+1. **E3** : `python -m ml.check_delivery --model models/rf_v1.joblib --write-sums` → statut `LIVRABLE` attendu ; écrit `models/rf_v1.SHA256SUMS`.
+2. **E3** : transmettre **hors Git** (`*.joblib` est ignoré) `rf_v1.joblib`, `rf_v1.metadata.json`, `rf_v1.card.md`, `rf_v1.SHA256SUMS` ; annoncer par écrit les empreintes et le commit (`git_commit` des métadonnées). La fiche, les métadonnées et `results/expB/` sont versionnables (commit séparé).
+3. **E4** : copier les quatre fichiers dans `models/` puis `python -m ml.check_delivery --model models/rf_v1.joblib` sur sa machine (mêmes versions que `requirements.txt`) → `LIVRABLE`.
+4. **E4** : `python ml/worker.py --fixtures fixtures/c1_alerts --model models/rf_v1.joblib --out <fichier>` puis `python tools/validate.py C4 <fichier>`.
+
+Un modèle entraîné sur données artificielles obtient au mieux « TEST TECHNIQUE (données artificielles) : NON LIVRABLE » ; nommé `rf_v1*`, il est BLOQUÉ. Vérifié le 01/12/2026 sur `rf_b_ARTIFICIEL` (dossier temporaire) : 8 contrôles OK, 5/5 C4 valides, provenance « NON LIVRABLE ».
+
+**Hors du périmètre de ce contrôle (décisions E2/E4)** : la conversion C1 → colonnes du modèle reste dans `ml/worker.py` (voir « Inférence » ci-dessous) ; la règle `route_to_copilot = rf_label != benign` est marquée « à confirmer en équipe » dans le worker.
+
 ## Inférence : utiliser le modèle de test (pour E4)
 
 *Interface proposée par E3, **à valider avec E4**. Le chargement dans le service de E4 (INT-01) **n'a pas encore été testé**.*
