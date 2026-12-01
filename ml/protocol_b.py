@@ -136,6 +136,34 @@ class ValidationReservationAmbiguity(ValueError):
     """La reservation de la validation V (campagne 99 / split=validation) est ambigue."""
 
 
+def reserve_validation(df: pd.DataFrame, *, allow_ambiguity: bool = False):
+    """Lignes reservees a la validation V : ``campaign == 99`` OU ``split == validation``.
+
+    Retourne (masque des lignes reservees, avertissements). Partage par les protocoles
+    A et B. Si les deux marques ne concordent pas (campagne 99 sans split=validation,
+    ou split=validation hors campagne 99), leve ValidationReservationAmbiguity, sauf
+    ``allow_ambiguity=True`` (donnees artificielles uniquement) : les lignes sont alors
+    exclues et signalees.
+    """
+    campaign = df["campaign"].astype("Int64")
+    is_c99 = (campaign == VALIDATION_CAMPAIGN).fillna(False).astype(bool)
+    is_split_val = df["split"] == VALIDATION_SPLIT
+    warnings: list[str] = []
+    c99_not_val = int((is_c99 & ~is_split_val).sum())
+    val_not_c99 = int((is_split_val & ~is_c99).sum())
+    if c99_not_val:
+        warnings.append(f"{c99_not_val} ligne(s) de campagne {VALIDATION_CAMPAIGN} sans split=validation "
+                        f"(exclues quand meme : reservees a la validation V)")
+    if val_not_c99:
+        warnings.append(f"{val_not_c99} ligne(s) split=validation hors campagne {VALIDATION_CAMPAIGN} "
+                        f"(exclues par prudence ; campagnes : {_counts(campaign[is_split_val & ~is_c99])})")
+    if (c99_not_val or val_not_c99) and not allow_ambiguity:
+        raise ValidationReservationAmbiguity(
+            "reservation de la validation V ambigue, execution bloquee jusqu'a clarification par E2 : "
+            + " ; ".join(warnings))
+    return is_c99 | is_split_val, warnings
+
+
 def assign_protocol_b(df: pd.DataFrame, *, train_campaigns=DEFAULT_TRAIN_CAMPAIGNS,
                       test_campaigns=DEFAULT_TEST_CAMPAIGNS, allow_validation_ambiguity: bool = False):
     """Affecte les lignes etiquetees a train / test d'apres ``campaign`` (priorite a campaign).
@@ -174,21 +202,8 @@ def assign_protocol_b(df: pd.DataFrame, *, train_campaigns=DEFAULT_TRAIN_CAMPAIG
                          f"(interdit par C3)")
 
     # 1. Reserve validation : campagne 99 OU split=validation (les deux sont exclus).
-    is_c99 = labeled["campaign"] == VALIDATION_CAMPAIGN
-    is_split_val = labeled["split"] == VALIDATION_SPLIT
-    reserved = is_c99 | is_split_val
-    c99_not_val = int((is_c99 & ~is_split_val).sum())
-    val_not_c99 = int((is_split_val & ~is_c99).sum())
-    if c99_not_val:
-        warnings.append(f"{c99_not_val} ligne(s) de campagne {VALIDATION_CAMPAIGN} sans split=validation "
-                        f"(exclues quand meme : reservees a la validation V)")
-    if val_not_c99:
-        warnings.append(f"{val_not_c99} ligne(s) split=validation hors campagne {VALIDATION_CAMPAIGN} "
-                        f"(exclues par prudence ; campagnes : {_counts(labeled.loc[is_split_val & ~is_c99, 'campaign'])})")
-    if (c99_not_val or val_not_c99) and not allow_validation_ambiguity:
-        raise ValidationReservationAmbiguity(
-            "reservation de la validation V ambigue, execution bloquee jusqu'a clarification par E2 : "
-            + " ; ".join(warnings))
+    reserved, val_warnings = reserve_validation(labeled, allow_ambiguity=allow_validation_ambiguity)
+    warnings += val_warnings
 
     # 2. Campagnes inconnues : refus explicite (aucune regle de C2 ne les couvre).
     usable = labeled[~reserved]
@@ -263,14 +278,26 @@ def _git_commit() -> str | None:
         return None
 
 
+RESULTS_DIR = ROOT / "results"
+
+
+def guard_artificial_output(path: Path, artificial: bool) -> None:
+    """Donnees artificielles : jamais d'ecriture dans models/ ni results/ (artefacts du projet)."""
+    if not artificial:
+        return
+    resolved = path.resolve()
+    for protected in (MODELS_DIR, RESULTS_DIR):
+        p = protected.resolve()
+        if resolved == p or p in resolved.parents:
+            raise ValueError(f"donnees artificielles : interdit d'ecrire dans {protected} ({resolved})")
+
+
 def _guard_model_path(model_path: Path, artificial: bool) -> None:
     if not artificial:
         return
-    resolved = model_path.resolve()
-    if resolved.stem.startswith(PROTECTED_MODEL_STEM):
-        raise ValueError(f"donnees artificielles : interdit d'ecrire un modele nomme {resolved.name}")
-    if MODELS_DIR.resolve() in resolved.parents:
-        raise ValueError(f"donnees artificielles : interdit d'ecrire dans {MODELS_DIR} ({resolved})")
+    if model_path.resolve().stem.startswith(PROTECTED_MODEL_STEM):
+        raise ValueError(f"donnees artificielles : interdit d'ecrire un modele nomme {model_path.name}")
+    guard_artificial_output(model_path, artificial)
 
 
 def run_protocol_b(rows: list[dict], *, out_dir: Path, model_path: Path, data_origin: str,
@@ -283,6 +310,7 @@ def run_protocol_b(rows: list[dict], *, out_dir: Path, model_path: Path, data_or
     if allow_validation_ambiguity and not artificial:
         raise ValueError("allow_validation_ambiguity est reserve aux donnees artificielles")
     _guard_model_path(model_path, artificial)
+    guard_artificial_output(out_dir, artificial)
     campaign_types = normalize_campaigns(rows)
     check_c3_rows(rows)
     df = pd.DataFrame(rows)

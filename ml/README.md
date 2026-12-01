@@ -90,9 +90,62 @@ Fichiers produits, **ignorés par Git et à ne jamais committer** :
 
 **Scores du smoke test :** les lignes de test reprennent les mêmes modèles de lignes que l'entraînement. Des scores parfaits sont donc attendus et ne prouvent rien, sauf que le banc fonctionne de bout en bout.
 
+## ML-04 — Protocole A (`ml/protocol_a.py`)
+
+**Statut (01/12/2026) : ML-04 N'EST PAS TERMINÉE.**
+
+| | ML-04 (protocole A) | ML-05 (protocole B) |
+|---|---|---|
+| **Tests techniques** (code vérifié sur données ARTIFICIELLES) | ✅ réussis (`tests/test_protocol_a.py`) | ✅ réussis (`tests/test_protocol_b.py`) |
+| **Résultats expérimentaux** (jeu gelé de E2) | ❌ absents : `results/expA` non produit | ❌ absents : `results/expB` et `rf_v1` non produits |
+| **Relecture des fuites** (E4, ML-08) | ❌ à faire | ❌ à faire |
+
+Les chiffres obtenus sur données artificielles prouvent seulement que le code fonctionne ; ce ne sont **pas** des résultats expérimentaux. Aucune expérience réelle n'est lancée avant réception et vérification du jeu gelé (empreinte, colonnes, effectifs, identification de la validation V).
+
+### Règles appliquées (planning final : « reproduction du protocole de A1 »)
+
+| Règle | Mise en œuvre |
+|---|---|
+| Cible `a1_class` (low 0-6 / medium 7-11 / high 12+) | Cohérence avec `rule_level` vérifiée (erreur sinon). 3 classes obligatoires : jamais réduites automatiquement |
+| Avec `rule_level` | Inclus dans les caractéristiques (vérifié) |
+| Lignes utilisées | **Toutes**, y compris `label_gt = unlabeled` : la cible n'est pas `label_gt`, le filtre du protocole B ne s'applique pas. `label_gt` n'est pas lu |
+| Validation V | Exclue (campagne 99 ou `split=validation`) ; ambiguïté **bloquante** (même règle que B, `reserve_validation`) |
+| Découpage | Aléatoire stratifié 80/20 sur `a1_class`, graine 42 ; colonne `split` non utilisée (désaccords comptés). Affectation écrite dans `split_assignment.csv` pour que ML-11 réutilise **exactement** le même découpage |
+| Validation croisée | `StratifiedKFold(10, shuffle, graine 42)` sur les 80 % ; F1/précision/rappel macro et exactitude par pli, moyenne et écart-type |
+| SMOTE | Dans **un seul pipeline imbalanced-learn** : caractéristiques ML-01 → SMOTE (`k_neighbors=5`, `auto`, graine 42 — **choix d'implémentation à confirmer**) → RF 100 arbres. `cross_validate` re-ajuste ce pipeline dans chaque pli sur la partie entraînement du pli : le prétraitement et SMOTE ne voient jamais la partie évaluation. SMOTE n'agit pas en prédiction |
+| Test final | Modèle ajusté sur les 80 %, évalué une seule fois sur les 20 % |
+| Effectifs | Arrêt explicite (`InsufficientDataError`) si une classe a moins de 10 lignes d'entraînement (10 plis) ou moins de 6 dans l'entraînement d'un pli (SMOTE k=5). En pratique il faut **au moins 13 alertes par classe** hors validation. Le protocole n'est jamais modifié en silence |
+| Modèle | **Non exporté** (classes low/medium/high, pas le format attendu par le service C4) |
+
+### Commandes
+
+```bash
+.venv/Scripts/python.exe -m ml.protocol_a run --data data/dataset_v1.csv     # écrit results/expA/
+.venv/Scripts/python.exe -m ml.protocol_a artificial --out-dir <dossier temporaire>
+.venv/Scripts/python.exe -m pytest tests/test_protocol_a.py -v
+```
+
+Sorties : `config.json` (paramètres, empreintes, commit, versions dont imbalanced-learn), `metrics.json` (effectifs avant/après SMOTE, CV par pli, test, contrôles d'effectifs, indicateurs de fuite), `predictions_test.csv`, `split_assignment.csv`.
+
+### Pourquoi les scores de A ne prouvent pas une détection indépendante
+
+`a1_class` est **calculée à partir de `rule_level`** (seuils fixes), et `rule_level` est **aussi une entrée** du modèle. Le Random Forest peut donc retrouver la classe en apprenant les seuils, sans rien apprendre du comportement de l'alerte : un score proche de 1 est attendu. De plus, le découpage aléatoire place des alertes d'une même exécution des deux côtés (compté dans `leakage_transparency`). Ce résultat reproduit le protocole de A1 ; il ne mesure pas notre capacité à détecter une attaque. ML-11 (S3) mesurera la dépendance envers `rule_level` en relançant A **sans** `rule_level`, avec les mêmes étiquettes, découpage, graine et paramètres.
+
+### Tests techniques constatés le 01/12/2026 (données ARTIFICIELLES — pas un résultat expérimental)
+
+- 83 lignes, 80 utilisées (low 40, medium 25, high 15 ; dont 8 `unlabeled`), 3 de validation exclues ; train 64 → 96 après SMOTE (32 par classe), test 16.
+- CV 10 plis : F1 macro 1,000 ± 0,000 ; test : matrice diagonale. **Score parfait attendu** : il illustre la fuite décrite ci-dessus.
+- 6 exécutions présentes à la fois en train et en test (14 lignes de test concernées).
+
+### Limites
+
+- SMOTE interpole aussi les colonnes one-hot, TF-IDF et temporelles : les lignes synthétiques ne correspondent pas à des alertes réalistes (comme dans A1).
+- **SMOTE `k_neighbors=5` (et `sampling_strategy='auto'`) est un choix d'implémentation à confirmer** : ni le planning ni nos notes ne donnent les paramètres de A1 ; ce sont les valeurs par défaut d'imbalanced-learn 0.14.2. À vérifier dans l'article A1 et à valider en équipe avant l'exécution réelle ; une autre valeur change aussi l'effectif minimal par classe.
+- Même blocage que B pour le Parquet (pas de `pyarrow`).
+
 ## ML-05 — Protocole B (`ml/protocol_b.py`)
 
-**Statut (01/12/2026) : code implémenté et testé sur données ARTIFICIELLES uniquement. ML-05 N'EST PAS TERMINÉE** : aucune exécution sur le jeu gelé de E2, donc pas de `rf_v1` réel, pas de `results/expB` réel, pas de relecture des fuites par E4 (ML-08).
+**Statut (01/12/2026) : ML-05 N'EST PAS TERMINÉE** (voir le tableau de statut de la section ML-04 : tests techniques réussis, résultats expérimentaux absents, relecture ML-08 à faire).
 
 ### Règles appliquées
 
@@ -124,11 +177,11 @@ Fichiers produits, **ignorés par Git et à ne jamais committer** :
 
 Sorties : `config.json` (configuration complète, SHA-256 du fichier et des lignes, commit Git, versions, commande), `metrics.json` (effectifs, exclusions, incohérences, métriques), `predictions_test.csv` ; à côté du modèle : `.metadata.json` (lu par `ml/worker.py` : `model_version`, `include_rule_level=false`) et `.card.md` (fiche du modèle).
 
-### Constaté le 01/12/2026 (données ARTIFICIELLES — aucune conclusion sur les performances réelles)
+### Tests techniques constatés le 01/12/2026 (données ARTIFICIELLES — pas un résultat expérimental)
 
 - `ml.protocol_b artificial` : 29 lignes ; train 15 (campagnes 1-2), test 8 (campagne 3) ; 3 `unlabeled` et 3 lignes de validation exclues ; les 3 incohérences de `split` placées volontairement sont signalées.
 - `ml.worker --fixtures fixtures/c1_alerts --model <rf_b_ARTIFICIEL.joblib>` : 5 alertes `done`, 0 erreur ; `tools/validate.py C4` : 5/5 valides. Le worker de E4 charge donc un modèle du protocole B **sans modification**.
-- `pytest tests` : 76 réussis (31 pour ML-05). Le smoke test ML-02 est inchangé (même empreinte `67531e0e…`).
+- `pytest tests` : 76 réussis (31 pour ML-05) le 01/12 au commit ML-05 ; 92 avec ML-04. Le smoke test ML-02 est inchangé (même empreinte `67531e0e…`).
 
 ### Limites et points ouverts
 

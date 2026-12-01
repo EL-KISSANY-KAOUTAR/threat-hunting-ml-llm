@@ -166,3 +166,49 @@ def make_protocol_b_rows() -> list[dict]:
             r["command_line"] = f"{r['command_line']} {TEST_ONLY_WORD}"
             break
     return rows
+
+
+# --------------------------------------------------------------------------- protocole A
+PROTOCOL_A_DATA_ORIGIN = (
+    "ARTIFICIEL : ml/smoke_data.py:make_protocol_a_rows, lignes C3 inventees et "
+    "deterministes pour tester le protocole A ; ni labo, ni verite terrain"
+)
+# Effectifs voulus par classe a1_class (desequilibres pour que SMOTE ait un role).
+PROTOCOL_A_CLASS_SIZES = {"low": 40, "medium": 25, "high": 15}
+_A_LEVELS = {"low": (3, 4, 5, 6), "medium": (7, 9, 10, 11), "high": (12, 13, 15)}
+_A_TEMPLATES = {"low": _BENIGN, "medium": _ATTACK[1:], "high": _ATTACK[:1]}
+
+
+def make_protocol_a_rows() -> list[dict]:
+    """[ARTIFICIEL] Lignes C3 pour tester le protocole A (ML-04). Deterministes.
+
+    - 80 lignes utilisables : low 40, medium 25, high 15 (a1_class coherente avec rule_level) ;
+    - 1 ligne low sur 5 est ``unlabeled`` (campaign = None) : elle RESTE dans le protocole A,
+      dont la cible a1_class existe pour toute alerte ;
+    - les autres sont etiquetees (low -> benign, medium/high -> attack), campagnes 1 a 3 ;
+    - 3 lignes de campagne 99 avec split=validation (une par classe) : jamais utilisees ;
+    - aucune ambiguite de validation (les cas ambigus sont construits dans les tests).
+    """
+    rows, n = [], 0
+    for cls, size in PROTOCOL_A_CLASS_SIZES.items():
+        templates, levels = _A_TEMPLATES[cls], _A_LEVELS[cls]
+        for i in range(size):
+            n += 1
+            level, desc, groups, mitre, cmd = templates[i % len(templates)]
+            level = levels[i % len(levels)]
+            template = (level, desc, groups, mitre, f"{cmd} /n{i}" if cmd else None)
+            campaign = 1 + i % 3
+            if cls == "low" and i % 5 == 4:
+                label, run_id, campaign = "unlabeled", None, None
+            else:
+                label = "benign" if cls == "low" else "attack"
+                run_id = f"ART-A-R{campaign}{'A' if label == 'attack' else 'B'}"
+            rows.append(_row(n, template, label_gt=label, split="unassigned", campaign=campaign,
+                             run_id=run_id, day=26 + (campaign or 0), id_prefix="1797"))
+    for cls in PROTOCOL_A_CLASS_SIZES:
+        n += 1
+        level, desc, groups, mitre, cmd = _A_TEMPLATES[cls][0]
+        rows.append(_row(n, (_A_LEVELS[cls][0], desc, groups, mitre, cmd),
+                         label_gt="benign" if cls == "low" else "attack", split="validation",
+                         campaign=99, run_id=f"ART-A-R99{cls[0].upper()}", day=29, id_prefix="1797"))
+    return rows
