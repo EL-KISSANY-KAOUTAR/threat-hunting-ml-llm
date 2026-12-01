@@ -90,6 +90,53 @@ Fichiers produits, **ignorés par Git et à ne jamais committer** :
 
 **Scores du smoke test :** les lignes de test reprennent les mêmes modèles de lignes que l'entraînement. Des scores parfaits sont donc attendus et ne prouvent rien, sauf que le banc fonctionne de bout en bout.
 
+## ML-05 — Protocole B (`ml/protocol_b.py`)
+
+**Statut (01/12/2026) : code implémenté et testé sur données ARTIFICIELLES uniquement. ML-05 N'EST PAS TERMINÉE** : aucune exécution sur le jeu gelé de E2, donc pas de `rf_v1` réel, pas de `results/expB` réel, pas de relecture des fuites par E4 (ML-08).
+
+### Règles appliquées
+
+| Règle | Mise en œuvre |
+|---|---|
+| Cible `label_gt` (attack / benign) | `unlabeled` exclues et comptées, jamais converties |
+| Sans `rule_level` | `include_rule_level=False` ; vérifié dans les noms de caractéristiques (erreur sinon) |
+| Train = campagnes 1-2, test = campagne 3 | Affectation **calculée depuis `campaign`** (options `--train-campaigns`, `--test-campaigns`) |
+| Validation V réservée (ML-09, S3) | Exclues du train **et** du test : `campaign == 99` (C2) **ou** `split == validation` |
+| **Priorité à `campaign`** | L'affectation train/test est calculée depuis `campaign`. C3 n'a qu'une colonne `split` « selon le protocole » : elle ne peut pas servir à la fois à A et à B. Une ligne `split=train` en campagne 3 (ou `split=test` en campagne 1-2) est donc affectée selon sa campagne ; le désaccord est **signalé** (console, `metrics.json`, fiche) mais **non bloquant** |
+| **Ambiguïté sur la validation V : bloquante** | Campagne 99 sans `split=validation`, ou `split=validation` hors campagne 99 → erreur `ValidationReservationAmbiguity` : **l'exécution réelle s'arrête** jusqu'à clarification par E2. Seule la sous-commande `artificial` (jeu qui contient ces cas exprès) les exclut avec un avertissement ; cette option est refusée pour des données non artificielles |
+| Campagne inconnue (ni 1-3 ni 99) sur une ligne étiquetée | **Erreur** |
+| Type de `campaign` | Entier attendu ; un flottant entier (1.0, cas du Parquet avec des nuls) est converti **et compté** ; texte, booléen ou 1.5 → erreur |
+| Disjonction | Erreur si un `alert_id` ou un `run_id` est commun à train et test, ou si un `run_id` apparaît dans deux campagnes |
+| Prétraitement | Pipeline complet (ML-01 + RF 100 arbres, graine 42) ajusté **sur train seulement** ; X = colonnes d'entrée ML-01 uniquement |
+| Garde-fou | Des données artificielles (`[ARTIFICIEL]`, `[FIXTURE…`) ne peuvent écrire ni dans `models/` ni un modèle nommé `rf_v1*` ; `run` refuse un fichier artificiel |
+
+### Commandes
+
+```bash
+# Données réelles (jeu gelé de E2) : écrit results/expB/ et models/rf_v1.{joblib,metadata.json,card.md}
+.venv/Scripts/python.exe -m ml.protocol_b run --data data/dataset_v1.csv
+
+# Vérification du code sur données ARTIFICIELLES (dossier temporaire obligatoire)
+.venv/Scripts/python.exe -m ml.protocol_b artificial --out-dir <dossier temporaire>
+
+.venv/Scripts/python.exe -m pytest tests/test_protocol_b.py -v
+```
+
+Sorties : `config.json` (configuration complète, SHA-256 du fichier et des lignes, commit Git, versions, commande), `metrics.json` (effectifs, exclusions, incohérences, métriques), `predictions_test.csv` ; à côté du modèle : `.metadata.json` (lu par `ml/worker.py` : `model_version`, `include_rule_level=false`) et `.card.md` (fiche du modèle).
+
+### Constaté le 01/12/2026 (données ARTIFICIELLES — aucune conclusion sur les performances réelles)
+
+- `ml.protocol_b artificial` : 29 lignes ; train 15 (campagnes 1-2), test 8 (campagne 3) ; 3 `unlabeled` et 3 lignes de validation exclues ; les 3 incohérences de `split` placées volontairement sont signalées.
+- `ml.worker --fixtures fixtures/c1_alerts --model <rf_b_ARTIFICIEL.joblib>` : 5 alertes `done`, 0 erreur ; `tools/validate.py C4` : 5/5 valides. Le worker de E4 charge donc un modèle du protocole B **sans modification**.
+- `pytest tests` : 76 réussis (31 pour ML-05). Le smoke test ML-02 est inchangé (même empreinte `67531e0e…`).
+
+### Limites et points ouverts
+
+- **Lecture Parquet impossible** dans l'environnement actuel : ni `pyarrow` ni `fastparquet` (absents de `requirements.txt`). CSV, JSONL et JSON fonctionnent. À décider avec E2 : livrer en CSV C3, ou fixer une version de `pyarrow`.
+- **Git** (modèle de PR : « aucune donnée brute, aucun modèle commité ») : `*.joblib` et `*.parquet` sont ignorés globalement, donc `models/rf_v1.joblib` n'est jamais commité ; il est recréé par la commande ci-dessus ou transmis à E4 hors Git. Un jeu C3 en CSV (`data/dataset_v*.csv`) est aussi ignoré. **Versionnables** : `models/rf_v1.metadata.json`, `models/rf_v1.card.md` (fiche du modèle, livrable du planning) et `results/expB/` (configuration, métriques, prédictions par `alert_id` : pas de contenu d'alerte brute).
+- Une seule campagne de test : pas d'intervalle de confiance. La comparaison avec A compare **deux protocoles** (étiquettes, RuleLevel et découpage changent ensemble).
+- Les étiquettes dépendent du rapprochement machine + fenêtre de temps de E2 (voir `schemas/README.md`).
+
 ## Inférence : utiliser le modèle de test (pour E4)
 
 *Interface proposée par E3, **à valider avec E4**. Le chargement dans le service de E4 (INT-01) **n'a pas encore été testé**.*

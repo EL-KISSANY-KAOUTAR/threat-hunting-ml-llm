@@ -10,6 +10,7 @@ Une ligne par preuve utile au rapport : quoi, où la retrouver, et son état de 
 | 23/11/2026 | DOC-01 | E3 | Brouillon du plan du rapport et de la liste de contrôle des sections, d'après le planning final. | `docs/report/plan_rapport.md` | En attente (E2) ; non accepté à ce jour |
 | 23/11/2026 | GOV-03 | E3 | Environnement Python commun et poste de E3 relevés ; machines de l'équipe à confirmer. | `docs/environment.md` | — |
 | 23/11/2026 | GOV-01 | E3 | Gabarit de décision D1 ; aucune réponse du professeur archivée à ce jour. | `docs/decisions/D1_perimetre_A1_A2.md` | Preuve manquante |
+| 01/12/2026 | ML-05 | E3 | Code du protocole B (label_gt, sans rule_level, train = campagnes 1-2, test = campagne 3, campagne 99 et split=validation exclues, incohérences de split signalées, disjonction alert_id/run_id vérifiée). **DONNÉES ARTIFICIELLES — AUCUNE CONCLUSION.** `python -m ml.protocol_b artificial` : train 15, test 8, 3 unlabeled et 3 validation exclues, 3 incohérences signalées. Worker E4 avec ce modèle : 5/5 C4 valides. Ambiguïté sur la validation V (campagne 99 / split=validation) bloquante en exécution réelle. `pytest tests` : 76 passés. Tests copilote (`copilot/test_*.py`) non exécutables ici : `sentence_transformers`, `qdrant_client` absents. Parquet illisible (pas de `pyarrow`). | `ml/protocol_b.py`, `tests/test_protocol_b.py`, `ml/README.md` (branche `feature/e3-ml-04-ml-05`) | En attente (E4, ML-08) ; **exécution réelle non faite** |
 # Evidence Log — Threat Hunting ML & LLM
 
 ## Sprint 1 — E1 : Infrastructure et collecte
