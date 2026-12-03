@@ -11,6 +11,8 @@
   (schemas/C2_ground_truth_v1.schema.json) dans le fichier de verite terrain :
     run_id,campaign,scenario_id,mitre_id,host,start_utc,end_utc,kind,operator,notes
   avec kind=benign et mitre_id vide. Toutes les heures sont en UTC.
+  Le run_id des sessions normales commence a R-900 (R-900, R-901...), pour ne pas
+  entrer en conflit avec les runs d'attaque (R-100 et suivants).
 
   Aucune action n'est malveillante : pas de commande encodee, pas de telechargement,
   pas de modification du systeme. Le dossier temporaire est supprime a la fin.
@@ -56,14 +58,18 @@ function Write-Log([string]$Message) {
     Write-Host ("[{0}] {1}" -f (Get-UtcNow), $Message)
 }
 
-# Prochain run_id libre (R-001, R-002...) d'apres les lignes deja presentes dans le CSV.
+# Prochain run_id libre pour l'activite normale : R-900, R-901...
+# Convention d'equipe (Sara, 03/12) : les sessions benign sont numerotees a partir de R-900,
+# pour ne jamais entrer en conflit avec les runs d'attaque (R-100, R-101... de Khadija).
+# On ne regarde donc que les numeros >= 900 deja presents dans le CSV.
+$BenignRunStart = 900
 function Get-NextRunId([string]$Path) {
-    $max = 0
+    $max = $BenignRunStart - 1
     if (Test-Path $Path) {
         foreach ($line in Get-Content $Path) {
             if ($line -match '^R-(\d+),') {
                 $n = [int]$Matches[1]
-                if ($n -gt $max) { $max = $n }
+                if ($n -ge $BenignRunStart -and $n -gt $max) { $max = $n }
             }
         }
     }
