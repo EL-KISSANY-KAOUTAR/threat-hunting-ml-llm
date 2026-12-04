@@ -135,6 +135,19 @@ Statut global : **BLOQUÉ** (code 1), **À COMPLÉTER** (code 2 : preuve absente
 | Effectifs B par campagne × classe, train et test | BLOQUANT si une classe manque | désaccords de `split` : À VÉRIFIER |
 | Exécutions des deux côtés en A ; `rule_description` → `a1_class` | INFO | à lire pour ML-11 |
 
+### Réception d'un jeu livré (v0 technique, puis v1) — `ml/reception.py`, sans entraînement
+
+```bash
+.venv/Scripts/python.exe -m pip install -r requirements.txt      # pyarrow pour le Parquet
+.venv/Scripts/python.exe -m ml.reception --data data/dataset_v0.parquet     --sha256 <SHA-256 complète, 64 caractères, annoncée par E2>     --ground-truth data/ground_truth.csv --card data/dataset_v0_card.md     --out results/reception/reception_dataset_v0.md
+```
+
+Options : `--data`, `--sha256` et `--out` sont obligatoires ; `--ground-truth` et `--card` sont facultatives, mais sans elles la provenance et les effectifs annoncés ne sont pas recoupés.
+
+Ordre : (1) empreinte calculée = empreinte annoncée = empreinte de la fiche, **sinon arrêt avant toute lecture** ; (2) `tools/validate.py C3` ; (3) `ml.precheck` ; (4) effectifs observés comparés à la fiche de `tools/build_dataset.py` (lignes, `label_gt`, exécutions C2, machines, `a1_class`, `split`). Sorties : compte rendu Markdown et JSON à côté (commit du code, versions, empreintes du jeu, de C2 et de la fiche).
+
+Les constats sont classés **FORMAT**, **PROVENANCE / COHÉRENCE** et **EFFECTIFS ET CLASSES**. Pour un v0, les blocages « effectifs » sont attendus (par exemple aucune alerte `benign`, ou moins de 13 alertes par classe) : ils disent que A ou B est impossible **tel que défini**, sans changer les exigences. Code de sortie : 1 si arrêt, erreur de format ou incohérence de provenance ; 0 sinon. **Une réception réussie ne valide pas le jeu pour les expériences.**
+
 ## ML-04 — Protocole A (`ml/protocol_a.py`)
 
 **Statut (01/12/2026) : ML-04 N'EST PAS TERMINÉE.**
