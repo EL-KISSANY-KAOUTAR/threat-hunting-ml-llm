@@ -1,0 +1,13 @@
+Document: NIST SP 800-61 Rev. 3 (April 2025) - Incident Response Recommendations and Considerations for Cybersecurity Risk Management: A CSF 2.0 Community Profile
+Section: 2.3 Incident Response Policies, Processes, and Procedures
+Source: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf
+
+Text:
+Organizations should have policies that govern their cybersecurity incident response. While a policy is highly individualized to the organization, most incident response policies include the same key elements:
+• Statement of management commitment • Purpose and objectives of the policy • Scope of the policy (i.e., to whom and what it applies and under what circumstances)
+• Definition of events, cybersecurity incidents, investigations, and related terms
+• Roles, responsibilities, and authorities, such as which roles have the authority to confiscate, disconnect, or shut down technology assets
+• Guidelines for prioritizing incidents, estimating their severity, initiating recovery processes, maintaining or restoring operations, and other key actions
+• Performance measures
+Processes and procedures should be based on the incident response policy and plan. Documented procedures should explain how technical processes and other operating procedures should be performed. Procedures can be tested or exercised periodically to verify their accuracy and can be used to help train new personnel. While it is impossible to have detailed procedures for every possible situation, organizations should consider documenting procedures for responding to the most common types of incidents and threats. Organizations should also develop and maintain procedures for particularly important processes that may be urgently needed during emergency situations, such as redeploying the organization’s primary authentication platform.
+Many organizations choose to create playbooks as part of documenting their procedures. Playbooks provide actionable steps or tasks for people to perform during various scenarios or situations. Formatting procedures within a playbook instead of another format can improve their usability. See the Cybersecurity and Infrastructure Security Agency (CISA) Cybersecurity Incident & Vulnerability Response Playbooks [CISA-PB] for incident response playbook examples.

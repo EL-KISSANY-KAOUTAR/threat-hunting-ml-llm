@@ -1,0 +1,21 @@
+NIST CSF 2.0 ID: RS.MI
+Category: Incident Mitigation
+Function: RESPOND (RS)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+Actions regarding a detected cybersecurity incident are taken
+
+Category description:
+Activities are performed to prevent expansion of an event and mitigate its effects
+
+Subcategories:
+RS.MI-01: Incidents are contained
+  - Implementation example RS.MI-01.339: Cybersecurity technologies (e.g., antivirus software) and cybersecurity features of other technologies (e.g., operating systems, network infrastructure devices) automatically perform containment actions
+  - Implementation example RS.MI-01.340: Allow incident responders to manually select and perform containment actions
+  - Implementation example RS.MI-01.341: Allow a third party (e.g., internet service provider, managed security service provider) to perform containment actions on behalf of the organization
+  - Implementation example RS.MI-01.342: Automatically transfer compromised endpoints to a remediation virtual local area network (VLAN)
+RS.MI-02: Incidents are eradicated
+  - Implementation example RS.MI-02.343: Cybersecurity technologies and cybersecurity features of other technologies (e.g., operating systems, network infrastructure devices) automatically perform eradication actions
+  - Implementation example RS.MI-02.344: Allow incident responders to manually select and perform eradication actions
+  - Implementation example RS.MI-02.345: Allow a third party (e.g., managed security service provider) to perform eradication actions on behalf of the organization

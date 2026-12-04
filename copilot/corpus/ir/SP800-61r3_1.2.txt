@@ -1,0 +1,11 @@
+Document: NIST SP 800-61 Rev. 3 (April 2025) - Incident Response Recommendations and Considerations for Cybersecurity Risk Management: A CSF 2.0 Community Profile
+Section: 1.2 Document Structure
+Source: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf
+
+Text:
+The remainder of this document is organized into the following sections and appendices:
+• Section 2 discusses how incident response has evolved to become a critical part of cybersecurity risk management, as well as how the concept of the incident response life cycle has changed to reflect that.
+• Section 3 presents incident response recommendations and considerations for an organization’s cybersecurity risk management practices. They are organized and documented as a CSF 2.0 Community Profile.
+• The References section lists references cited throughout this publication.
+• Appendix A and Appendix B provide an acronyms list and a glossary, respectively.
+• Appendix C contains a change log of the major changes made since the previous revision.

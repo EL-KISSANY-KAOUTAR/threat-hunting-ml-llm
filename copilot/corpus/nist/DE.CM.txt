@@ -1,0 +1,36 @@
+NIST CSF 2.0 ID: DE.CM
+Category: Continuous Monitoring
+Function: DETECT (DE)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+Possible cybersecurity attacks and compromises are found and analyzed
+
+Category description:
+Assets are monitored to find anomalies, indicators of compromise, and other potentially adverse events
+
+Subcategories:
+DE.CM-01: Networks and network services are monitored to find potentially adverse events
+  - Implementation example DE.CM-01.271: Monitor DNS, BGP, and other network services for adverse events
+  - Implementation example DE.CM-01.272: Monitor wired and wireless networks for connections from unauthorized endpoints
+  - Implementation example DE.CM-01.273: Monitor facilities for unauthorized or rogue wireless networks
+  - Implementation example DE.CM-01.274: Compare actual network flows against baselines to detect deviations
+  - Implementation example DE.CM-01.275: Monitor network communications to identify changes in security postures for zero trust purposes
+DE.CM-02: The physical environment is monitored to find potentially adverse events
+  - Implementation example DE.CM-02.276: Monitor logs from physical access control systems (e.g., badge readers) to find unusual access patterns (e.g., deviations from the norm) and failed access attempts
+  - Implementation example DE.CM-02.277: Review and monitor physical access records (e.g., from visitor registration, sign-in sheets)
+  - Implementation example DE.CM-02.278: Monitor physical access controls (e.g., locks, latches, hinge pins, alarms) for signs of tampering
+  - Implementation example DE.CM-02.279: Monitor the physical environment using alarm systems, cameras, and security guards
+DE.CM-03: Personnel activity and technology usage are monitored to find potentially adverse events
+  - Implementation example DE.CM-03.280: Use behavior analytics software to detect anomalous user activity to mitigate insider threats
+  - Implementation example DE.CM-03.281: Monitor logs from logical access control systems to find unusual access patterns and failed access attempts
+  - Implementation example DE.CM-03.282: Continuously monitor deception technology, including user accounts, for any usage
+DE.CM-06: External service provider activities and services are monitored to find potentially adverse events
+  - Implementation example DE.CM-06.283: Monitor remote and onsite administration and maintenance activities that external providers perform on organizational systems
+  - Implementation example DE.CM-06.284: Monitor activity from cloud-based services, internet service providers, and other service providers for deviations from expected behavior
+DE.CM-09: Computing hardware and software, runtime environments, and their data are monitored to find potentially adverse events
+  - Implementation example DE.CM-09.285: Monitor email, web, file sharing, collaboration services, and other common attack vectors to detect malware, phishing, data leaks and exfiltration, and other adverse events
+  - Implementation example DE.CM-09.286: Monitor authentication attempts to identify attacks against credentials and unauthorized credential reuse
+  - Implementation example DE.CM-09.287: Monitor software configurations for deviations from security baselines
+  - Implementation example DE.CM-09.288: Monitor hardware and software for signs of tampering
+  - Implementation example DE.CM-09.289: Use technologies with a presence on endpoints to detect cyber health issues (e.g., missing patches, malware infections, unauthorized software), and redirect the endpoints to a remediation environment before access is authorized

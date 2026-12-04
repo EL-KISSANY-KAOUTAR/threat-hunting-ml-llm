@@ -1,0 +1,38 @@
+NIST CSF 2.0 ID: PR.AA
+Category: Identity Management, Authentication, and Access Control
+Function: PROTECT (PR)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+Safeguards to manage the organization's cybersecurity risks are used
+
+Category description:
+Access to physical and logical assets is limited to authorized users, services, and hardware and  managed commensurate with the assessed risk of unauthorized access
+
+Subcategories:
+PR.AA-01: Identities and credentials for authorized users, services, and hardware are managed by the organization
+  - Implementation example PR.AA-01.194: Initiate requests for new access or additional access for employees, contractors, and others, and track, review, and fulfill the requests, with permission from system or data owners when needed
+  - Implementation example PR.AA-01.195: Issue, manage, and revoke cryptographic certificates and identity tokens, cryptographic keys (i.e., key management), and other credentials
+  - Implementation example PR.AA-01.196: Select a unique identifier for each device from immutable hardware characteristics or an identifier securely provisioned to the device
+  - Implementation example PR.AA-01.197: Physically label authorized hardware with an identifier for inventory and servicing purposes
+PR.AA-02: Identities are proofed and bound to credentials based on the context of interactions
+  - Implementation example PR.AA-02.198: Verify a person's claimed identity at enrollment time using government-issued identity credentials (e.g., passport, visa, driver's license)
+  - Implementation example PR.AA-02.199: Issue a different credential for each person (i.e., no credential sharing)
+PR.AA-03: Users, services, and hardware are authenticated
+  - Implementation example PR.AA-03.200: Require multifactor authentication
+  - Implementation example PR.AA-03.201: Enforce policies for the minimum strength of passwords, PINs, and similar authenticators
+  - Implementation example PR.AA-03.202: Periodically reauthenticate users, services, and hardware based on risk (e.g., in zero trust architectures)
+  - Implementation example PR.AA-03.203: Ensure that authorized personnel can access accounts essential for protecting safety under emergency conditions
+PR.AA-04: Identity assertions are protected, conveyed, and verified
+  - Implementation example PR.AA-04.204: Protect identity assertions that are used to convey authentication and user information through single sign-on systems
+  - Implementation example PR.AA-04.205: Protect identity assertions that are used to convey authentication and user information between federated systems
+  - Implementation example PR.AA-04.206: Implement standards-based approaches for identity assertions in all contexts, and follow all guidance for the generation (e.g., data models, metadata), protection (e.g., digital signing, encryption), and verification (e.g., signature validation) of identity assertions
+PR.AA-05: Access permissions, entitlements, and authorizations are defined in a policy, managed, enforced, and reviewed, and incorporate the principles of least privilege and separation of duties
+  - Implementation example PR.AA-05.207: Review logical and physical access privileges periodically and whenever someone changes roles or leaves the organization, and promptly rescind privileges that are no longer needed
+  - Implementation example PR.AA-05.208: Take attributes of the requester and the requested resource into account for authorization decisions (e.g., geolocation, day/time, requester endpoint's cyber health)
+  - Implementation example PR.AA-05.209: Restrict access and privileges to the minimum necessary (e.g., zero trust architecture)
+  - Implementation example PR.AA-05.210: Periodically review the privileges associated with critical business functions to confirm proper separation of duties
+PR.AA-06: Physical access to assets is managed, monitored, and enforced commensurate with risk
+  - Implementation example PR.AA-06.211: Use security guards, security cameras, locked entrances, alarm systems, and other physical controls to monitor facilities and restrict access
+  - Implementation example PR.AA-06.212: Employ additional physical security controls for areas that contain high-risk assets
+  - Implementation example PR.AA-06.213: Escort guests, vendors, and other third parties within areas that contain business-critical assets
