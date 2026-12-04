@@ -101,7 +101,7 @@ Fichiers produits, **ignorés par Git et à ne jamais committer** :
 | CSV avec BOM (Excel, `Export-Csv -Encoding UTF8` de PowerShell 5.1) | ❌ | Toutes les lignes refusées (1re colonne lue `﻿alert_id`) |
 | `DataFrame.to_csv()` de pandas sans préparation | ❌ | Listes écrites `['a', 'b']`, `campaign` écrit `1.0` |
 | `to_csv()` après `";".join` des listes et `campaign.astype("Int64")` | ✅ | |
-| Parquet | ❌ | Ni `pyarrow` ni `fastparquet` dans l'environnement (le validateur échoue) ; possible seulement après ajout d'une version fixée |
+| **Parquet** écrit avec un schéma pyarrow typé (listes `list<string>`, `campaign` `int64` nullable), comme `tools/build_dataset.py` de E2 (branche `data-07-build-dataset`) | ✅ depuis le 04/12/2026 | Nécessite `pyarrow==26.0.1` (`requirements.txt`). Relu par pandas, `campaign` revient en `1.0` : converti en entier **et compté** par `normalize_campaigns`. Vérifié par `tests/test_parquet_c3.py` |
 
 Avant l'envoi : `python tools/validate.py C3 <fichier>` doit afficher `n/n document(s) valide(s)`.
 
@@ -186,7 +186,6 @@ Sorties : `config.json` (paramètres, empreintes, commit, versions dont imbalanc
 
 - SMOTE interpole aussi les colonnes one-hot, TF-IDF et temporelles : les lignes synthétiques ne correspondent pas à des alertes réalistes (comme dans A1).
 - **SMOTE `k_neighbors=5` (et `sampling_strategy='auto'`) est un choix d'implémentation à confirmer** : ni le planning ni nos notes ne donnent les paramètres de A1 ; ce sont les valeurs par défaut d'imbalanced-learn 0.14.2. À vérifier dans l'article A1 et à valider en équipe avant l'exécution réelle ; une autre valeur change aussi l'effectif minimal par classe.
-- Même blocage que B pour le Parquet (pas de `pyarrow`).
 
 ## ML-05 — Protocole B (`ml/protocol_b.py`)
 
@@ -230,7 +229,7 @@ Sorties : `config.json` (configuration complète, SHA-256 du fichier et des lign
 
 ### Limites et points ouverts
 
-- **Lecture Parquet impossible** dans l'environnement actuel : ni `pyarrow` ni `fastparquet` (absents de `requirements.txt`). Formats acceptés : voir « Livraison du jeu gelé attendue » ci-dessus.
+- **Parquet** : lisible depuis l'ajout de `pyarrow==26.0.1` (04/12/2026) ; refaire `pip install -r requirements.txt`. Formats acceptés : voir « Livraison du jeu gelé attendue » ci-dessus.
 - **Git** (modèle de PR : « aucune donnée brute, aucun modèle commité ») : `*.joblib` et `*.parquet` sont ignorés globalement, donc `models/rf_v1.joblib` n'est jamais commité ; il est recréé par la commande ci-dessus ou transmis à E4 hors Git. Un jeu C3 en CSV (`data/dataset_v*.csv`) est aussi ignoré. **Versionnables** : `models/rf_v1.metadata.json`, `models/rf_v1.card.md` (fiche du modèle, livrable du planning) et `results/expB/` (configuration, métriques, prédictions par `alert_id` : pas de contenu d'alerte brute).
 - Une seule campagne de test : pas d'intervalle de confiance. La comparaison avec A compare **deux protocoles** (étiquettes, RuleLevel et découpage changent ensemble).
 - Les étiquettes dépendent du rapprochement machine + fenêtre de temps de E2 (voir `schemas/README.md`).

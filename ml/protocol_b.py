@@ -89,9 +89,8 @@ def load_c3_file(path: Path) -> list[dict]:
                 import fastparquet  # noqa: F401, PLC0415
             except ImportError as exc:
                 raise RuntimeError(
-                    "lecture Parquet impossible : ni pyarrow ni fastparquet ne sont installes "
-                    "(absents de requirements.txt). Fournir le jeu en CSV C3, ou ajouter une "
-                    "version fixee de pyarrow."
+                    "lecture Parquet impossible : pyarrow n'est pas installe. "
+                    "Executer : pip install -r requirements.txt (pyarrow y est fixe)."
                 ) from exc
     return [doc for _, doc in validate.load_documents(path, validate.load_schema("C3"))]
 

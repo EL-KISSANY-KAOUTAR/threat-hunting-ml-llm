@@ -193,7 +193,7 @@ Ces contrôles ont été vérifiés par l'autrice sur données artificielles. **
    - Pas d'intervalle de confiance.
    - Les composantes temporelles prennent en test des valeurs (jours) jamais vues à l'entraînement.
 6. **SMOTE** interpole aussi les colonnes one-hot, TF-IDF et temporelles. Les lignes synthétiques ne correspondent pas à des alertes réalistes.
-7. **Parquet** illisible dans l'environnement actuel (ni `pyarrow` ni `fastparquet`). Le jeu est attendu en CSV UTF-8 sans BOM ou en JSONL.
+7. **Format du jeu.** Parquet (écrit par `tools/build_dataset.py` de E2), CSV UTF-8 sans BOM ou JSONL. En Parquet, `campaign` est relu en flottant quand la colonne contient des valeurs nulles ; il est reconverti en entier, et la conversion est comptée.
 
 ## 3.12 Résultats
 

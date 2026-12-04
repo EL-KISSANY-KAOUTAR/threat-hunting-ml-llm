@@ -106,7 +106,7 @@ def check_file(rep: Report, path: Path, expected_sha256: str | None) -> bool:
                 import fastparquet  # noqa: F401, PLC0415
             except ImportError:
                 rep.add("file.format", BLOQUANT, "Parquet illisible ici (ni pyarrow ni fastparquet)",
-                        "demander a E2 un CSV UTF-8 sans BOM ou un JSONL (ml/README.md, livraison du jeu gele)")
+                        "installer les dependances : pip install -r requirements.txt (pyarrow fixe)")
                 return False
     if suffix in (".csv", ".jsonl", ".json") and path.read_bytes()[:3] == UTF8_BOM:
         rep.add("file.bom", BLOQUANT, "fichier encode en UTF-8 AVEC BOM",
