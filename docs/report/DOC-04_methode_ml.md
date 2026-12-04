@@ -2,7 +2,7 @@
 
 **Autrice :** E3 (Fatima Ezzahra) · **Relectrice prévue :** E4 (Kawtar), mer 2 déc · **État :** brouillon du 01/12/2026, **non relu**.
 
-**Sources de cette section :** le code du dépôt (`ml/features.py`, `ml/protocol_a.py`, `ml/protocol_b.py`, `ml/precheck.py`, `ml/check_delivery.py`), les contrats `schemas/` (C2, C3 v1.1) et le planning final. **L'article A1 (Chamkar et al., 2025) n'est pas dans le dépôt et n'a pas été relu pour rédiger cette section.** Toute mention « comme A1 » reprend le planning ou la mise en œuvre ML-01. Elle doit être vérifiée dans l'article avant la remise.
+**Sources de cette section :** le code du dépôt (`ml/features.py`, `ml/protocol_a.py`, `ml/protocol_b.py`, `ml/precheck.py`, `ml/check_delivery.py`), les contrats `schemas/` (C2, C3 v1.1) et le planning final. **L'article A1 (Chamkar et al., 2025) n'est pas dans le dépôt et n'a pas été relu pour rédiger cette section.** Référence probable, trouvée par recherche le 04/12 et **à confirmer par l'équipe** : S. A. Chamkar, M. Zaydi, Y. Maleh, N. Gherabi, « Improving Threat Detection in Wazuh Using Machine Learning Techniques », *Journal of Cybersecurity and Privacy* 5(2):34, 2025, DOI 10.3390/jcp5020034. Le texte intégral n'a pas pu être lu : le site de l'éditeur refuse l'accès automatisé. La comparaison code ↔ article (cible, variables, découpage, SMOTE, modèle, métriques) reste donc à faire, PDF en main. Toute mention « comme A1 » reprend le planning ou la mise en œuvre ML-01. Elle doit être vérifiée dans l'article avant la remise.
 
 **Résultats :** aucun résultat réel n'est encore disponible. Le jeu gelé de E2 n'a pas été reçu et aucune expérience n'a été lancée. Les chiffres obtenus sur données artificielles ne vérifient que le code ; ils ne figurent pas ici. Les résultats et leur discussion relèvent de DOC-07 (S3).
 
@@ -23,6 +23,29 @@ Nous entraînons un classifieur Random Forest sur des alertes Wazuh selon deux p
 | Modèle exporté | Non | Oui : `rf_v1`, utilisé par le service ML (E4) |
 
 A et B changent **trois éléments à la fois** (étiquettes, présence de `rule_level`, découpage). **L'écart A − B compare deux protocoles ; il n'isole ni l'effet de `rule_level` ni celui de la fuite de données.** La seule comparaison contrôlée prévue est ML-11 (§ 3.7).
+
+### Schéma du pipeline
+
+```
+ Alertes Wazuh (C1) ──┐
+                      ├─► build_dataset.py (E2, DATA-07) ──► jeu C3 gelé + SHA-256 + fiche
+ Vérité terrain (C2) ─┘                                         │
+                                                                ▼
+                                  ml.reception / ml.precheck (sans entraînement) : PRÊT ?
+                                                                │
+                 ┌──────────────────────────────────────────────┴───────────────────────────┐
+                 ▼                                                                          ▼
+   Protocole A (ml.protocol_a)                                           Protocole B (ml.protocol_b)
+   toutes alertes sauf V, cible a1_class                                 attack/benign sauf V, cible label_gt
+   80/20 stratifié (graine 42) ─► split_assignment.csv                   train = campagnes 1-2 / test = 3
+   CV 10 plis : [ML-01 + rule_level → SMOTE → RF 100] par pli            [ML-01 sans rule_level → RF 100] sur train
+   test 20 % → results/expA/                                             test → results/expB/ + rf_v1 (+ fiche)
+                 │                                                                          │
+                 ▼                                                                          ▼
+   ML-11 (ml.ml11) : même découpage, sans rule_level                     ml.check_delivery → service ML (E4) → C4
+   → results/ml11/                                                       
+                 └──────────────── ML-09 (S3) : évaluation finale sur la campagne V ────────┘
+```
 
 ## 3.2 Données
 
@@ -174,6 +197,19 @@ Ces contrôles ont été vérifiés par l'autrice sur données artificielles. **
 | Lignes `unlabeled` conservées dans A | — | Choix d'implémentation (la cible de A n'est pas `label_gt`) ; à confirmer |
 | Priorité à `campaign` sur la colonne `split` (B) | — | Choix d'implémentation ; C3 n'a qu'une colonne `split` pour deux protocoles |
 | Ni SMOTE ni CV dans B | — | Lecture du planning (non mentionnés pour B) ; à confirmer |
+
+### Justification des choix confirmés
+
+- **Deux protocoles au lieu d'un.**
+  - A reproduit la démarche de A1 pour que nos chiffres soient lisibles face à l'article.
+  - B supprime les trois sources de fuite que A conserve : la cible dérivée des règles, `rule_level` en entrée, et des alertes d'une même exécution des deux côtés.
+  - Le planning (« Lecture correcte des expériences ML ») impose de les présenter comme deux protocoles.
+- **`label_gt` pour B.** L'étiquette vient du journal d'exécution (C2), indépendant des règles Wazuh. Elle mesure donc la détection d'une activité réellement jouée, et non la reproduction d'un niveau de règle.
+- **Découpage par campagne pour B.** Aucune exécution n'est à la fois en entraînement et en test : le modèle ne peut pas reconnaître une exécution déjà vue.
+- **Campagne V réservée.** L'évaluation finale (ML-09) porte sur des données jamais utilisées pour ajuster ou choisir quoi que ce soit.
+- **`unlabeled` exclues de B, jamais converties en `benign`.** Une alerte hors fenêtre C2 n'a pas de vérité terrain. La compter comme normale ajouterait des étiquettes non vérifiées (C3).
+- **Prétraitement dans le pipeline.** Catégories, groupes, vocabulaire TF-IDF et SMOTE sont appris sur l'entraînement seulement, et dans chaque pli pour A. Aucune information du test n'entre dans l'ajustement.
+- **RF 100 arbres, SMOTE, CV 10 plis, 80/20 pour A.** Ces paramètres sont fixés par le planning au titre de la reproduction de A1. Leur conformité à l'article reste à vérifier (voir l'en-tête).
 
 ## 3.11 Limites connues (avant résultats)
 
