@@ -198,7 +198,7 @@ Sorties : `config.json` (paramètres, empreintes, commit, versions dont imbalanc
 ### Limites
 
 - SMOTE interpole aussi les colonnes one-hot, TF-IDF et temporelles : les lignes synthétiques ne correspondent pas à des alertes réalistes (comme dans A1).
-- **SMOTE `k_neighbors=5` (et `sampling_strategy='auto'`) est un choix d'implémentation à confirmer** : ni le planning ni nos notes ne donnent les paramètres de A1 ; ce sont les valeurs par défaut d'imbalanced-learn 0.14.2. À vérifier dans l'article A1 et à valider en équipe avant l'exécution réelle ; une autre valeur change aussi l'effectif minimal par classe.
+- **SMOTE `k_neighbors=5` (et `sampling_strategy='auto'`) est un choix d'implémentation à confirmer** : l'article A1, relu le 05/12, ne publie pas ces paramètres (DOC-04, § 3.13) ; ce sont les valeurs par défaut d'imbalanced-learn 0.14.2. À vérifier dans l'article A1 et à valider en équipe avant l'exécution réelle ; une autre valeur change aussi l'effectif minimal par classe.
 
 ## ML-05 — Protocole B (`ml/protocol_b.py`)
 

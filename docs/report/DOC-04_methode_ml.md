@@ -2,7 +2,7 @@
 
 **Autrice :** E3 (Fatima Ezzahra) · **Relectrice prévue :** E4 (Kawtar), mer 2 déc · **État :** brouillon du 01/12/2026, **non relu**.
 
-**Sources de cette section :** le code du dépôt (`ml/features.py`, `ml/protocol_a.py`, `ml/protocol_b.py`, `ml/precheck.py`, `ml/check_delivery.py`), les contrats `schemas/` (C2, C3 v1.1) et le planning final. **L'article A1 (Chamkar et al., 2025) n'est pas dans le dépôt et n'a pas été relu pour rédiger cette section.** Référence probable, trouvée par recherche le 04/12 et **à confirmer par l'équipe** : S. A. Chamkar, M. Zaydi, Y. Maleh, N. Gherabi, « Improving Threat Detection in Wazuh Using Machine Learning Techniques », *Journal of Cybersecurity and Privacy* 5(2):34, 2025, DOI 10.3390/jcp5020034. Le texte intégral n'a pas pu être lu : le site de l'éditeur refuse l'accès automatisé. La comparaison code ↔ article (cible, variables, découpage, SMOTE, modèle, métriques) reste donc à faire, PDF en main. Toute mention « comme A1 » reprend le planning ou la mise en œuvre ML-01. Elle doit être vérifiée dans l'article avant la remise.
+**Sources de cette section :** le code du dépôt (`ml/features.py`, `ml/protocol_a.py`, `ml/protocol_b.py`, `ml/precheck.py`, `ml/check_delivery.py`), les contrats `schemas/` (C2, C3 v1.1), le planning final et l'article A1, **relu le 05/12/2026** dans sa version publiée. Référence : S. A. Chamkar, M. Zaydi, Y. Maleh, N. Gherabi, « Improving Threat Detection in Wazuh Using Machine Learning Techniques », *J. Cybersecur. Priv.* 2025, 5, 34, DOI 10.3390/jcp5020034. Le titre et les auteurs ont été vérifiés sur la première page du PDF local `jcp-05-00034.pdf` (SHA-256 `38fd6b89…b354`). Ils concordent avec les renvois du planning (« Chamkar et al., 2025 », tableaux 3 et 5). L'équipe doit encore confirmer que c'est bien l'article A1 de GOV-01. La comparaison détaillée est au § 3.13.
 
 **Résultats :** aucun résultat réel n'est encore disponible. Le jeu gelé de E2 n'a pas été reçu et aucune expérience n'a été lancée. Les chiffres obtenus sur données artificielles ne vérifient que le code ; ils ne figurent pas ici. Les résultats et leur discussion relèvent de DOC-07 (S3).
 
@@ -190,10 +190,10 @@ Ces contrôles ont été vérifiés par l'autrice sur données artificielles. **
 | Définition de ML-11 | — | **Confirmé par le planning** |
 | Seuils `a1_class` 0-6 / 7-11 / 12+ | — | Fixés par C3 v1.1 ; listés comme « à confirmer par E3 » dans `schemas/README.md` |
 | Stratification du découpage 80/20 et des plis | stratifiés sur `a1_class` | **Choix d'implémentation à confirmer** (le planning dit « aléatoire ») |
-| Paramètres de SMOTE | `k_neighbors = 5`, `sampling_strategy = "auto"` (défauts d'imbalanced-learn) | **Hypothèse à confirmer face à A1** ; une autre valeur change l'effectif minimal |
+| Paramètres de SMOTE | `k_neighbors = 5`, `sampling_strategy = "auto"` (défauts d'imbalanced-learn) | **Choix d'implémentation** : A1 ne publie pas ces paramètres (§ 3.13) ; décision d'équipe à consigner |
 | CV sur les 80 % seulement, puis test unique sur les 20 % | — | Choix d'implémentation à confirmer |
 | Graine 42, autres paramètres du RF par défaut (scikit-learn 1.9.1) | — | Choix d'implémentation |
-| Paramètres TF-IDF par défaut, one-hot de la description, composantes temporelles | — | Mise en œuvre ML-01 ; **correspondance avec le tableau 3 de A1 non revérifiée ici** |
+| Paramètres TF-IDF par défaut, one-hot de la description, composantes temporelles | — | Variables conformes à l'en-tête du tableau 3 de A1 ; **TF-IDF non indiqué dans A1** (choix ML-01) ; sélection ExtraTrees de A1 non reprise (§ 3.13) |
 | Lignes `unlabeled` conservées dans A | — | Choix d'implémentation (la cible de A n'est pas `label_gt`) ; à confirmer |
 | Priorité à `campaign` sur la colonne `split` (B) | — | Choix d'implémentation ; C3 n'a qu'une colonne `split` pour deux protocoles |
 | Ni SMOTE ni CV dans B | — | Lecture du planning (non mentionnés pour B) ; à confirmer |
@@ -209,7 +209,7 @@ Ces contrôles ont été vérifiés par l'autrice sur données artificielles. **
 - **Campagne V réservée.** L'évaluation finale (ML-09) porte sur des données jamais utilisées pour ajuster ou choisir quoi que ce soit.
 - **`unlabeled` exclues de B, jamais converties en `benign`.** Une alerte hors fenêtre C2 n'a pas de vérité terrain. La compter comme normale ajouterait des étiquettes non vérifiées (C3).
 - **Prétraitement dans le pipeline.** Catégories, groupes, vocabulaire TF-IDF et SMOTE sont appris sur l'entraînement seulement, et dans chaque pli pour A. Aucune information du test n'entre dans l'ajustement.
-- **RF 100 arbres, SMOTE, CV 10 plis, 80/20 pour A.** Ces paramètres sont fixés par le planning au titre de la reproduction de A1. Leur conformité à l'article reste à vérifier (voir l'en-tête).
+- **RF 100 arbres, SMOTE, CV 10 plis, 80/20 pour A.** Ces paramètres sont fixés par le planning au titre de la reproduction de A1. Ils sont conformes à l'article pour 80/20, SMOTE sur l'entraînement, 10 plis et 100 arbres. Les écarts restants sont au § 3.13.
 
 ## 3.11 Limites connues (avant résultats)
 
@@ -231,6 +231,31 @@ Ces contrôles ont été vérifiés par l'autrice sur données artificielles. **
 6. **SMOTE** interpole aussi les colonnes one-hot, TF-IDF et temporelles. Les lignes synthétiques ne correspondent pas à des alertes réalistes.
 7. **Format du jeu.** Parquet (écrit par `tools/build_dataset.py` de E2), CSV UTF-8 sans BOM ou JSONL. En Parquet, `campaign` est relu en flottant quand la colonne contient des valeurs nulles ; il est reconverti en entier, et la conversion est comptée.
 
+## 3.13 Comparaison avec l'article A1 (relu le 05/12/2026)
+
+Constats tirés du texte de l'article. « Non indiqué » signifie que l'article ne donne pas l'information. **Aucun paramètre du code n'a été modifié à la suite de cette lecture** : chaque écart est à trancher en équipe.
+
+| Élément | Article A1 (section, tableau) | Notre protocole A | Constat |
+|---|---|---|---|
+| Données | `alerts.json` de Wazuh, 15 427 événements, 12 machines (8 Windows, 3 Linux, 1 macOS), trois mois, attaques simulées d'après MITRE ATT&CK et activité légitime simultanée (§ 3.2) | Jeu C3 du laboratoire (E2), non encore gelé | Contexte différent ; les volumes ne sont pas comparables |
+| Cible | Trois classes « Unknown / Questionable / Dangerous Threat » (danger faible, modéré, élevé), affectées par une « fonction de correspondance » sur le niveau de menace (§ 3.4) | `a1_class` low / medium / high : seuils 0-6 / 7-11 / 12+ de C3 | Trois classes dérivées du niveau : **conforme**. **Seuils non indiqués** dans l'article : les nôtres viennent de C3 (tableau de bord Wazuh), pas de A1 |
+| Variables | **Incohérence interne.** Le tableau 2 liste jour, heure, minute, type et nom d'événement, IP source et destination, port, sévérité. L'en-tête de l'échantillon du tableau 3 est « Month Day Hour Minute RuleDescription Groups CommandLine RuleLevel ». Le texte réduit ensuite « de 9 à 7 » variables (§ 3.2, 3.6) | ML-01 suit l'en-tête du tableau 3 : mois, jour, heure, minute, `rule_description`, `rule_groups`, `command_line`, `rule_level` | Conforme au tableau 3, comme le prévoit le planning. Les variables réseau du tableau 2 ne sont pas reprises ; nos alertes C3 n'en ont pas |
+| `rule_level` en entrée et source de la cible | « RuleLevel » figure dans le tableau 3 ; la classe est issue du niveau de menace (§ 3.4) | Inclus (A), exclu (B) ; ML-11 mesure son effet | Conforme pour A. L'article ne discute pas cette dépendance entre variable et cible |
+| Encodage | One-hot pour les catégories sans ordre, codage entier pour les identifiants à forte cardinalité, MinMaxScaler sur les variables numériques (§ 3.2, 3.5) | One-hot de la description, multi-hot des groupes, TF-IDF de la ligne de commande, pas de mise à l'échelle | **TF-IDF non indiqué** dans l'article : c'est un choix de ML-01. La mise à l'échelle est sans effet sur un Random Forest |
+| Ordre normalisation / découpage | Normalisation MinMax **avant** le découpage (§ 3.5) | Toutes les transformations sont ajustées sur l'entraînement seulement | Écart volontaire : évite une fuite (min et max calculés sur le test) |
+| Découpage | `train_test_split`, 80 % / 20 % (§ 3.5) ; stratification et graine **non indiquées** | 80/20 stratifié, graine 42 | 80/20 **conforme** ; stratification et graine sont nos choix |
+| SMOTE | Sur le jeu d'entraînement, `fit_resample` d'imbalanced-learn (§ 3.5) ; **paramètres non indiqués** | `k_neighbors=5`, `sampling_strategy="auto"`, dans chaque pli | SMOTE sur l'entraînement : **conforme**. `k=5` reste un choix d'implémentation, que l'article ne permet **pas** de confirmer |
+| Validation croisée | `KFold(n_splits = 10)` sur les données d'entraînement, pour estimer l'exactitude moyenne (§ 3.6). L'ordre entre SMOTE et la validation croisée n'est pas explicite | `StratifiedKFold(10)`, SMOTE et prétraitement réajustés dans chaque pli | 10 plis **conforme**. Plis stratifiés et SMOTE par pli : nos choix, plus stricts |
+| Sélection de variables | « ExtraTrees classifier » + `SelectFromModel` avant le RF (§ 3.6.2) ; « early stopping » mentionné (§ 3.6) | **Aucune** sélection de variables | **Écart non tranché** : à décider en équipe (reproduire ou consigner l'écart) |
+| Random Forest | `n_estimators = 100` ; autres paramètres non indiqués (§ 3.6.2) | 100 arbres, graine 42, autres paramètres par défaut | **Conforme** sur le nombre d'arbres |
+| Autres modèles | KNN (GridSearchCV, 10 plis), régression logistique, Naive Bayes gaussien, SVM (§ 3.6, tableau 5) | Random Forest seul | Hors périmètre du planning (ML-06 facultatif) |
+| Métriques | Exactitude, précision, rappel, F1, TP/TN/FP/FN, TPR, FPR (tableaux 4 et 5) ; RF : exactitude 0,972, précision 0,982, F1 0,978, rappel 0,975. **Moyenne (macro ou pondérée) non indiquée** | Précision, rappel, F1 par classe, F1 macro en CV, exactitude, matrice de confusion | Comparable seulement en partie. Pour le RF, TP + TN + FP + FN = 200 dans le tableau 5, alors que 20 % de 15 427 événements font environ 3 085 : la base de ces comptes n'est pas précisée. Le tableau final restera marqué « non directement comparable » (ML-09) |
+
+**Décisions à prendre en équipe** (protocole inchangé d'ici là) :
+1. Reproduire ou non la sélection de variables ExtraTrees + `SelectFromModel`.
+2. Garder `k_neighbors=5` faute de valeur publiée, et le consigner comme choix d'implémentation.
+3. Garder la stratification du découpage et des plis, et la consigner comme écart.
+
 ## 3.12 Résultats
 
 **En attente** du jeu gelé, du contrôle préalable au statut PRÊT et des exécutions réelles. Aucun score n'est rapporté dans cette section. Les résultats de A, B et ML-11, rattachés aux fichiers de `results/` (empreinte, graine, paramètres), seront présentés dans DOC-07.
@@ -247,7 +272,7 @@ Ces contrôles ont été vérifiés par l'autrice sur données artificielles. **
   - ML-11, contrôle préalable et vérification de livraison = extensions.
 
   À valider en équipe et face à l'article.
-- [x] Écarts avec A1 signalés : voir § 3.10 (non vérifiés dans l'article)
+- [x] Écarts avec A1 signalés et vérifiés dans l'article : voir § 3.10 et § 3.13 (identité de l'article à confirmer en équipe)
 - [x] Aucune conclusion sur l'écart A/B
 - [ ] Limites acceptées par l'équipe
 - [ ] Relue par E4 (relecture à consigner)

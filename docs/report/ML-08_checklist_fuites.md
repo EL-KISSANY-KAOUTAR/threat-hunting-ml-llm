@@ -48,7 +48,7 @@ Commandes utiles :
 |---|---|---|---|
 | 4.1 | A : `a1_class` dérivée de `rule_level`, qui est aussi une entrée → scores élevés attendus, pas une détection indépendante | | |
 | 4.2 | A : alertes d'une même exécution en train **et** en test (comptées dans `leakage_transparency`, non bloquant) | | |
-| 4.3 | SMOTE `k_neighbors=5`, `sampling_strategy="auto"` : défauts d'imbalanced-learn, paramètres de A1 non vérifiés | | |
+| 4.3 | SMOTE `k_neighbors=5`, `sampling_strategy="auto"` : défauts d'imbalanced-learn ; A1 ne publie pas ces paramètres (DOC-04, § 3.13) | | |
 | 4.4 | Stratification du 80/20 et des plis : choix d'implémentation (planning : « aléatoire ») | | |
 | 4.5 | B : une seule campagne de test, pas d'intervalle de confiance | | |
 | 4.6 | Étiquettes B : rapprochement machine + fenêtre de temps (alerte normale pendant une attaque) | | |
@@ -70,7 +70,7 @@ Faite par l'autrice du code sur données **artificielles** uniquement. Elle ne r
 - 3.4 : sur le jeu artificiel de B, 0 `alert_id` et 0 `run_id` communs ; un `run_id` placé dans deux campagnes provoque une erreur.
 - 4.2 : sur le jeu artificiel de A, 6 exécutions se trouvent des deux côtés (14 lignes de test concernées). C'est attendu pour un découpage par alerte.
 - 2.4 : **non tranché**. Le risque est raisonné, pas mesuré : en A, des alertes d'une même exécution partagent jour et heure. À discuter avec E4.
-- **Non vérifié** : le comportement sur le jeu réel (non reçu) et la conformité aux paramètres de l'article A1 (non relu).
+- **Non vérifié** : le comportement sur le jeu réel (non reçu) Mise à jour du 05/12 : l'article A1 a été relu ; les écarts sont dans DOC-04, § 3.13, dont la sélection de variables ExtraTrees, non reprise.
 
 ## Signature de la relecture ML-08
 
