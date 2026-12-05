@@ -63,16 +63,59 @@ Chaque dossier contient un `sources.csv` avec les colonnes : identifiant, titre,
 - Les figures du PDF ne sont pas extraites ; seules leurs légendes le sont.
 - Le texte est en anglais, comme la collection MITRE.
 
-## Indexation : à faire avec E5
+## Indexation (05/12/2026) : proposition de E3, à valider par E5
 
-- Le planning prévoit « indexation avec index.py de E5 ». **Aucun `copilot/index.py` n'existe**, ni sur `main` ni sur les branches distantes au 04/12.
-- L'indexeur existant, `copilot/index_mitre.py`, est propre à MITRE :
-  - dossier `corpus/mitre` et motif `T*.txt` ;
-  - métadonnées tirées de l'en-tête MITRE ;
-  - collection `mitre_bge_small_v15`.
-- Son découpage (220 mots, chevauchement 35) et son modèle (`BAAI/bge-small-en-v1.5`) peuvent servir tels quels. Il faut seulement paramétrer le dossier, le motif, les métadonnées et le nom de collection.
-- **Ce paramétrage relève de E5.** Il n'est pas fait ici, pour ne pas modifier son fichier sans accord.
-- Sur le poste de E3, l'indexation n'a pas été lancée :
-  - le démon Docker (Qdrant) n'est pas démarré ;
-  - `sentence-transformers` et `qdrant-client` ne sont pas installés dans `.venv`.
-- **Critère du planning non encore atteint :** « collections NIST et IR indexées, nombres consignés (relu par E5) ». Les nombres de points par collection seront notés ici après indexation.
+Le planning prévoit « indexation avec index.py de E5 ». Aucun `copilot/index.py` n'existe ; les branches de E5 du 05/12 (RAG-05, RAG-06) ne touchent pas l'indexation. E3 propose donc une **adaptation minimale de `copilot/index_mitre.py`**, sur la branche `feature/e3-rag-08-index`, **soumise à la relecture de E5**.
+
+### Ce qui change dans `copilot/index_mitre.py`
+- Option `--corpus {mitre,nist,ir}`, **par défaut `mitre`** : sans argument, le script fait exactement ce qu'il faisait (même motif `T*.txt`, même collection, mêmes clés de charge utile, mêmes identifiants de points).
+- Option `--qdrant-url` (défaut `http://localhost:6333`).
+- Même modèle (`BAAI/bge-small-en-v1.5`, 384 dimensions, cosinus) et même découpage (220 / 35) pour les trois corpus.
+- Charge utile des points `nist` et `ir` : `collection`, `doc_id`, `title`, `source_url`, `source_file`, `chunk_index`, `text`, plus `csf_id`, `category`, `function` (nist) ou `section`, `document` (ir). Ces champs donnent directement `collection`, `title` et `url` de C5.sources ; `chunk_id` = identifiant du point, `uuid5("<doc_id>:<chunk_index>")`.
+
+```
+python copilot/index_mitre.py --corpus nist
+python copilot/index_mitre.py --corpus ir
+```
+
+### Résultat de l'indexation (instance Qdrant locale dédiée, stockage neuf)
+Exécuté par E3 avec qdrant-client 1.20.0 en mode embarqué (Docker arrêté sur le poste ; aucune collection existante touchée), sentence-transformers 6.3.0, torch 2.15.0 (CPU).
+
+| Collection | Documents | Passages préparés | Points | Durée (CPU) |
+|---|---|---|---|---|
+| `nist_bge_small_v15` | 22 | 60 | 60 | 9 s |
+| `ir_bge_small_v15` | 10 | 64 | 64 | 8 s |
+| `mitre_bge_small_v15` (non-régression) | 706 | 943 | 943 | 191 s |
+
+MITRE : 706 documents et 943 passages, comme dans `copilot/rapport_RAG03.md`.
+
+### Test de recherche
+Réponse attendue fixée avant l'exécution ; critère : document attendu parmi les 3 premiers documents distincts (20 passages récupérés). Résultat : **12 requêtes sur 13**.
+
+| Collection | Requête | Attendu | Rang |
+|---|---|---|---|
+| nist | Contain the incident and eradicate the attacker to prevent further damage | RS.MI | 1 |
+| nist | Continuously monitor networks, endpoints and user activity for anomalies | DE.CM | 1 |
+| nist | Investigate the incident to determine its root cause and what happened | RS.AN | 1 |
+| nist | Lessons learned from incidents are used to improve processes | ID.IM | **7 (échec)** |
+| nist | Restore affected systems and assets from backups after an incident | RC.RP | 1 |
+| nist | Suspicious PowerShell process launched by Microsoft Word using an encoded command | DE.AE ou DE.CM | 2 (DE.AE ; 1er : PR.PS) |
+| ir | Roles and responsibilities of internal and external parties in incident response | 2.2 | 1 |
+| ir | Incident response life cycle model and its phases | 2.1 | 1 |
+| ir | Incident response policies, processes and procedures | 2.3 | 1 |
+| ir | Preparation activities and lessons learned to improve incident response | 3.1 | 1 |
+| ir | Purpose and scope of this publication and its intended audience | 1.1 | 1 |
+| mitre | Suspicious PowerShell execution with encoded commands | T1059.001 ou T1027 | 2 |
+| mitre | Repeated failed SSH login attempts against an administrator account | T1110.* | 1 |
+
+Lecture des passages renvoyés :
+- Les passages renvoyés traitent bien du sujet de leur titre ; `title` et `source_url` sont cohérents avec le fichier source.
+- **Échec ID.IM** : ID.IM est indexé (3 passages) ; la formulation « lessons learned » le place 7e sur 22. Formulée comme le CSF (« Improvements are identified from incidents, tests and assessments »), la requête le place 1er. Le découpage n'a pas été modifié pour faire passer cette requête.
+- **Alerte brute** : pour une alerte décrite techniquement (PowerShell lancé par Word), la collection `nist` renvoie des catégories générales (PR.PS, DE.AE), dont des listes d'exemples de mise en œuvre. Elle sert à la conduite de la réponse, pas à identifier une technique : c'est le rôle de `mitre`.
+- Les écarts de score entre les premiers documents `ir` sont faibles (0,81 / 0,80 / 0,79 pour la requête sur 2.2) : les sections 3.1 et 3.2, longues et générales, remontent souvent en 2e position.
+
+### Reste à faire par E5 (non validé)
+- [ ] Relire et accepter (ou modifier) l'adaptation de `index_mitre.py` et le nommage des collections.
+- [ ] Indexer sur son Qdrant (Docker, `localhost:6333`) et confirmer les nombres 60 et 64.
+- [ ] Décider comment le copilote interroge `nist` et `ir` (RAG-06 n'utilise aujourd'hui que `mitre_bge_small_v15`).
+- [ ] Juger la pertinence des passages renvoyés pour ses alertes de test.
