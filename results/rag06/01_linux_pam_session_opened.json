@@ -1,0 +1,42 @@
+{
+  "alert_id": "1795287080.841933",
+  "test_mode": "rag06_fixture_without_c4",
+  "guide": "1. OBSERVATIONS  \nL’alerte Wazuh (C1) signale l’ouverture d’une session PAM pour l’utilisateur root, initiée par l’utilisateur ubuntu. Le niveau d’alerte est 3, et le verdict ML (C4) est indisponible. L’alerte est associée à la technique MITRE T1078 (Valid Accounts), impliquant des tactiques comme la fuite de privilèges, la persistance et l’accès initial. Aucune information supplémentaire n’est disponible pour confirmer une attaque.\n\n2. HYPOTHESES MITRE  \n- **T1556.003 - Pluggable Authentication Modules** : La modification des modules PAM pourrait permettre à un adversaire d’obtenir des accès non autorisés ou de voler des identifiants [S2].  \n- **T1078 - Valid Accounts** : L’utilisation de l’utilisateur root via sudo peut indiquer une tentative de privilège escalade [C1].  \n\n3. RECOMMANDATIONS SOC  \n- Vérifier les fichiers PAM pour des modifications anormales (ex. `/etc/pam.d/`), en se basant sur [S2].  \n- Analyser les logs d’authentification pour détecter des tentatives de connexion non autorisées, en lien avec [S3].  \n- Examiner les fichiers de configuration de l’utilisateur ubuntu pour des traces de modification de session ou de persistance [S1].  \n\n4. LIMITES  \nLe verdict ML est indisponible, limitant l’analyse prédictive. Aucune preuve directe d’une attaque n’est disponible. Les hypothèses MITRE reposent sur des observations et des sources documentaires, sans confirmation. La présence de connexions SSH ne justifie pas automatiquement un mouvement lateral.",
+  "sources": [
+    {
+      "ref": "S1",
+      "attack_id": "T1547.007",
+      "title": "Re-opened Applications",
+      "url": "https://attack.mitre.org/techniques/T1547/007"
+    },
+    {
+      "ref": "S2",
+      "attack_id": "T1556.003",
+      "title": "Pluggable Authentication Modules",
+      "url": "https://attack.mitre.org/techniques/T1556/003"
+    },
+    {
+      "ref": "S3",
+      "attack_id": "T1110.001",
+      "title": "Password Guessing",
+      "url": "https://attack.mitre.org/techniques/T1110/001"
+    }
+  ],
+  "citation_check": {
+    "passed": true,
+    "n_citations": 4,
+    "invalid_citations": []
+  },
+  "mitre_check": {
+    "passed": false,
+    "mentioned_ids": [
+      "T1078",
+      "T1556.003"
+    ],
+    "unsupported_ids": [
+      "T1078"
+    ]
+  },
+  "llm_model": "qwen3:8b",
+  "latency_s": 237.9
+}
