@@ -34,7 +34,7 @@ def alert(n: int, seconds: float, level: int = 3, agent: str = "SOC-ENDPOINT") -
         "id": f"1796000000.{n:06d}",
         "timestamp": ts(seconds),
         "agent": {"name": agent},
-        "rule": {"level": level, "description": "test", "groups": ["test"]},
+        "rule": {"id": "5710", "level": level, "description": "test", "groups": ["test"]},
     }
 
 
@@ -194,3 +194,61 @@ def test_fiches_conformes_au_contrat_c4_si_schema_present():
     make_poller(es).poll_once()
     for doc in es.ml.values():
         jsonschema.validate(doc, schema)
+
+
+# --- Conversion C1 -> modele (fonction commune de Sara, ou sa copie locale) -----------
+
+def _ssh_alert():
+    a = alert(7, 7, level=10, agent="ubuntu2204")
+    a["rule"]["description"] = "sshd: brute force trying to get access to the system."
+    a["rule"]["groups"] = ["syslog", "sshd", "authentication_failures"]
+    return a
+
+
+def test_entree_du_modele_contient_seulement_les_colonnes_du_modele():
+    row = worker.c1_to_model_input(_ssh_alert())
+    assert list(row) == ["timestamp", "rule_description", "rule_groups", "command_line"]
+    assert "label_gt" not in row and "campaign" not in row and "run_id" not in row
+    assert row["rule_groups"] == ["syslog", "sshd", "authentication_failures"]
+    assert row["command_line"] is None
+
+
+def test_rule_level_seulement_si_le_modele_le_demande():
+    assert worker.c1_to_model_input(_ssh_alert(), include_rule_level=True)["rule_level"] == 10
+
+
+def test_description_absente_donne_texte_vide_comme_dans_le_dataset():
+    a = _ssh_alert()
+    del a["rule"]["description"]
+    assert worker.c1_to_model_input(a)["rule_description"] == ""
+
+
+def test_antislash_doubles_de_wazuh_remis_a_un_seul():
+    a = _ssh_alert()
+    a["data"] = {"win": {"eventdata": {"commandLine": "C:\\\\Windows\\\\System32\\\\cmd.exe /c dir"}}}
+    assert worker.c1_to_model_input(a)["command_line"] == "C:\\Windows\\System32\\cmd.exe /c dir"
+
+
+def test_champ_obligatoire_absent_leve_une_erreur():
+    a = _ssh_alert()
+    del a["rule"]["id"]
+    with pytest.raises(ValueError):
+        worker.c1_to_model_input(a)
+
+
+def test_copie_locale_identique_a_la_fonction_de_sara_si_disponible():
+    """Des que la PR #17 est dans main, verifie que la copie locale ne s'ecarte pas de Sara."""
+    try:
+        import sys
+        sys.path.insert(0, str(ROOT))
+        from tools.build_dataset import c1_to_c3_row
+    except ImportError:
+        pytest.skip("tools/build_dataset.py (PR #17) pas encore dans main")
+    alerts = [_ssh_alert()]
+    b = _ssh_alert(); del b["rule"]["description"]; alerts.append(b)
+    c = _ssh_alert(); c["data"] = {"win": {"eventdata": {"commandLine": "a\\\\b.exe"}}}; alerts.append(c)
+    for a in alerts:
+        sara = c1_to_c3_row(a)
+        local = worker._c1_to_c3_row_local(a)
+        for col in worker.MODEL_COLUMNS + ["rule_level"]:
+            assert local[col] == sara[col], col

@@ -80,30 +80,59 @@ class DummyModel:
         return "benign", 1.0
 
 
-def c1_to_model_input(alert: dict, include_rule_level: bool = False) -> dict:
-    """Alerte C1 -> une ligne d'entree du modele (colonnes C3 utilisees par ML-01).
+# Colonnes lues par le modele de E3 (ML-01). JAMAIS label_gt, run_id, campaign... (fuite de la reponse).
+MODEL_COLUMNS = ["timestamp", "rule_description", "rule_groups", "command_line"]
 
-    Correspondance tiree du guide E3 (Fatima Ezzahra), section 7.4. PROVISOIRE : la
-    decision E2/E4 sur l'endroit ou vit cette conversion (worker ou build_dataset.py
-    de Sara) est encore attendue. Si Sara expose sa fonction, la remplacer ici.
+
+def _c1_to_c3_row_local(alert: dict) -> dict:
+    """Copie fidele du comportement de c1_to_c3_row() de Sara (tools/build_dataset.py, PR #17),
+    limitee aux colonnes utiles au modele. Sert seulement tant que la PR #17 n'est pas dans main.
+    Memes regles : champs obligatoires id, timestamp, agent.name, rule.id, rule.level ;
+    description absente -> "" ; groupes -> liste ; antislash doubles de Wazuh -> un seul.
     """
-    timestamp = alert.get("timestamp")  # pas @timestamp (guide E3, 7.4)
-    if not timestamp:
-        raise ValueError("champ timestamp absent")
+    missing = [n for n in ("id", "timestamp", "agent.name", "rule.id", "rule.level") if get(alert, n) in (None, "")]
+    if missing:
+        raise ValueError("champ(s) C1 absent(s) : " + ", ".join(missing))
     groups = get(alert, "rule.groups")
     cmd = get(alert, "data.win.eventdata.commandLine")
-    row = {
-        "timestamp": timestamp,
-        "rule_description": get(alert, "rule.description"),
-        "rule_groups": list(groups) if isinstance(groups, list) else [],
-        "command_line": cmd.replace("\\\\", "\\") if cmd else None,
+    return {
+        "timestamp": str(alert["timestamp"]),
+        "rule_level": int(get(alert, "rule.level")),
+        "rule_description": str(get(alert, "rule.description") or ""),
+        "rule_groups": [str(g) for g in groups] if isinstance(groups, list) else [],
+        "command_line": None if cmd in (None, "") else str(cmd).replace("\\\\", "\\"),
     }
-    if include_rule_level:
-        level = get(alert, "rule.level")
-        if level is None:
-            raise ValueError("champ rule.level absent")
-        row["rule_level"] = int(level)
-    return row
+
+
+def _load_shared_conversion():
+    """Fonction commune C1 -> C3 de Sara si elle est disponible, sinon la copie locale.
+
+    Meme conversion a l'entrainement (dataset de Sara, rf_v1 de Fatima) et dans ce service :
+    le modele voit les alertes exactement de la meme facon.
+    """
+    repo_root = Path(__file__).resolve().parent.parent
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+    try:
+        from tools.build_dataset import c1_to_c3_row
+        return c1_to_c3_row, "c1_to_c3_row (tools/build_dataset.py, Sara)"
+    except ImportError:
+        return _c1_to_c3_row_local, "copie locale de c1_to_c3_row (PR #17 pas encore dans main)"
+
+
+C1_TO_C3, C1_TO_C3_SOURCE = _load_shared_conversion()
+
+
+def c1_to_model_input(alert: dict, include_rule_level: bool = False) -> dict:
+    """Alerte C1 -> une ligne d'entree du modele, via la fonction commune C1 -> C3.
+
+    On ne garde que les colonnes du modele (MODEL_COLUMNS, + rule_level si le modele a ete
+    entraine avec) : les colonnes de verite terrain (label_gt, run_id, campaign) ne doivent
+    jamais entrer dans le modele.
+    """
+    row = C1_TO_C3(alert)
+    cols = MODEL_COLUMNS + (["rule_level"] if include_rule_level else [])
+    return {c: row.get(c) for c in cols}
 
 
 class SklearnModel:
@@ -426,6 +455,8 @@ def main(argv=None) -> int:
 
     model = DummyModel(args.dummy_threshold) if args.dummy else SklearnModel(args.model)
     print(f"Modele charge : {model.version}")
+    if not args.dummy:
+        print(f"Conversion C1 -> modele : {C1_TO_C3_SOURCE}")
     if args.fixtures:
         return run_fixtures(args, model)
 
