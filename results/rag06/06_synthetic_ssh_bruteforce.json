@@ -1,0 +1,41 @@
+{
+  "alert_id": "1795300000.000006",
+  "test_mode": "rag06_fixture_without_c4",
+  "guide": "1. OBSERVATIONS  \nL’alerte Wazuh C1 indique une tentative de connexion SSH avec un utilisateur invalide (`invalid_lab_user`) depuis l’IP `198.51.100.23`. Le niveau d’alerte est élevé (level 10), et la règle est associée à la technique MITRE T1110 (Brute Force). Le verdict ML C4 est indisponible. Aucune information supplémentaire n’est fournie pour confirmer une attaque ou une compromission.\n\n2. HYPOTHESES MITRE  \n- **T1110.001 - Password Guessing** : La tentative de connexion avec un utilisateur invalide peut correspondre à une attaque de force brute visant à deviner des identifiants. [S1]  \n- **T1021.004 - SSH** : L’utilisation de SSH pour les tentatives de connexion suggère une tentative de compromission via ce protocole. [S3]  \n\n3. RECOMMANDATIONS SOC  \n- Vérifier les logs d’authentification associés à l’IP `198.51.100.23` pour identifier d’autres tentatives de connexion. [S1]  \n- Analyser les configurations SSH sur le système concerné pour détecter des paramètres de sécurité faibles ou des clés publiques non sécurisées. [S3]  \n- Examiner les connexions SSH récentes pour identifier des mouvements latéraux ou des accès non autorisés. [S3]  \n\n4. LIMITES  \nLe verdict ML C4 est indisponible, limitant l’analyse contextuelle. Les observations ne permettent pas de conclure à une attaque confirmée. La technique T1021.004 est proposée comme hypothèse, mais aucune preuve de mouvement latéral n’est présente.",
+  "sources": [
+    {
+      "ref": "S1",
+      "attack_id": "T1110.001",
+      "title": "Password Guessing",
+      "url": "https://attack.mitre.org/techniques/T1110/001"
+    },
+    {
+      "ref": "S2",
+      "attack_id": "T1648",
+      "title": "Serverless Execution",
+      "url": "https://attack.mitre.org/techniques/T1648"
+    },
+    {
+      "ref": "S3",
+      "attack_id": "T1021.004",
+      "title": "SSH",
+      "url": "https://attack.mitre.org/techniques/T1021/004"
+    }
+  ],
+  "citation_check": {
+    "passed": true,
+    "n_citations": 5,
+    "invalid_citations": []
+  },
+  "mitre_check": {
+    "passed": true,
+    "mentioned_ids": [
+      "T1021.004",
+      "T1110",
+      "T1110.001"
+    ],
+    "unsupported_ids": []
+  },
+  "llm_model": "qwen3:8b",
+  "latency_s": 215.05
+}
