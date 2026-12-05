@@ -220,3 +220,27 @@ Les résultats exploratoires montrent que la récupération documentaire peut am
 
 L'échec du scénario SOC-03 met en évidence l'importance de la qualité de la recherche documentaire et constitue une piste d'amélioration pour les prochains sprints.
 
+
+## 10. Validation complémentaire sur une alerte Wazuh réelle
+
+Un test manuel du moteur RAG a été réalisé sur une alerte SSH réelle provenant du laboratoire Wazuh de l'équipe.
+
+L'alerte correspond à la règle Wazuh 5712 (niveau 10), décrivant des tentatives d'accès SSH par force brute avec un utilisateur inexistant.
+
+Le moteur RAG a extrait les observations, interrogé Qdrant et généré un guide d'investigation avec Qwen3-8B.
+
+Résultats :
+- Documents MITRE récupérés : 4.
+- Citations présentes dans le guide : 5.
+- Références de citation invalides : 0.
+- Vérification automatique des citations : réussie.
+
+Limites constatées :
+- La technique T1110 (Brute Force) n'a pas été retrouvée parmi les quatre premières sources.
+- Certaines recommandations, notamment concernant la base SAM Windows, ne sont pas adaptées à l'alerte SSH Linux.
+- La vérification des citations ne garantit pas la pertinence des techniques proposées.
+
+Le modèle ML expérimental a classé l'alerte comme benign, avec route_to_copilot=false. Le guide a donc été produit dans un test manuel du RAG, sans modifier le verdict ML ni contourner le contrat de routage automatique C4 vers C5.
+
+Ce test confirme la faisabilité de l'analyse RAG sur des données Wazuh réelles, mais ne constitue pas une validation complète de la pertinence du guide ou de l'intégration automatique.
+
