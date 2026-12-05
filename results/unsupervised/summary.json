@@ -1,0 +1,125 @@
+{
+  "created_at": "2026-12-05T15:10:26Z",
+  "params": {
+    "features": "ml.features.build_feature_pipeline(include_rule_level=False)",
+    "scaler": "MaxAbsScaler",
+    "dbscan": {
+      "eps": 0.3,
+      "min_samples": 3,
+      "metric": "euclidean"
+    },
+    "kmeans": {
+      "k_min": 2,
+      "k_max": 10,
+      "selection": "silhouette",
+      "n_init": 10,
+      "random_state": 42
+    },
+    "isolation_forest": {
+      "contamination": 0.01,
+      "n_estimators": 100,
+      "random_state": 42
+    }
+  },
+  "n_alerts": 18,
+  "n_features": 30,
+  "labels": {
+    "attack": 8,
+    "unlabeled": 10
+  },
+  "versions": {
+    "scikit-learn": "1.9.1",
+    "python": "3.12.9"
+  },
+  "dbscan": {
+    "n_clusters": 3,
+    "overlap_noise_vs_attack": {
+      "anomalies": 4,
+      "anomalies_unlabeled": 3,
+      "attacks_total": 8,
+      "attacks_flagged": 1,
+      "share_of_attacks_flagged": 0.125,
+      "share_of_labelled_anomalies_that_are_attacks": 1.0
+    },
+    "composition": {
+      "-1": {
+        "attack": 1,
+        "benign": 0,
+        "unlabeled": 3
+      },
+      "0": {
+        "attack": 0,
+        "benign": 0,
+        "unlabeled": 4
+      },
+      "1": {
+        "attack": 0,
+        "benign": 0,
+        "unlabeled": 3
+      },
+      "2": {
+        "attack": 7,
+        "benign": 0,
+        "unlabeled": 0
+      }
+    }
+  },
+  "kmeans": {
+    "k_chosen": 6,
+    "silhouette_by_k": {
+      "2": 0.5417,
+      "3": 0.6361,
+      "4": 0.6716,
+      "5": 0.7809,
+      "6": 0.8146,
+      "7": 0.7737,
+      "8": 0.7762,
+      "9": 0.7778
+    },
+    "composition": {
+      "0": {
+        "attack": 0,
+        "benign": 0,
+        "unlabeled": 2
+      },
+      "1": {
+        "attack": 7,
+        "benign": 0,
+        "unlabeled": 0
+      },
+      "2": {
+        "attack": 0,
+        "benign": 0,
+        "unlabeled": 4
+      },
+      "3": {
+        "attack": 0,
+        "benign": 0,
+        "unlabeled": 3
+      },
+      "4": {
+        "attack": 0,
+        "benign": 0,
+        "unlabeled": 1
+      },
+      "5": {
+        "attack": 1,
+        "benign": 0,
+        "unlabeled": 0
+      }
+    }
+  },
+  "isolation_forest": {
+    "overlap_anomaly_vs_attack": {
+      "anomalies": 1,
+      "anomalies_unlabeled": 1,
+      "attacks_total": 8,
+      "attacks_flagged": 0,
+      "share_of_attacks_flagged": 0.0,
+      "share_of_labelled_anomalies_that_are_attacks": null
+    }
+  },
+  "warning": "Un point de bruit DBSCAN ou une anomalie Isolation Forest est une alerte rare, pas une preuve d'attaque. Les lignes unlabeled sont exclues des pourcentages.",
+  "source": "data\\dataset_v0.parquet",
+  "source_sha256": "a128aaa5896b802734994d7064199b4b067d670c4976e8fedc5798feb060a6ad"
+}
