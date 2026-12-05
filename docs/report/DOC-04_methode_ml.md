@@ -251,10 +251,19 @@ Constats tirés du texte de l'article. « Non indiqué » signifie que l'article
 | Autres modèles | KNN (GridSearchCV, 10 plis), régression logistique, Naive Bayes gaussien, SVM (§ 3.6, tableau 5) | Random Forest seul | Hors périmètre du planning (ML-06 facultatif) |
 | Métriques | Exactitude, précision, rappel, F1, TP/TN/FP/FN, TPR, FPR (tableaux 4 et 5) ; RF : exactitude 0,972, précision 0,982, F1 0,978, rappel 0,975. **Moyenne (macro ou pondérée) non indiquée** | Précision, rappel, F1 par classe, F1 macro en CV, exactitude, matrice de confusion | Comparable seulement en partie. Pour le RF, TP + TN + FP + FN = 200 dans le tableau 5, alors que 20 % de 15 427 événements font environ 3 085 : la base de ces comptes n'est pas précisée. Le tableau final restera marqué « non directement comparable » (ML-09) |
 
-**Décisions à prendre en équipe** (protocole inchangé d'ici là) :
-1. Reproduire ou non la sélection de variables ExtraTrees + `SelectFromModel`.
-2. Garder `k_neighbors=5` faute de valeur publiée, et le consigner comme choix d'implémentation.
-3. Garder la stratification du découpage et des plis, et la consigner comme écart.
+### Décisions scientifiques ouvertes (à trancher en équipe)
+
+Le code applique aujourd'hui l'option recommandée de chaque ligne ; **aucune n'est validée**. Une décision contraire se traduira par un commit explicite et une mise à jour de ce tableau, avant toute exécution réelle.
+
+| # | Choix | Options | Recommandation E3 et justification | Conséquence |
+|---|---|---|---|---|
+| D1 | Identité de l'article A1 | Confirmer que A1 = Chamkar *et al.*, *J. Cybersecur. Priv.* 2025, 5, 34 / autre article | Confirmer : c'est le seul article Wazuh + RF + SMOTE + 10 plis + 80/20 trouvé, et il correspond aux paramètres du planning | Si un autre article est visé, le § 3.13 est à refaire |
+| D2 | Sélection de variables ExtraTrees + `SelectFromModel` | Reproduire (dans le pipeline, réajustée à chaque pli) / ne pas reproduire et consigner l'écart | **Ne pas reproduire.** L'article ne publie ni les paramètres d'ExtraTrees ni le seuil de `SelectFromModel` : il faudrait inventer deux réglages de plus. Le RF fait déjà sa propre sélection | A est une reproduction partielle sur ce point ; l'écart figure dans le tableau final (ML-09) |
+| D3 | SMOTE `k_neighbors` | 5 (défaut) / valeur réglée sur les données | **Garder 5.** Valeur non publiée ; la régler sur nos données ajouterait une sélection de modèle hors protocole | Si une classe a moins de 6 lignes dans la partie entraînement d'un pli, A s'arrête explicitement, sans contournement (contrôle de `ml/protocol_a.py`) |
+| D4 | Stratification du découpage 80/20 et des plis | Stratifié / aléatoire simple | **Garder la stratification.** La classe `high` est rare ; un tirage simple peut la retirer du test ou d'un pli. Le tirage reste aléatoire à l'intérieur de chaque classe | Écart mineur, consigné ; à citer comme choix d'implémentation |
+| D5 | Seuils `a1_class` 0-6 / 7-11 / 12+ | Seuils de C3 / autres seuils | **Garder C3.** A1 ne publie pas ses seuils ; changer exigerait une nouvelle version de C3 (E2) | Les classes de A ne sont pas celles de A1 au sens strict, seulement de même nature |
+| D6 | Lignes `unlabeled` dans A | Conservées / exclues | **Conserver**, à condition que leur absence de la période V soit prouvée (C2 ou déclaration E2, contrôlée par `ml.precheck`). La cible de A est `a1_class`, pas `label_gt`, et A1 utilise toutes les alertes | A et B n'utilisent pas les mêmes lignes ; leurs scores ne sont pas directement comparables (déjà dit au § 3.1) |
+| D7 | Ni SMOTE ni CV dans B | Comme aujourd'hui / ajouter SMOTE et CV | **Comme aujourd'hui** : le planning ne les prévoit pas pour B, et le découpage par campagne interdit une CV aléatoire | Le déséquilibre de B se lit dans les métriques par classe, pas dans l'exactitude |
 
 ## 3.12 Résultats
 
