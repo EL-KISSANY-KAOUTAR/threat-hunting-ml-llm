@@ -1,0 +1,24 @@
+{
+  "problem": "Un processus conhost.exe a été exécuté avec une commande contenant une suppression de répertoire dans OneDrive.",
+  "severity": {
+    "level": "medium",
+    "justification": "L'alerte indique une exécution suspecte d'une commande Windows, ce qui peut être lié à une activité malveillante."
+  },
+  "mitre": {
+    "tactics": [
+      "Discovery",
+      "Execution"
+    ],
+    "techniques": [
+      "T1087",
+      "T1059.003"
+    ]
+  },
+  "compliance": {
+    "observations": [
+      "Exécution d'une commande Windows suspecte",
+      "Suppression de répertoire dans OneDrive"
+    ],
+    "confirmed_violation": false
+  }
+}

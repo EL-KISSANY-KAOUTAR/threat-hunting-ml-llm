@@ -1,0 +1,22 @@
+{
+  "problem": "Un processus PowerShell a été exécuté avec une commande encodée, détecté comme une fixture synthétique.",
+  "severity": {
+    "level": "low",
+    "justification": "L'alerte indique que l'événement est une fixture synthétique, ce qui suggère une activité non menaçante."
+  },
+  "mitre": {
+    "tactics": [
+      "Execution"
+    ],
+    "techniques": [
+      "T1059.001"
+    ]
+  },
+  "compliance": {
+    "observations": [
+      "L'événement est marqué comme une fixture synthétique.",
+      "Aucune activité malveillante n'a été confirmée."
+    ],
+    "confirmed_violation": false
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "problem": "Un événement système Windows a été détecté indiquant que la mise à jour du démarrage sécurisé (SBAT) a échoué en raison du fait que le démarrage sécurisé n'est pas activé sur l'ordinateur.",
+  "severity": {
+    "level": "low",
+    "justification": "L'alerte correspond à un événement système d'erreur, mais elle ne prouve pas une compromission ou une attaque active. L'erreur est liée à la configuration système plutôt qu'à une activité malveillante."
+  },
+  "mitre": {
+    "tactics": [],
+    "techniques": []
+  },
+  "compliance": {
+    "observations": [
+      "L'alerte est liée à un événement système Windows, sans preuve d'activité malveillante.",
+      "L'erreur est liée à la configuration du démarrage sécurisé, pas à une attaque."
+    ],
+    "confirmed_violation": false
+  }
+}

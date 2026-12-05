@@ -1,0 +1,22 @@
+{
+  "problem": "Une tentative de force brute SSH avec un utilisateur invalide a été détectée depuis l'IP 198.51.100.23.",
+  "severity": {
+    "level": "medium",
+    "justification": "L'alerte correspond à une fixture synthétique, mais elle indique une tentative de force brute, ce qui peut représenter un risque potentiel."
+  },
+  "mitre": {
+    "tactics": [
+      "Credential Access"
+    ],
+    "techniques": [
+      "T1110"
+    ]
+  },
+  "compliance": {
+    "observations": [
+      "L'alerte est associée à une fixture synthétique.",
+      "L'attaque n'a pas été confirmée."
+    ],
+    "confirmed_violation": false
+  }
+}
