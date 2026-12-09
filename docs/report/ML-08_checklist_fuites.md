@@ -70,7 +70,17 @@ Faite par l'autrice du code sur données **artificielles** uniquement. Elle ne r
 - 3.4 : sur le jeu artificiel de B, 0 `alert_id` et 0 `run_id` communs ; un `run_id` placé dans deux campagnes provoque une erreur.
 - 4.2 : sur le jeu artificiel de A, 6 exécutions se trouvent des deux côtés (14 lignes de test concernées). C'est attendu pour un découpage par alerte.
 - 2.4 : **non tranché**. Le risque est raisonné, pas mesuré : en A, des alertes d'une même exécution partagent jour et heure. À discuter avec E4.
-- **Non vérifié** : le comportement sur le jeu réel (non reçu) Mise à jour du 05/12 : l'article A1 a été relu ; les écarts sont dans DOC-04, § 3.13, dont la sélection de variables ExtraTrees, non reprise.
+- **Non vérifié** : le comportement sur le jeu réel (non reçu).
+- Mise à jour du 05/12 : l'article A1 a été relu ; les écarts sont dans DOC-04, § 3.13, dont la sélection de variables ExtraTrees, non reprise.
+
+### Mise à jour du 09/12/2026 (commit `aba6f84`, données ARTIFICIELLES uniquement)
+
+- **Tests cités.** Les 20 tests nommés dans les sections 1 à 5 existent tous ; aucune référence n'est périmée. Ils réussissent : `pytest <les 20 tests>` donne 22 passed (certains sont paramétrés).
+- **Suite complète.** `pytest tests` → 138 passed ; `pip check` → aucune dépendance cassée.
+- **Points 4.3 et 4.4.** Ils sont repris dans les décisions D3 (SMOTE `k=5`) et D4 (stratification) de DOC-04, § 3.13, avec options, recommandation et conséquence. Ce sont des recommandations de E3, **non des décisions d'équipe**.
+- **Point 2.4.** Toujours non tranché.
+- **Sur le jeu réel : rien n'est vérifié.** Le jeu gelé n'est pas livré (DOC-04, § 3.2) ; `results/expA`, `results/expB` et `rf_v1` n'existent pas.
+- Les colonnes « Verdict » et « Remarque », ainsi que la signature, restent à remplir par E4.
 
 ## Signature de la relecture ML-08
 

@@ -1,10 +1,10 @@
 # Section 3 — Méthode ML supervisée (DOC-04)
 
-**Autrice :** E3 (Fatima Ezzahra) · **Relectrice prévue :** E4 (Kawtar), mer 2 déc · **État :** brouillon du 01/12/2026, **non relu**.
+**Autrice :** E3 (Fatima Ezzahra) · **Relectrice prévue :** E4 (Kawtar), mer 2 déc · **État :** brouillon du 01/12/2026, mis à jour le 09/12/2026, **non relu**.
 
 **Sources de cette section :** le code du dépôt (`ml/features.py`, `ml/protocol_a.py`, `ml/protocol_b.py`, `ml/precheck.py`, `ml/check_delivery.py`), les contrats `schemas/` (C2, C3 v1.1), le planning final et l'article A1, **relu le 05/12/2026** dans sa version publiée. Référence : S. A. Chamkar, M. Zaydi, Y. Maleh, N. Gherabi, « Improving Threat Detection in Wazuh Using Machine Learning Techniques », *J. Cybersecur. Priv.* 2025, 5, 34, DOI 10.3390/jcp5020034. Le titre et les auteurs ont été vérifiés sur la première page du PDF local `jcp-05-00034.pdf` (SHA-256 `38fd6b89…b354`). Ils concordent avec les renvois du planning (« Chamkar et al., 2025 », tableaux 3 et 5). L'équipe doit encore confirmer que c'est bien l'article A1 de GOV-01. La comparaison détaillée est au § 3.13.
 
-**Résultats :** aucun résultat réel n'est encore disponible. Le jeu gelé de E2 n'a pas été reçu et aucune expérience n'a été lancée. Les chiffres obtenus sur données artificielles ne vérifient que le code ; ils ne figurent pas ici. Les résultats et leur discussion relèvent de DOC-07 (S3).
+**Résultats :** aucun résultat réel n'est disponible au 09/12/2026. Le jeu gelé de E2 n'a pas été reçu (§ 3.2, « État des données ») et aucune expérience n'a été lancée. Les chiffres obtenus sur données artificielles ne vérifient que le code ; ils ne figurent pas ici. Les résultats et leur discussion relèvent de DOC-07 (S3).
 
 ---
 
@@ -74,6 +74,18 @@ A et B changent **trois éléments à la fois** (étiquettes, présence de `rule
 - le recoupement avec C2 (campagne, étiquette, machine, fenêtre) ;
 - la réservation de V ;
 - les effectifs de A après découpage et dans chaque pli, et ceux de B par campagne et par classe.
+
+**État des données (vérifié le 09/12/2026).**
+- **Jeu gelé v1 : non livré.** Le planning prévoyait le gel le lundi 30 novembre à 18 h, avec empreinte publiée et fiche complète.
+- **Emplacements vérifiés.** Aucun fichier C3 réel n'a été trouvé :
+  - toutes les branches distantes et l'historique Git complet : aucun `*.parquet` ni source C1 jamais commité ; aucun `.dvc`, LFS ou manifeste ;
+  - le profil utilisateur de E3 (y compris OneDrive, Téléchargements, Bureau, Documents) ;
+  - le Google Drive accessible à E3.
+- **Seule trace : la fiche du v0 technique** (branche `data-07-build-dataset`, commit `d80e456`, 03/12). Elle annonce `data/dataset_v0.parquet` (SHA-256 `a128aaa5…a6ad`), mais le fichier et ses sources C1 (`data/int02/j1_int02.json`, `../alertes_windows.json`) ne sont pas diffusés.
+- **Même reçu, le v0 ne permettrait aucun des deux protocoles tel que défini.** D'après sa fiche :
+  - 18 lignes : 8 `attack` (une seule exécution, R-101, campagne 1), 10 `unlabeled`, aucune `benign`, aucune campagne 3. B n'a donc ni seconde classe ni campagne de test.
+  - `a1_class` : low 17, medium 1, high 0. A exige au moins 13 alertes par classe.
+- **Conséquence.** Les exigences de A et B ne sont pas abaissées. Aucune exécution réelle n'a été lancée.
 
 ## 3.3 Caractéristiques (ML-01)
 
@@ -267,7 +279,7 @@ Le code applique aujourd'hui l'option recommandée de chaque ligne ; **aucune n'
 
 ## 3.12 Résultats
 
-**En attente** du jeu gelé, du contrôle préalable au statut PRÊT et des exécutions réelles. Aucun score n'est rapporté dans cette section. Les résultats de A, B et ML-11, rattachés aux fichiers de `results/` (empreinte, graine, paramètres), seront présentés dans DOC-07.
+**Non obtenus au 09/12/2026**, date de remise du planning. Il manque le jeu gelé, le contrôle préalable au statut PRÊT et les exécutions réelles (§ 3.2, « État des données »). Aucun score n'est rapporté dans cette section. `results/expA`, `results/expB` et `models/rf_v1` n'existent pas. Les résultats de A, B et ML-11, rattachés aux fichiers de `results/` (empreinte, graine, paramètres), seront présentés dans DOC-07.
 
 ## Liste de contrôle d'entrée (plan du rapport, § 3)
 

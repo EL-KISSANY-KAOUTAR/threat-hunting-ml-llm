@@ -148,9 +148,34 @@ Ordre : (1) empreinte calculée = empreinte annoncée = empreinte de la fiche, *
 
 Les constats sont classés **FORMAT**, **PROVENANCE / COHÉRENCE** et **EFFECTIFS ET CLASSES**. Pour un v0, les blocages « effectifs » sont attendus (par exemple aucune alerte `benign`, ou moins de 13 alertes par classe) : ils disent que A ou B est impossible **tel que défini**, sans changer les exigences. Code de sortie : 1 si arrêt, erreur de format ou incohérence de provenance ; 0 sinon. **Une réception réussie ne valide pas le jeu pour les expériences.**
 
+### Séquence de reprise dès réception du jeu gelé (E3)
+
+Pré-requis : le fichier C3 dans `data/`, sa SHA-256 complète, la fiche `tools/build_dataset.py` et le fichier C2 utilisé. Chaque étape s'arrête si la précédente ne passe pas. Les exigences de A et B ne sont jamais abaissées.
+
+```bash
+P=.venv/Scripts/python.exe
+D=data/dataset_v1.parquet ; H=<SHA-256 annoncée par E2> ; C2=data/ground_truth.csv ; CARD=data/dataset_v1_card.md
+$P -m pip install -r requirements.txt && $P -m pip check
+# 1. Réception : empreinte avant lecture, C3, contrôle préalable, effectifs comparés à la fiche (code 0 attendu)
+$P -m ml.reception --data $D --sha256 $H --ground-truth $C2 --card $CARD --out results/reception/reception_dataset_v1.md
+# 2. Contrôle préalable : statut PRÊT (code 0) obligatoire avant tout run
+$P -m ml.precheck --data $D --expected-sha256 $H --ground-truth $C2 --out results/precheck/precheck_dataset_v1.json
+# 3. Protocole B (prioritaire) -> results/expB/ + models/rf_v1.{joblib,metadata.json,card.md}
+$P -m ml.protocol_b run --data $D
+# 4. Livraison à E4 : statut LIVRABLE attendu, écrit models/rf_v1.SHA256SUMS
+$P -m ml.check_delivery --model models/rf_v1.joblib --write-sums
+$P ml/worker.py --fixtures fixtures/c1_alerts --model models/rf_v1.joblib --out results/expB/c4_fixtures.jsonl
+$P tools/validate.py C4 results/expB/c4_fixtures.jsonl
+# 5. Protocole A -> results/expA/ (s'arrête explicitement si moins de 13 alertes par classe hors V)
+$P -m ml.protocol_a run --data $D
+# 6. ML-11 (branche feature/e3-ml-11) : python -m ml.ml11 run --data $D --exp-a results/expA
+```
+
+Puis : commit séparé de `results/` et des fichiers `models/rf_v1.metadata.json` et `models/rf_v1.card.md` (jamais le `.joblib`) ; ligne dans `docs/report/evidence_log.md` ; remise hors Git des quatre fichiers `rf_v1.*` à E4 (voir « Livraison de `rf_v1` à E4 »).
+
 ## ML-04 — Protocole A (`ml/protocol_a.py`)
 
-**Statut (01/12/2026) : ML-04 N'EST PAS TERMINÉE.**
+**Statut (09/12/2026) : ML-04 et ML-05 NE SONT PAS TERMINÉES.** Le jeu gelé n'est pas livré, et le v0 annoncé ne permettrait ni A ni B (DOC-04, § 3.2, « État des données »).
 
 | | ML-04 (protocole A) | ML-05 (protocole B) |
 |---|---|---|
@@ -320,7 +345,11 @@ Le contrat C4 ne définit aucun score composite RF + DBSCAN. Le champ `route_to_
 
 ### 5. Passer d'une alerte C1 aux colonnes du modèle : **à coordonner**
 
-**Aucune conversion C1 → C3 n'existe dans le dépôt** (vérifié le 23/11/2026 sur `main` et sur toutes les branches distantes ; le `build_dataset.py` de E2 n'est pas encore livré). Le service de E4 lit des alertes C1 dans `wazuh-alerts-*` : il doit donc construire ces colonnes. Correspondance proposée, d'après `schemas/README.md` et les descriptions du schéma C3 :
+**Mise à jour du 09/12/2026.** Deux conversions existent aujourd'hui, et aucune n'est sur `main` :
+- `ml/worker.py` (E4) : `c1_to_model_input` construit les colonnes du modèle à partir d'une alerte C1 ;
+- `tools/build_dataset.py` (E2, branche `data-07-build-dataset`, `d80e456`) : `c1_to_c3_row` produit une ligne C3.
+
+Le 04/12, sur les 5 fixtures C1, les deux donnaient les mêmes colonnes d'entrée et les mêmes vecteurs de caractéristiques, avec et sans `rule_level` (`docs/report/evidence_log.md`). Correspondance utilisée, d'après `schemas/README.md` et le schéma C3 :
 
 | Colonne du modèle | Champ C1 | Remarque |
 |---|---|---|
@@ -330,4 +359,4 @@ Le contrat C4 ne définit aucun score composite RF + DBSCAN. Le champ `route_to_
 | `command_line` | `data.win.eventdata.commandLine` | `None` si absent (Linux, événements non Sysmon). C3 prévoit de normaliser les doubles barres obliques. Sur les 5 fixtures C1, les caractéristiques TF-IDF sont identiques avec ou sans cette normalisation, car les `\` ne font pas partie des mots. |
 | `rule_level` | `rule.level` | Seulement pour un modèle avec `include_rule_level=True` |
 
-**Décision à prendre avec E2 (Sara) et E4 (Kawtar) :** soit E4 écrit cette conversion dans `ml/worker.py`, soit E2 expose dans son constructeur une fonction « une alerte C1 → une ligne C3 » réutilisée par l'entraînement et le service. La seconde option garantit que l'entraînement et l'inférence utilisent exactement les mêmes règles. **Cette intégration n'est pas validée.**
+**Reste à décider avec E2 (Sara) et E4 (Kawtar) :** garder deux conversions vérifiées comme équivalentes sur les fixtures, ou faire réutiliser `c1_to_c3_row` par le service. **L'équivalence n'est démontrée que sur 5 fixtures, et cette intégration n'est pas validée par E4.**
