@@ -352,12 +352,6 @@ def generate_guide(alert, ml_result, embedding_model=None, timeout=120):
                 + ", ".join(mitre_check["unsupported_ids"])
             )
 
-        if not mitre_check["passed"]:
-            raise CopilotError(
-                "Techniques MITRE non justifiees : "
-                + ", ".join(mitre_check["unsupported_ids"])
-            )
-
         # 6. Construction du document C5 officiel
         document = {
             "alert_id": alert["id"],
