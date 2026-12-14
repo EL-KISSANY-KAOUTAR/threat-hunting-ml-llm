@@ -1,0 +1,14 @@
+Tests Python sur snapshot + patch
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.000s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+C2 : 3/3 document(s) valide(s)
+
+Aucun test runtime Windows/Wazuh.
