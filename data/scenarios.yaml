@@ -1,0 +1,100 @@
+{
+  "status": "proposition à confirmer E2/E3",
+  "scenarios": [
+    {
+      "id": "S01",
+      "name": "Compte local",
+      "mitre_id": "T1136.001",
+      "host": "SOC-ENDPOINT",
+      "kind": "attack",
+      "expected_event_ids": [
+        "4720",
+        "4726"
+      ],
+      "expected_source": "Windows Security / Sysmon / PowerShell",
+      "wazuh_rules_confirmed": [],
+      "execution_enabled": false,
+      "validation": "Preuve réelle et revue manuelle; événements attendus non garantis"
+    },
+    {
+      "id": "S02",
+      "name": "Tâche planifiée",
+      "mitre_id": "T1053.005",
+      "host": "SOC-ENDPOINT",
+      "kind": "attack",
+      "expected_event_ids": [
+        "4698",
+        "4699"
+      ],
+      "expected_source": "Windows Security / Sysmon / PowerShell",
+      "wazuh_rules_confirmed": [],
+      "execution_enabled": false,
+      "validation": "Preuve réelle et revue manuelle; événements attendus non garantis"
+    },
+    {
+      "id": "S03",
+      "name": "PowerShell encodée",
+      "mitre_id": "T1059.001",
+      "host": "SOC-ENDPOINT",
+      "kind": "attack",
+      "expected_event_ids": [
+        "1",
+        "4688",
+        "4104"
+      ],
+      "expected_source": "Windows Security / Sysmon / PowerShell",
+      "wazuh_rules_confirmed": [],
+      "execution_enabled": false,
+      "validation": "Preuve réelle et revue manuelle; événements attendus non garantis"
+    },
+    {
+      "id": "S04",
+      "name": "Découverte de comptes",
+      "mitre_id": "T1087.001",
+      "host": "SOC-ENDPOINT",
+      "kind": "attack",
+      "expected_event_ids": [
+        "1",
+        "4688"
+      ],
+      "expected_source": "Windows Security / Sysmon / PowerShell",
+      "wazuh_rules_confirmed": [],
+      "execution_enabled": false,
+      "validation": "Preuve réelle et revue manuelle; événements attendus non garantis"
+    },
+    {
+      "id": "S05",
+      "name": "Échecs authentification Windows",
+      "mitre_id": "T1110.001",
+      "host": "SOC-ENDPOINT",
+      "kind": "attack",
+      "expected_event_ids": [
+        "4625"
+      ],
+      "expected_source": "Windows Security / Sysmon / PowerShell",
+      "wazuh_rules_confirmed": [],
+      "execution_enabled": false,
+      "validation": "Preuve réelle et revue manuelle; événements attendus non garantis"
+    },
+    {
+      "id": "S06",
+      "name": "Échecs authentification SSH",
+      "mitre_id": "T1110.001",
+      "host": "ubuntu2204",
+      "kind": "attack",
+      "expected_event_ids": [],
+      "expected_source": "sshd",
+      "wazuh_rules_confirmed": [],
+      "execution_enabled": false,
+      "validation": "Preuve réelle et revue manuelle; événements attendus non garantis"
+    },
+    {
+      "id": "B01",
+      "name": "Activité normale Kawtar",
+      "mitre_id": "",
+      "host": "SOC-ENDPOINT",
+      "kind": "benign",
+      "execution_enabled": false
+    }
+  ]
+}
