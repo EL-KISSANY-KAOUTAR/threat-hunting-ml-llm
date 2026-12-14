@@ -245,7 +245,7 @@ def generate_soc_text(alert, ml_result, extraction, sources, contexts, retrieved
         "options": {
             "temperature": 0,
             "num_ctx": 4096,
-            "num_predict": 240
+            "num_predict": 500
         }
     }
 
