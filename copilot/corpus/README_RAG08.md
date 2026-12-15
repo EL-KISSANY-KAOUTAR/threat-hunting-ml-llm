@@ -114,8 +114,32 @@ Lecture des passages renvoyés :
 - **Alerte brute** : pour une alerte décrite techniquement (PowerShell lancé par Word), la collection `nist` renvoie des catégories générales (PR.PS, DE.AE), dont des listes d'exemples de mise en œuvre. Elle sert à la conduite de la réponse, pas à identifier une technique : c'est le rôle de `mitre`.
 - Les écarts de score entre les premiers documents `ir` sont faibles (0,81 / 0,80 / 0,79 pour la requête sur 2.2) : les sections 3.1 et 3.2, longues et générales, remontent souvent en 2e position.
 
+### Revérification du 15/12/2026
+L'environnement et l'index de test du 05/12 avaient été effacés par le nettoyage du dossier temporaire de Windows. La vérification a été refaite de zéro :
+- **Environnement** : neuf, avec les mêmes versions (torch 2.15.0+cpu, sentence-transformers 6.3.0, qdrant-client 1.20.0, nltk 3.10.4). Seule la dépendance indirecte transformers diffère (5.27.1 au lieu de 5.26.0).
+- **Instance Qdrant** : locale, dédiée et neuve.
+
+| Contrôle | nist | ir | mitre |
+|---|---|---|---|
+| Fichiers / passages préparés / points indexés | 22 / 60 / 60 | 10 / 64 / 64 | 706 / 943 / 943 |
+| Identifiants de l'index = identifiants calculés depuis le corpus | oui | oui | oui |
+| Dimension et distance | 384, cosinus | 384, cosinus | 384, cosinus |
+| Points sans `collection`, `doc_id`, `title`, `source_url` ou `text` | 0 | 0 | — |
+| Seconde indexation (idempotence) | 60 → 60, aucun doublon | — | — |
+
+- **Recherche** : 12 requêtes sur 13, avec les mêmes rangs que le 05/12 et le même échec sur ID.IM.
+- **Tests** : `pytest tests/test_index_corpus.py tests/test_prepare_nist_ir.py` → 6 réussis.
+
+**Risque de duplication.** Les identifiants sont déterministes (`uuid5("<doc_id>:<chunk_index>")`) : réindexer le même corpus remplace les points sans en ajouter. En revanche, si un document du corpus **raccourcit**, ses anciens passages en trop restent dans la collection, car `upsert` ne supprime rien. Après toute modification du corpus, il faut indexer dans une collection neuve et vérifier le nombre de points.
+
+### Compatibilité avec RAG-09 (PR #22, `copilot/api.py`, état au 14/12)
+- **RAG-09 n'interroge que la collection MITRE.** Il déduplique sur `attack_id` et écrit les sources C5 avec `collection = "mitre"`, `title = technique` et `url = source_url`.
+- **MITRE est inchangé** : `index_mitre.py` sans argument produit les mêmes 943 points, avec les mêmes identifiants et les mêmes champs. RAG-09 fonctionne donc sans modification.
+- **NIST et IR ne sont pas exploitables tels quels par RAG-09** : leurs points n'ont pas d'`attack_id` et seraient ignorés en silence. Leurs champs donnent pourtant directement C5 : `collection` = `payload.collection`, `chunk_id` = identifiant du point, `title` = `payload.title`, `url` = `payload.source_url`. Le dédoublonnage par document se ferait sur `payload.doc_id`.
+- **Vérificateur de citations** : `citation_checker.py` n'admet comme identifiants autorisés que des techniques MITRE (`T####`). Un guide qui cite un passage NIST ou IR se contrôlerait par sa référence `[Sx]`. **Ce branchement relève de E5 ; aucun fichier de RAG-09 n'est modifié ici.**
+
 ### Reste à faire par E5 (non validé)
 - [ ] Relire et accepter (ou modifier) l'adaptation de `index_mitre.py` et le nommage des collections.
-- [ ] Indexer sur son Qdrant (Docker, `localhost:6333`) et confirmer les nombres 60 et 64.
-- [ ] Décider comment le copilote interroge `nist` et `ir` (RAG-06 n'utilise aujourd'hui que `mitre_bge_small_v15`).
+- [ ] Indexer sur son Qdrant (Docker, `localhost:6333`) et confirmer les nombres 60 et 64 (instructions dans la transmission de E3).
+- [ ] Décider si et comment RAG-09 interroge `nist` et `ir` (voir ci-dessus).
 - [ ] Juger la pertinence des passages renvoyés pour ses alertes de test.
