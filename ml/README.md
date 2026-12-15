@@ -111,7 +111,7 @@ Avant l'envoi : `python tools/validate.py C3 <fichier>` doit afficher `n/n docum
 2. **SHA-256 du fichier exact** et commande utilisée (`Get-FileHash -Algorithm SHA256` ou `sha256sum`) ; vérifié par E3 avant toute exécution.
 3. Les 18 colonnes obligatoires de C3 (le schéma complet est validé).
 4. **Validation V sans ambiguïté** : si des lignes de campagne 99 sont présentes, `campaign = 99` ⇔ `split = validation` sur chaque ligne (sinon arrêt). Les lignes `unlabeled` ont `campaign = null` : elles ne peuvent pas être reconnues comme appartenant à V. Il faut donc confirmer qu'**aucune alerte du jeu v1, même `unlabeled`, ne date de la période de V** (heures de fin de la campagne 3 et de début de V), et livrer V dans un fichier séparé avec sa propre empreinte.
-5. Effectifs : tableau campagne × `label_gt` (B exige attack **et** benign dans les campagnes 1-2 et dans la campagne 3) ; tableau `a1_class` hors validation (A exige **au moins 13 alertes par classe** avec SMOTE k=5 et 10 plis).
+5. Effectifs : tableau campagne × `label_gt` (B exige attack **et** benign dans les campagnes 1-2 et dans la campagne 3) ; tableau `a1_class` hors validation (A exige **au moins 13 alertes par classe** avec SMOTE k=5 et 10 plis ; seuil démontré ci-dessous, « Seuil de 13 alertes »).
 6. Un `run_id` n'appartient qu'à une campagne ; aucun `alert_id` en double.
 
 ### Contrôle préalable à réception (`ml/precheck.py`) — n'entraîne aucun modèle
@@ -150,28 +150,61 @@ Les constats sont classés **FORMAT**, **PROVENANCE / COHÉRENCE** et **EFFECTIF
 
 ### Séquence de reprise dès réception du jeu gelé (E3)
 
-Pré-requis : le fichier C3 dans `data/`, sa SHA-256 complète, la fiche `tools/build_dataset.py` et le fichier C2 utilisé. Chaque étape s'arrête si la précédente ne passe pas. Les exigences de A et B ne sont jamais abaissées.
+Pré-requis : le fichier C3 dans `data/`, sa SHA-256 complète, la fiche `tools/build_dataset.py` et le fichier C2 utilisé (et, si V est livrée à part, son fichier et son empreinte). Les exigences de A et B ne sont jamais abaissées.
+
+**Où lancer.** Tant que les PR ne sont pas fusionnées, depuis la branche `feature/e3-ml-09` : elle contient ce code, ML-11 et ML-09. Git Bash sous Windows, depuis la racine du dépôt.
+
+**Indépendance des étapes.** Le statut global de `ml.precheck` passe à BLOQUÉ dès qu'**un** protocole est impossible. L'éligibilité est donc lue **par protocole** dans son rapport JSON :
+- B est éligible s'il n'y a aucun contrôle BLOQUANT ou À VÉRIFIER, hors contrôles `a.*` et `v.unlabeled_provenance` (B exclut les `unlabeled`) ;
+- A est éligible s'il n'y a aucun contrôle BLOQUANT ou À VÉRIFIER, hors contrôles `b.*`.
+
+Un échec de A n'empêche pas B, et inversement. ML-09 évalue ce qui est disponible.
 
 ```bash
+set +e; export PYTHONDONTWRITEBYTECODE=1
 P=.venv/Scripts/python.exe
 D=data/dataset_v1.parquet ; H=<SHA-256 annoncée par E2> ; C2=data/ground_truth.csv ; CARD=data/dataset_v1_card.md
+VF= ; VH=          # fichier V séparé et son empreinte, si V est livrée à part (sinon laisser vide)
 $P -m pip install -r requirements.txt && $P -m pip check
-# 1. Réception : empreinte avant lecture, C3, contrôle préalable, effectifs comparés à la fiche (code 0 attendu)
-$P -m ml.reception --data $D --sha256 $H --ground-truth $C2 --card $CARD --out results/reception/reception_dataset_v1.md
-# 2. Contrôle préalable : statut PRÊT (code 0) obligatoire avant tout run
+
+# 1. Réception (empreinte avant lecture, C3, contrôle préalable, fiche). Code 1 = arrêt : ne rien lancer.
+$P -m ml.reception --data $D --sha256 $H --ground-truth $C2 --card $CARD --out results/reception/reception_dataset_v1.md; REC_OK=$?
+[ $REC_OK -ne 0 ] && echo "RECEPTION REFUSEE : ne lancer aucune expérience (voir le compte rendu)"
+[ -n "$VF" ] && { $P -m ml.reception --data $VF --sha256 $VH --ground-truth $C2 --out results/reception/reception_V.md || echo "FICHIER V REFUSE : ML-09 sans V"; }
+
+# 2. Diagnostic d'éligibilité par protocole (lecture du rapport du contrôle préalable)
 $P -m ml.precheck --data $D --expected-sha256 $H --ground-truth $C2 --out results/precheck/precheck_dataset_v1.json
-# 3. Protocole B (prioritaire) -> results/expB/ + models/rf_v1.{joblib,metadata.json,card.md}
-$P -m ml.protocol_b run --data $D
-# 4. Livraison à E4 : statut LIVRABLE attendu, écrit models/rf_v1.SHA256SUMS
-$P -m ml.check_delivery --model models/rf_v1.joblib --write-sums
-$P ml/worker.py --fixtures fixtures/c1_alerts --model models/rf_v1.joblib --out results/expB/c4_fixtures.jsonl
-$P tools/validate.py C4 results/expB/c4_fixtures.jsonl
-# 5. Protocole A -> results/expA/ (s'arrête explicitement si moins de 13 alertes par classe hors V)
-$P -m ml.protocol_a run --data $D
-# 6. ML-11 (branche feature/e3-ml-11) : python -m ml.ml11 run --data $D --exp-a results/expA
+elig() { $P -c "import json,sys; c=json.load(open('results/precheck/precheck_dataset_v1.json',encoding='utf-8'))['checks']; skip=sys.argv[1].split(','); bad=[x['id'] for x in c if x['level'] in ('BLOQUANT','A_VERIFIER') and not any(x['id'].startswith(s) for s in skip)]; print(sys.argv[2], 'ELIGIBLE' if not bad else 'NON ELIGIBLE : '+', '.join(bad)); sys.exit(1 if bad else 0)" "$1" "$2"; }
+elig "a.,v.unlabeled_provenance" B ; B_OK=$?
+elig "b." A ; A_OK=$?
+[ $REC_OK -ne 0 ] && { B_OK=1; A_OK=1; }
+
+# 3-5. Protocole B (prioritaire), vérification du modèle, paquet E4
+if [ $B_OK -eq 0 ] && $P -m ml.protocol_b run --data $D; then
+  $P -m ml.check_delivery --model models/rf_v1.joblib --write-sums          # LIVRABLE attendu ; écrit rf_v1.SHA256SUMS
+  (cd models && sha256sum -c rf_v1.SHA256SUMS)                            # intégrité du paquet
+  $P ml/worker.py --fixtures fixtures/c1_alerts --model models/rf_v1.joblib --out results/expB/c4_fixtures.jsonl
+  $P tools/validate.py C4 results/expB/c4_fixtures.jsonl
+else echo "PROTOCOLE B NON EXECUTE"; fi
+
+# 6-7. Protocole A, puis ML-11 si results/expA existe
+if [ $A_OK -eq 0 ] && $P -m ml.protocol_a run --data $D; then
+  $P -m ml.ml11 run --data $D --exp-a results/expA                       # results/ml11/ + results/ruleLevel_ablation.md
+else echo "PROTOCOLE A (et ML-11) NON EXECUTE"; fi
+
+# 8. ML-09 : évalue sur V ce qui est disponible (code 0 : au moins un protocole évalué ; 1 : refus ; 2 : rien)
+$P -m ml.ml09 run --data $D ${VF:+--validation $VF}                         # results/final_ml.md + results/ml09/
 ```
 
 Puis : commit séparé de `results/` et des fichiers `models/rf_v1.metadata.json` et `models/rf_v1.card.md` (jamais le `.joblib`) ; ligne dans `docs/report/evidence_log.md` ; remise hors Git des quatre fichiers `rf_v1.*` à E4 (voir « Livraison de `rf_v1` à E4 »).
+
+**Seuil de 13 alertes par classe pour A : démontré, pas supposé (15/12/2026).** Ce sont les fonctions réelles `split_protocol_a` et `check_sample_sizes` qui ont été exécutées, avec 50 graines et des classes plus grandes de 13 à 400 lignes (3 750 essais par effectif) :
+
+| Plus petite classe (hors V) | 11 ou moins | 12 | 13 | 14 et 15 |
+|---|---|---|---|---|
+| Échecs | 100 % | 40 % | **0 %** | 0 % |
+
+La contrainte limitante est la validation croisée à 10 plis, qui demande au moins 10 lignes par classe dans les 80 %. Avec 13 lignes, le test stratifié en prend au plus 3. Chaque pli garde alors au moins 9 lignes d'entraînement, au-dessus des 6 exigées par SMOTE (k=5). 13 est donc le minimum qui réussit toujours ; 12 dépend de la graine et des autres classes.
 
 ## ML-04 — Protocole A (`ml/protocol_a.py`)
 
@@ -276,14 +309,49 @@ Sorties : `config.json` (configuration complète, SHA-256 du fichier et des lign
 
 Vérification **sans réentraînement** (`ml/check_delivery.py`) : fichiers, métadonnées (protocole B, `label_gt`, classes `attack`/`benign`, `include_rule_level=false`, colonnes d'entrée = celles que construit `ml/worker.py`), empreintes, versions (scikit-learn identique obligatoire), chargement par `ml.worker.SklearnModel`, chaîne C1 → C4 sur `fixtures/c1_alerts` validée par `tools/validate.py C4`.
 
-Procédure (à exécuter **seulement** après un contrôle préalable PRÊT et `ml.protocol_b run`) :
+Procédure, à exécuter **seulement** si B est éligible (séquence de reprise) et après `ml.protocol_b run`. Git Bash, depuis la racine du dépôt :
 
-1. **E3** : `python -m ml.check_delivery --model models/rf_v1.joblib --write-sums` → statut `LIVRABLE` attendu ; écrit `models/rf_v1.SHA256SUMS`.
-2. **E3** : transmettre **hors Git** (`*.joblib` est ignoré) `rf_v1.joblib`, `rf_v1.metadata.json`, `rf_v1.card.md`, `rf_v1.SHA256SUMS` ; annoncer par écrit les empreintes et le commit (`git_commit` des métadonnées). La fiche, les métadonnées et `results/expB/` sont versionnables (commit séparé).
-3. **E4** : copier les quatre fichiers dans `models/` puis `python -m ml.check_delivery --model models/rf_v1.joblib` sur sa machine (mêmes versions que `requirements.txt`) → `LIVRABLE`.
-4. **E4** : `python ml/worker.py --fixtures fixtures/c1_alerts --model models/rf_v1.joblib --out <fichier>` puis `python tools/validate.py C4 <fichier>`.
+| Fichier remis (hors Git) | Rôle | Versionné ? |
+|---|---|---|
+| `rf_v1.joblib` | Pipeline complet ML-01 + RF, sans `rule_level` | Non (`*.joblib` ignoré) |
+| `rf_v1.metadata.json` | `classes_`, `inference_input_columns`, `include_rule_level=false`, versions, empreintes du jeu et du modèle, `results_dir` | Oui |
+| `rf_v1.card.md` | Fiche du modèle (livrable du planning) | Oui |
+| `rf_v1.SHA256SUMS` | Empreintes des trois fichiers, format `sha256sum` (fins de ligne LF) | Oui |
 
-Un modèle entraîné sur données artificielles obtient au mieux « TEST TECHNIQUE (données artificielles) : NON LIVRABLE » ; nommé `rf_v1*`, il est BLOQUÉ. Vérifié le 01/12/2026 sur `rf_b_ARTIFICIEL` (dossier temporaire) : 8 contrôles OK, 5/5 C4 valides, provenance « NON LIVRABLE ».
+1. **E3** produit et contrôle :
+   ```bash
+   .venv/Scripts/python.exe -m ml.check_delivery --model models/rf_v1.joblib --write-sums   # LIVRABLE ; écrit le SHA256SUMS
+   (cd models && sha256sum -c rf_v1.SHA256SUMS)
+   ```
+   Commit séparé de `models/rf_v1.metadata.json`, `models/rf_v1.card.md`, `models/rf_v1.SHA256SUMS` et `results/expB/`.
+2. **E3** transmet les quatre fichiers par un canal autorisé. Annoncer par écrit l'empreinte du `.joblib` et le commit (`git_commit` des métadonnées).
+3. **E4**, sur sa machine, avec les versions de `requirements.txt` (scikit-learn identique obligatoire) et la branche qui contient `results/expB/` :
+   ```bash
+   cp <reçus>/rf_v1.* models/ && (cd models && sha256sum -c rf_v1.SHA256SUMS)    # PowerShell : Get-FileHash -Algorithm SHA256
+   python -m ml.check_delivery --model models/rf_v1.joblib                       # LIVRABLE attendu
+   python ml/worker.py --fixtures fixtures/c1_alerts --model models/rf_v1.joblib --out c4_rf_v1.jsonl
+   python tools/validate.py C4 c4_rf_v1.jsonl
+   ```
+   Sans `results/expB/` sur sa machine, le statut devient « LIVRABLE AVEC RESERVES » (provenance non recoupée), sans bloquer le chargement.
+
+**Compatibilité avec le service de E4 (`ml/worker.py`, INT-01), vérifiée par `check_delivery` et par le code :**
+- **Colonnes** : le pipeline sélectionne ses colonnes par leur nom (`timestamp`, `rule_description`, `rule_groups`, `command_line`). L'ordre des colonnes du DataFrame est donc sans effet, et les colonnes en plus sont ignorées. Le worker les construit avec `c1_to_model_input`.
+- **Types et prétraitement** : voir « Entrée attendue » ci-dessous. Tout le prétraitement est dans le pipeline sauvegardé ; rien n'est à refaire côté service.
+- **Classes** : `classes_` = `attack`/`benign`, lues dans le modèle. `rf_proba` est la probabilité de la classe prédite.
+- **Erreurs** : une alerte sans `timestamp`, ou mal formée, donne un document C4 `status = error` avec `error_msg`, et le service continue (`build_c4`). Une alerte sans `id` valide ou sans `agent.name` est ignorée, sans document C4, faute de clé de jointure.
+- **Versions** : scikit-learn identique, sinon BLOQUÉ. Écart sur numpy, scipy, pandas ou joblib : ATTENTION.
+
+**Remise vérifiée sur un modèle ARTIFICIEL le 15/12/2026** (`rf_b_ARTIFICIEL`, dossier temporaire ; jamais nommé `rf_v1`) :
+- `check_delivery --write-sums` : 5/5 C4 valides, statut « TEST TECHNIQUE : NON LIVRABLE » ;
+- copie dans un autre dossier puis `sha256sum -c` : 3 fichiers OK ;
+- `worker.py` : 5 alertes traitées, 0 erreur ;
+- `validate.py C4` : 5/5.
+
+Cette vérification a révélé et corrigé deux défauts (commit `7a1f5c2`) :
+- le `SHA256SUMS` était écrit en CRLF sous Windows, et `sha256sum -c` échouait ;
+- `results_dir` était un chemin absolu du poste de E3, illisible chez E4.
+
+Un modèle entraîné sur données artificielles obtient au mieux « TEST TECHNIQUE (données artificielles) : NON LIVRABLE » ; nommé `rf_v1*`, il est BLOQUÉ.
 
 **Hors du périmètre de ce contrôle (décisions E2/E4)** : la conversion C1 → colonnes du modèle reste dans `ml/worker.py` (voir « Inférence » ci-dessous) ; la règle `route_to_copilot = rf_label != benign` est marquée « à confirmer en équipe » dans le worker.
 
