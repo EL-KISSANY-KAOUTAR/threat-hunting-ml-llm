@@ -300,7 +300,7 @@ def run_protocol_a(rows: list[dict], *, out_dir: Path, data_origin: str, data_fi
         "cross_validation": {"method": "StratifiedKFold", "n_splits": CV_FOLDS, "shuffle": True,
                              "random_state": random_state, "scoring": list(CV_SCORING)},
         "smote": {"k_neighbors": SMOTE_K_NEIGHBORS, "sampling_strategy": "auto", "random_state": random_state,
-                  "status": "choix d'implementation a confirmer (defauts imbalanced-learn ; parametres de A1 non verifies)",
+                  "status": "choix d'implementation a confirmer (defauts imbalanced-learn ; parametres non publies dans A1)",
                   "where": "dans le pipeline : ajuste sur l'entrainement de chaque pli et sur les 80 % ; "
                            "jamais applique au test"},
         "random_forest": {"n_estimators": N_ESTIMATORS, "random_state": random_state, "n_jobs": 1},

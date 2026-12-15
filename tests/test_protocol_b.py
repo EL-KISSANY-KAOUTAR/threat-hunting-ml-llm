@@ -286,3 +286,10 @@ def test_smoke_rows_unchanged():
 def test_model_file_loads_with_joblib(result):
     model = joblib.load(result["model_path"])
     assert list(model.classes_) == ["attack", "benign"]
+
+
+def test_results_dir_is_portable_inside_repo(tmp_path):
+    """results_dir des metadonnees : relatif a la racine du depot s'il s'y trouve, absolu sinon."""
+    from ml.protocol_b import ROOT, portable_path
+    assert portable_path(ROOT / "results" / "expB") == "results/expB"
+    assert portable_path(tmp_path / "expB") == str(tmp_path / "expB")
