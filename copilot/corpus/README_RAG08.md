@@ -133,6 +133,8 @@ L'environnement et l'index de test du 05/12 avaient été effacés par le nettoy
 **Risque de duplication.** Les identifiants sont déterministes (`uuid5("<doc_id>:<chunk_index>")`) : réindexer le même corpus remplace les points sans en ajouter. En revanche, si un document du corpus **raccourcit**, ses anciens passages en trop restent dans la collection, car `upsert` ne supprime rien. Après toute modification du corpus, il faut indexer dans une collection neuve et vérifier le nombre de points.
 
 ### Compatibilité avec RAG-09 (PR #22, `copilot/api.py`, état au 14/12)
+**Fiche complète pour E5 (16/12)** : `copilot/corpus/RAG08_fiche_integration_RAG09.md`. Elle contient les collections, les champs et leurs types, des exemples réels, les identifiants, la correspondance avec C5, la reproduction et les contrôles, l'analyse de la requête en échec, ainsi que l'analyse des spécifications et une adaptation minimale proposée. Conclusion : intégration **recommandée, non obligatoire**.
+
 - **RAG-09 n'interroge que la collection MITRE.** Il déduplique sur `attack_id` et écrit les sources C5 avec `collection = "mitre"`, `title = technique` et `url = source_url`.
 - **MITRE est inchangé** : `index_mitre.py` sans argument produit les mêmes 943 points, avec les mêmes identifiants et les mêmes champs. RAG-09 fonctionne donc sans modification.
 - **NIST et IR ne sont pas exploitables tels quels par RAG-09** : leurs points n'ont pas d'`attack_id` et seraient ignorés en silence. Leurs champs donnent pourtant directement C5 : `collection` = `payload.collection`, `chunk_id` = identifiant du point, `title` = `payload.title`, `url` = `payload.source_url`. Le dédoublonnage par document se ferait sur `payload.doc_id`.
