@@ -1,6 +1,6 @@
 # Section 3 — Méthode ML supervisée (DOC-04)
 
-**Autrice :** E3 (Fatima Ezzahra) · **Relectrice prévue :** E4 (Kawtar), mer 2 déc · **État :** brouillon du 01/12/2026, mis à jour le 09/12/2026, **non relu**.
+**Autrice :** E3 (Fatima Ezzahra) · **Relectrice prévue :** E4 (Kawtar), mer 2 déc · **État :** brouillon du 01/12/2026, mis à jour le 15/12/2026, **non relu**.
 
 **Sources de cette section :** le code du dépôt (`ml/features.py`, `ml/protocol_a.py`, `ml/protocol_b.py`, `ml/precheck.py`, `ml/check_delivery.py`), les contrats `schemas/` (C2, C3 v1.1), le planning final et l'article A1, **relu le 05/12/2026** dans sa version publiée. Référence : S. A. Chamkar, M. Zaydi, Y. Maleh, N. Gherabi, « Improving Threat Detection in Wazuh Using Machine Learning Techniques », *J. Cybersecur. Priv.* 2025, 5, 34, DOI 10.3390/jcp5020034. Le titre et les auteurs ont été vérifiés sur la première page du PDF local `jcp-05-00034.pdf` (SHA-256 `38fd6b89…b354`). Ils concordent avec les renvois du planning (« Chamkar et al., 2025 », tableaux 3 et 5). L'équipe doit encore confirmer que c'est bien l'article A1 de GOV-01. La comparaison détaillée est au § 3.13.
 
@@ -86,6 +86,7 @@ A et B changent **trois éléments à la fois** (étiquettes, présence de `rule
   - 18 lignes : 8 `attack` (une seule exécution, R-101, campagne 1), 10 `unlabeled`, aucune `benign`, aucune campagne 3. B n'a donc ni seconde classe ni campagne de test.
   - `a1_class` : low 17, medium 1, high 0. A exige au moins 13 alertes par classe.
 - **Conséquence.** Les exigences de A et B ne sont pas abaissées. Aucune exécution réelle n'a été lancée.
+- **Mise à jour du 15/12/2026.** Le plan de campagnes de E1 (PR #23, `data/campaign_plan.csv`, 14/12) marque les 28 exécutions des campagnes 1, 2, 3 et 99 `PLANNED_NOT_EXECUTED`. Sans campagnes jouées, il n'existe ni vérité terrain C2 réelle ni jeu gelé v1. Le plan prévoit, par campagne, six exécutions d'attaque et une exécution normale (`R-90x`) : la forme nécessaire à B. Les effectifs par classe `a1_class` utiles à A ne peuvent pas être prévus.
 
 ## 3.3 Caractéristiques (ML-01)
 
@@ -120,7 +121,7 @@ Les colonnes `label_gt`, `a1_class`, `split`, `run_id`, `campaign` et `alert_id`
    - SMOTE n'agit qu'à l'ajustement, jamais en prédiction.
 6. **Effectifs.**
    - L'exécution s'arrête si une classe manque, si une classe a moins de 10 lignes d'entraînement (10 plis), ou moins de 6 lignes dans l'entraînement d'un pli (SMOTE k = 5).
-   - En pratique, il faut au moins 13 alertes par classe hors validation.
+   - Il faut au moins 13 alertes par classe hors validation. Ce seuil a été **démontré** avec les fonctions réelles du protocole : 0 échec sur 3 750 essais à 13, 40 % d'échecs à 12, 100 % à 11 ou moins (50 graines, autres classes de 13 à 400 lignes ; détail dans `ml/README.md`). La contrainte limitante est la validation croisée à 10 plis, pas SMOTE.
    - **Le protocole n'est jamais réduit automatiquement** : un changement exige une décision d'équipe consignée.
 7. **Sorties** (`results/expA/`) : `config.json`, `metrics.json`, `predictions_test.csv`, `split_assignment.csv`. Aucun modèle n'est exporté : les classes low / medium / high ne correspondent pas au contrat C4.
 
@@ -151,6 +152,15 @@ Les colonnes `label_gt`, `a1_class`, `split`, `run_id`, `campaign` et `alert_id`
 
 Dans les matrices, les lignes sont les classes réelles et les colonnes les classes prédites. Le tableau final face au tableau 5 de A1 sera marqué « non directement comparable » (planning, ML-09).
 
+**Évaluation finale sur V (ML-09, `ml/ml09.py`, branche `feature/e3-ml-09`).**
+- V n'est lue qu'une fois, en prédiction, après que A et B ont été figés.
+- **A** n'exporte pas de modèle. Il est réajusté sur exactement les mêmes 80 %, avec la même graine. La reproduction est prouvée par des scores de validation croisée pli par pli et des prédictions de test identiques à `results/expA` ; sinon A est refusé.
+- **B** est évalué avec `rf_v1` tel quel, après vérification de son empreinte, de la version de scikit-learn et de ses prédictions sur le test de `results/expB`. Les lignes `unlabeled` de V sont exclues.
+- **Moyennes** : macro **et** pondérée, car A1 n'indique pas laquelle il rapporte.
+- **A et B dans des tableaux séparés.** Cibles, classes et variables diffèrent : aucun écart A − B n'est calculé.
+
+**Choix des métriques.** Les classes sont déséquilibrées : l'exactitude seule récompenserait la classe majoritaire. Le F1 par classe et le F1 macro donnent le même poids à chaque classe, en particulier à `high` (A) et à `attack` (B). L'exactitude est conservée pour la ligne face à A1, qui la rapporte.
+
 ## 3.7 Contrôle ciblé de RuleLevel (ML-11, S3)
 
 ML-11 relance le protocole A **sans `rule_level`**, avec :
@@ -163,6 +173,8 @@ Le code (`ml/ml11.py`, branche `feature/e3-ml-11`, PR séparée) relit `results/
 ML-11 mesure la dépendance de A envers la variable `rule_level`, toutes choses égales par ailleurs. **Il ne corrige pas les deux autres faiblesses de A** (§ 3.10) :
 - la cible reste dérivée des règles Wazuh ;
 - les alertes d'une même exécution restent des deux côtés du découpage.
+
+Livrable : `results/ruleLevel_ablation.md`. Les plis étant identiques pour A et ML-11, le rapport donne l'écart **apparié pli par pli** (moyenne, minimum, maximum, nombre de plis où ML-11 est inférieur). Aucun test statistique n'est appliqué : avec un seul découpage et 10 plis, un écart de l'ordre de la dispersion entre plis n'est pas concluant. Un diagnostic sans modèle mesure la part du test dont `rule_description` suffit à retrouver `a1_class`, seule voie de dérivation indirecte de `rule_level` parmi les entrées.
 
 ## 3.8 Contrôles de fuite mis en œuvre
 
@@ -190,7 +202,9 @@ Ces contrôles ont été vérifiés par l'autrice sur données artificielles. **
 - Une commande par expérience :
   - `python -m ml.protocol_a run --data <jeu>` ;
   - `python -m ml.protocol_b run --data <jeu>` ;
-  - `python -m ml.ml11 run --data <jeu> --exp-a results/expA`.
+  - `python -m ml.ml11 run --data <jeu> --exp-a results/expA` ;
+  - `python -m ml.ml09 run --data <jeu> [--validation <fichier V>]`.
+- La séquence complète, où chaque protocole peut échouer sans bloquer l'autre, est dans `ml/README.md` (« Séquence de reprise »).
 
 ## 3.10 Choix confirmés et hypothèses à confirmer
 
@@ -221,6 +235,15 @@ Ces contrôles ont été vérifiés par l'autrice sur données artificielles. **
 - **Campagne V réservée.** L'évaluation finale (ML-09) porte sur des données jamais utilisées pour ajuster ou choisir quoi que ce soit.
 - **`unlabeled` exclues de B, jamais converties en `benign`.** Une alerte hors fenêtre C2 n'a pas de vérité terrain. La compter comme normale ajouterait des étiquettes non vérifiées (C3).
 - **Prétraitement dans le pipeline.** Catégories, groupes, vocabulaire TF-IDF et SMOTE sont appris sur l'entraînement seulement, et dans chaque pli pour A. Aucune information du test n'entre dans l'ajustement.
+- **Random Forest.**
+  - Le modèle est imposé par le planning, au titre de la reproduction de A1, et il est le modèle principal de A1.
+  - Il n'a pas été choisi par comparaison sur nos données, ce qui aurait été une sélection de modèle sans jeu dédié.
+  - Il convient au mélange de variables (one-hot, TF-IDF clairsemé, entiers temporels) sans mise à l'échelle.
+  - Les autres modèles de A1 sont hors périmètre (ML-06 facultatif).
+- **Déséquilibre des classes.**
+  - A suit A1 : SMOTE sur l'entraînement seulement, à l'intérieur du pipeline.
+  - B n'a pas de rééquilibrage (planning) : son déséquilibre se lit dans les métriques par classe.
+  - Aucune pondération de classes n'a été ajoutée, car elle modifierait les deux protocoles sans décision d'équipe.
 - **RF 100 arbres, SMOTE, CV 10 plis, 80/20 pour A.** Ces paramètres sont fixés par le planning au titre de la reproduction de A1. Ils sont conformes à l'article pour 80/20, SMOTE sur l'entraînement, 10 plis et 100 arbres. Les écarts restants sont au § 3.13.
 
 ## 3.11 Limites connues (avant résultats)
@@ -279,7 +302,7 @@ Le code applique aujourd'hui l'option recommandée de chaque ligne ; **aucune n'
 
 ## 3.12 Résultats
 
-**Non obtenus au 09/12/2026**, date de remise du planning. Il manque le jeu gelé, le contrôle préalable au statut PRÊT et les exécutions réelles (§ 3.2, « État des données »). Aucun score n'est rapporté dans cette section. `results/expA`, `results/expB` et `models/rf_v1` n'existent pas. Les résultats de A, B et ML-11, rattachés aux fichiers de `results/` (empreinte, graine, paramètres), seront présentés dans DOC-07.
+**Non obtenus au 15/12/2026** (remise prévue par le planning le 09/12) ; les campagnes ne sont pas jouées (§ 3.2). Il manque le jeu gelé, le contrôle préalable au statut PRÊT et les exécutions réelles (§ 3.2, « État des données »). Aucun score n'est rapporté dans cette section. `results/expA`, `results/expB` et `models/rf_v1` n'existent pas. Les résultats de A, B et ML-11, rattachés aux fichiers de `results/` (empreinte, graine, paramètres), seront présentés dans DOC-07.
 
 ## Liste de contrôle d'entrée (plan du rapport, § 3)
 
