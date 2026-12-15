@@ -161,6 +161,8 @@ def check_delivery(model: Path, *, fixtures: Path = DEFAULT_FIXTURES) -> dict:
     else:
         prov = [k for k in ("data_file_sha256", "data_rows_sha256", "results_dir") if not meta.get(k)]
         results = Path(meta.get("results_dir") or "")
+        if not results.is_absolute():                  # chemin relatif a la racine du depot (protocol_b)
+            results = ROOT / results
         if meta.get("results_dir") and not (results / "metrics.json").exists():
             prov.append(f"{results}/metrics.json introuvable sur cette machine")
         add("provenance", ATTENTION if prov else OK, "provenance des donnees et resultats associes", prov or None)
@@ -183,7 +185,8 @@ def _result(model: Path, checks: list[dict], artificial) -> dict:
 def write_sums(model: Path, artificial: bool) -> Path:
     path = sums_path(model)
     guard_artificial_output(path, artificial)
-    path.write_text(sums_text(model), encoding="utf-8")
+    # Fins de ligne LF obligatoires : `sha256sum -c` refuse les noms suivis de \r (CRLF de Windows).
+    path.write_text(sums_text(model), encoding="utf-8", newline="\n")
     return path
 
 

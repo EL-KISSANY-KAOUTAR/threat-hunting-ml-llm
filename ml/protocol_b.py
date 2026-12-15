@@ -291,6 +291,14 @@ def guard_artificial_output(path: Path, artificial: bool) -> None:
             raise ValueError(f"donnees artificielles : interdit d'ecrire dans {protected} ({resolved})")
 
 
+def portable_path(path: Path) -> str:
+    """Chemin relatif a la racine du depot s'il s'y trouve (lisible sur la machine de E4), sinon absolu."""
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(path)
+
+
 def _guard_model_path(model_path: Path, artificial: bool) -> None:
     if not artificial:
         return
@@ -390,7 +398,7 @@ def run_protocol_b(rows: list[dict], *, out_dir: Path, model_path: Path, data_or
         "data_file_sha256": config["data_file_sha256"],
         "data_rows_sha256": config["data_rows_sha256"],
         "artificial_data": artificial,
-        "results_dir": str(out_dir),
+        "results_dir": portable_path(out_dir),
         "model_file": model_path.name,
         "model_sha256": _file_sha256(model_path),
     }

@@ -114,3 +114,21 @@ def test_real_provenance_requires_data_hash(model):
     result = check_delivery(model)
     assert _levels(result)["provenance"] == "ATTENTION"
     assert result["status"] == "LIVRABLE AVEC RESERVES"
+
+
+def test_relative_results_dir_is_resolved_from_repo_root(model, monkeypatch):
+    """Sur la machine de E4, results_dir relatif (ecrit par protocol_b) se lit depuis la racine du depot."""
+    import ml.check_delivery as cd
+    monkeypatch.setattr(cd, "ROOT", model.parent)              # racine simulee : contient expB_ARTIFICIEL/
+    _edit_meta(model, artificial_data=False, banner=None, data_file_sha256="a" * 64,
+               results_dir="expB_ARTIFICIEL")
+    assert _levels(check_delivery(model))["provenance"] == "OK"
+    _edit_meta(model, results_dir="absent/expB")
+    assert _levels(check_delivery(model))["provenance"] == "ATTENTION"
+
+
+def test_sha256sums_uses_lf_line_endings(model):
+    """`sha256sum -c` (Git Bash, Linux) echoue si les noms de fichiers finissent par \r."""
+    path = write_sums(model, artificial=True)
+    raw = path.read_bytes()
+    assert b"\r" not in raw and raw.count(b"\n") == 3
