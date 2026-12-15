@@ -89,9 +89,8 @@ def load_c3_file(path: Path) -> list[dict]:
                 import fastparquet  # noqa: F401, PLC0415
             except ImportError as exc:
                 raise RuntimeError(
-                    "lecture Parquet impossible : ni pyarrow ni fastparquet ne sont installes "
-                    "(absents de requirements.txt). Fournir le jeu en CSV C3, ou ajouter une "
-                    "version fixee de pyarrow."
+                    "lecture Parquet impossible : pyarrow n'est pas installe. "
+                    "Executer : pip install -r requirements.txt (pyarrow y est fixe)."
                 ) from exc
     return [doc for _, doc in validate.load_documents(path, validate.load_schema("C3"))]
 
@@ -292,6 +291,14 @@ def guard_artificial_output(path: Path, artificial: bool) -> None:
             raise ValueError(f"donnees artificielles : interdit d'ecrire dans {protected} ({resolved})")
 
 
+def portable_path(path: Path) -> str:
+    """Chemin relatif a la racine du depot s'il s'y trouve (lisible sur la machine de E4), sinon absolu."""
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(path)
+
+
 def _guard_model_path(model_path: Path, artificial: bool) -> None:
     if not artificial:
         return
@@ -391,7 +398,7 @@ def run_protocol_b(rows: list[dict], *, out_dir: Path, model_path: Path, data_or
         "data_file_sha256": config["data_file_sha256"],
         "data_rows_sha256": config["data_rows_sha256"],
         "artificial_data": artificial,
-        "results_dir": str(out_dir),
+        "results_dir": portable_path(out_dir),
         "model_file": model_path.name,
         "model_sha256": _file_sha256(model_path),
     }

@@ -16,3 +16,6 @@ joblib==1.6.0
 # Version testee avec scikit-learn 1.9.1 ; sklearn-compat est sa dependance.
 imbalanced-learn==0.14.2
 sklearn-compat==0.1.6
+# Lecture du jeu C3 en Parquet (DATA-07 ecrit data/dataset_v*.parquet avec pyarrow) :
+# validateur C3 et protocoles A/B/ML-11. Version testee le 04/12/2026 (tests/test_parquet_c3.py).
+pyarrow==26.0.1
