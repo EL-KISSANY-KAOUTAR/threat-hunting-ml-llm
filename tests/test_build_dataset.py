@@ -103,3 +103,30 @@ def test_export_indexeur_non_json(tmp_path):
     bad.write_text("Unauthorized", encoding="utf-8")
     with pytest.raises(SystemExit):
         bd.load_alerts([bad])
+
+
+def test_campagne_v_dans_un_fichier_separe(tmp_path):
+    pytest.importorskip("pyarrow")
+    gt = tmp_path / "gt.csv"
+    gt.write_text(
+        "run_id,campaign,scenario_id,mitre_id,host,start_utc,end_utc,kind,operator,notes\n"
+        "R-001,1,S03,T1059.001,SOC-ENDPOINT,2026-11-26T10:02:00Z,2026-11-26T10:05:00Z,attack,E1,\n"
+        "R-150,99,S06,T1110.001,ubuntu2204,2026-11-21T18:50:00Z,2026-11-21T18:55:00Z,attack,E1,\n",
+        encoding="utf-8")
+    out, val = tmp_path / "v1.parquet", tmp_path / "v1_V.parquet"
+    alerts = [str(p) for p in sorted(C1_DIR.glob("*.json"))]
+    assert bd.main(["--alerts", *alerts, "--ground-truth", str(gt), "--out", str(out),
+                    "--validation-out", str(val)]) == 0
+    import pandas as pd
+    train, valid = pd.read_parquet(out), pd.read_parquet(val)
+    assert len(train) + len(valid) == 5
+    assert set(valid["split"]) == {"validation"} and (valid["campaign"] == 99).all()
+    assert "validation" not in set(train["split"])
+    assert validate.validate("C3", [out])[1] == [] and validate.validate("C3", [val])[1] == []
+    assert (tmp_path / "v1_V_card.md").exists()
+
+
+def test_validation_out_identique_refuse(tmp_path):
+    out = tmp_path / "x.csv"
+    assert bd.main(["--alerts", str(C1_DIR / "01_linux_pam_session_opened.json"),
+                    "--out", str(out), "--validation-out", str(out)]) == 1

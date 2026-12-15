@@ -9,6 +9,14 @@ python tools/build_dataset.py --alerts data/int02/*.json --ground-truth data/gro
 python tools/validate.py C3 data/dataset_v0.parquet
 ```
 
+Campagne V (99) dans un fichier separe, reserve a la validation finale :
+
+```
+python tools/build_dataset.py --alerts ... --ground-truth data/ground_truth.csv --out data/dataset_v1.parquet --validation-out data/dataset_v1_V.parquet
+```
+
+Chaque fichier a sa propre fiche et sa propre SHA-256.
+
 Le script ecrit aussi une fiche du jeu (`data/dataset_v0_card.md`) avec la SHA-256,
 les volumes, les etiquettes, les executions C2 representees et la repartition par machine,
 classe a1_class et split. Le format Parquet demande `pandas` et `pyarrow`.

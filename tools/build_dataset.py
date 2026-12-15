@@ -9,6 +9,10 @@ Exemple :
         --out data/dataset_v0.parquet \
         --card data/dataset_v0_card.md
 
+    Campagne V (99) dans un fichier separe :
+    python tools/build_dataset.py --alerts ... --ground-truth ... \
+        --out data/dataset_v1.parquet --validation-out data/dataset_v1_V.parquet
+
 Entrees acceptees pour --alerts (comme tools/validate.py) :
     .json   une alerte, une liste d'alertes, ou un export de l'indexeur
             (reponse de recherche : hits.hits[]._source)
@@ -306,6 +310,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--ground-truth", type=Path, help="fichier C2 (csv) ; sans lui tout est 'unlabeled'")
     p.add_argument("--out", type=Path, required=True, help="sortie .parquet (recommande) ou .csv")
     p.add_argument("--card", type=Path, help="fiche du jeu (markdown) ; defaut : <out>_card.md")
+    p.add_argument("--validation-out", type=Path,
+                   help="si donne : les lignes de la campagne 99 (V) sont ecrites dans CE fichier, "
+                        "separees du dataset d'apprentissage (--out)")
     args = p.parse_args(argv)
 
     missing = [x for x in [*args.alerts, args.ground_truth] if x and not x.exists()]
@@ -314,19 +321,29 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     rows, n_read, skipped, duplicates = build(args.alerts, args.ground_truth)
-    write_rows(rows, args.out)
-    card = args.card or args.out.with_name(args.out.stem + "_card.md")
-    write_card(card, args.out, rows, args.alerts, args.ground_truth, n_read, skipped, duplicates)
 
-    labels = Counter(r["label_gt"] for r in rows)
-    print(f"{len(rows)} ligne(s) C3 ecrite(s) dans {args.out} "
-          f"({', '.join(f'{k}={v}' for k, v in sorted(labels.items()))})")
+    outputs = [(args.out, args.card, rows)]
+    if args.validation_out:
+        if args.validation_out.resolve() == args.out.resolve():
+            print("--validation-out doit etre different de --out", file=sys.stderr)
+            return 1
+        train = [r for r in rows if r["campaign"] != VALIDATION_CAMPAIGN]
+        valid = [r for r in rows if r["campaign"] == VALIDATION_CAMPAIGN]
+        outputs = [(args.out, args.card, train), (args.validation_out, None, valid)]
+
     if skipped:
         print(f"{len(skipped)} alerte(s) ignoree(s) (voir la fiche)")
     if duplicates:
         print(f"{duplicates} doublon(s) d'alert_id retire(s)")
-    print(f"SHA-256 : {sha256(args.out)}")
-    print(f"Fiche : {card}")
+    for out, card, part in outputs:
+        write_rows(part, out)
+        card = card or out.with_name(out.stem + "_card.md")
+        write_card(card, out, part, args.alerts, args.ground_truth, n_read, skipped, duplicates)
+        labels = Counter(r["label_gt"] for r in part)
+        print(f"{len(part)} ligne(s) C3 ecrite(s) dans {out} "
+              f"({', '.join(f'{k}={v}' for k, v in sorted(labels.items())) or 'vide'})")
+        print(f"  SHA-256 : {sha256(out)}")
+        print(f"  Fiche : {card}")
     return 0
 
 
