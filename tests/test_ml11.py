@@ -87,7 +87,8 @@ def test_control_with_rule_level_reproduces_protocol_a_exactly(runs):
 def test_outputs_and_interpretation(runs):
     out = runs["ML11"]["out_dir"]
     assert sorted(p.name for p in out.iterdir()) == \
-        ["comparison_with_A.json", "config.json", "metrics.json", "predictions_test.csv"]
+        ["comparison_with_A.json", "config.json", "metrics.json", "predictions_test.csv",
+         "ruleLevel_ablation.md"]
     cmp_ = json.loads((out / "comparison_with_A.json").read_text(encoding="utf-8"))
     assert cmp_["interpretation"] == INTERPRETATION_NOTE
     assert "ni le melange d'une meme execution" in INTERPRETATION_NOTE
@@ -189,3 +190,32 @@ def test_run_command_refuses_artificial_file(tmp_path):
     path.write_text("\n".join(json.dumps(r) for r in make_protocol_a_rows()), encoding="utf-8")
     with pytest.raises(SystemExit, match="artificial"):
         main(["run", "--data", str(path), "--exp-a", str(tmp_path), "--out-dir", str(tmp_path / "o")])
+
+
+# --------------------------------------------------------------------------- rapport ruleLevel_ablation.md
+def test_ablation_report_is_written_with_provenance_and_limits(runs):
+    report = runs["ML11"]["report_path"]
+    assert report.name == "ruleLevel_ablation.md" and report.exists()
+    text = report.read_text(encoding="utf-8")
+    assert "DONNÉES ARTIFICIELLES" in text                        # banniere en tete et en fin
+    for section in ("## Provenance", "## Validation croisée", "## Test", "## Diagnostics", "## Lecture et limites"):
+        assert section in text
+    assert runs["ML11"]["config"]["data_rows_sha256"] in text
+    assert "ne prouve pas une détection indépendante" in text
+
+
+def test_paired_fold_differences_match_cv_means(runs):
+    cmp_ = runs["ML11"]["comparison"]
+    for m, p in cmp_["cv_paired_fold_differences"].items():
+        assert p["n_folds"] == 10 and len(p["per_fold"]) == 10
+        assert p["folds_ml11_lower"] + p["folds_equal"] + p["folds_ml11_higher"] == 10
+        assert p["mean"] == pytest.approx(cmp_["cv_mean"][m]["ML-11_minus_A"])
+
+
+def test_artificial_report_cannot_go_to_results(runs, tmp_path):
+    target = ROOT / "results" / "ruleLevel_ablation.md"
+    existed = target.exists()
+    with pytest.raises(ValueError, match="interdit d'ecrire dans"):
+        run_ml11(make_protocol_a_rows(), exp_a=runs["base"] / "expA_ARTIFICIEL",
+                 out_dir=tmp_path / "ml11_ARTIFICIEL", data_origin=ORIGIN, report_path=target)
+    assert target.exists() == existed

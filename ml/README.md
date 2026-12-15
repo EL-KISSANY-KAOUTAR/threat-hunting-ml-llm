@@ -243,7 +243,7 @@ Définition (planning, fiche S3-E3) : protocole A relancé **sans `rule_level`**
 
 ```bash
 .venv/Scripts/python.exe -m ml.protocol_a run --data data/dataset_v1.csv                 # d'abord : results/expA/
-.venv/Scripts/python.exe -m ml.ml11 run --data data/dataset_v1.csv --exp-a results/expA   # écrit results/ml11/
+.venv/Scripts/python.exe -m ml.ml11 run --data data/dataset_v1.csv --exp-a results/expA   # écrit results/ml11/ et results/ruleLevel_ablation.md
 .venv/Scripts/python.exe -m ml.ml11 artificial --out-dir <dossier temporaire>             # A puis ML-11, artificiel
 ```
 
@@ -255,7 +255,9 @@ Définition (planning, fiche S3-E3) : protocole A relancé **sans `rule_level`**
 | Découpage authentique | Le découpage enregistré doit être exactement celui que la graine reproduit sur ces données |
 | Seule différence | `include_rule_level=False`. Même fonction `fit_evaluate` que A. Un test prouve qu'avec `include_rule_level=True` elle redonne **exactement** les résultats de A |
 
-Sorties : `config.json` (références et empreintes des fichiers de A, paramètres partagés, `differences_vs_A`), `metrics.json`, `predictions_test.csv`, `comparison_with_A.json` (moyennes de CV, exactitude et F1 par classe de A et de ML-11).
+Sorties : `config.json` (références et empreintes des fichiers de A, paramètres partagés, `differences_vs_A`), `metrics.json`, `predictions_test.csv`, `comparison_with_A.json` (moyennes de CV, **écarts appariés pli par pli**, exactitude, F1 macro et F1 par classe de A et de ML-11).
+
+**Livrable du planning : `results/ruleLevel_ablation.md`** (option `--report`). Il contient la provenance, le tableau de validation croisée avec les écarts pli par pli, le test, les diagnostics et les limites de lecture. Les plis sont identiques pour A et ML-11 : l'écart pli par pli est donc une comparaison appariée. Aucun test statistique n'est appliqué, car avec un seul découpage et 10 plis, un écart de l'ordre de l'écart entre plis n'est pas concluant. Sur données artificielles, le rapport porte la bannière « DONNÉES ARTIFICIELLES » et ne peut pas être écrit dans `results/`.
 
 **Ce que ML-11 ne corrige pas.**
 

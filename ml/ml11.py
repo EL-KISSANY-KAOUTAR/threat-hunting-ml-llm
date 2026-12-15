@@ -204,11 +204,106 @@ def rule_description_diagnostic(train: pd.DataFrame, test: pd.DataFrame) -> dict
     }
 
 
+def paired_fold_differences(per_fold_a: list[float], per_fold_ml11: list[float]) -> dict:
+    """Ecarts ML-11 - A pli par pli (memes plis) : moyenne, minimum, maximum, signe."""
+    if len(per_fold_a) != len(per_fold_ml11):
+        raise IncompatibleSplitError(f"nombre de plis different : A={len(per_fold_a)}, ML-11={len(per_fold_ml11)}")
+    diffs = [b - a for a, b in zip(per_fold_a, per_fold_ml11)]
+    return {
+        "per_fold": diffs,
+        "mean": sum(diffs) / len(diffs), "min": min(diffs), "max": max(diffs),
+        "folds_ml11_lower": sum(d < 0 for d in diffs), "folds_equal": sum(d == 0 for d in diffs),
+        "folds_ml11_higher": sum(d > 0 for d in diffs), "n_folds": len(diffs),
+    }
+
+
+def _macro_f1(test_metrics: dict) -> float:
+    per_class = test_metrics["per_class"]
+    return sum(per_class[c]["f1"] for c in CLASSES) / len(CLASSES)
+
+
+def ablation_markdown(config: dict, metrics: dict, comparison: dict) -> str:
+    """Rapport results/ruleLevel_ablation.md (livrable ML-11 du planning)."""
+    banner = config["banner"]
+    ref = config["reference_protocol_a"]
+    lines = []
+    if banner:
+        lines += [f"> **{banner}**", ""]
+    lines += [
+        "# ML-11 — Contrôle ciblé de RuleLevel (ablation)",
+        "",
+        "Protocole A relancé **sans `rule_level`**, avec les mêmes étiquettes `a1_class`, le même "
+        "découpage 80/20 (mêmes alertes, même ordre), la même graine et les mêmes paramètres.",
+        "",
+        "## Provenance",
+        "",
+        f"- Données : `{config['data_origin']}` ; empreinte des lignes `{config['data_rows_sha256']}`"
+        + (f" ; fichier SHA-256 `{config['data_file_sha256']}`" if config.get("data_file_sha256") else ""),
+        f"- Protocole A de référence : `{ref['dir']}` (commit `{ref['git_commit']}`), "
+        f"même empreinte des lignes vérifiée",
+        f"- Commit de ML-11 : `{config['git_commit']}` ; créé le {config['created_at']}",
+        f"- Caractéristiques retirées : {', '.join(config['differences_vs_A']['features_removed']) or 'aucune'} ; "
+        f"ajoutées : {', '.join(config['differences_vs_A']['features_added']) or 'aucune'}",
+        f"- Lignes : train = {metrics['selection']['rows_train']}, test = {metrics['selection']['rows_test']}",
+        "",
+        "## Validation croisée (10 plis identiques pour A et ML-11)",
+        "",
+        "| Mesure | A (moyenne) | ML-11 (moyenne) | Écart moyen ML-11 − A | Écart min / max par pli | Plis où ML-11 < A |",
+        "|---|---|---|---|---|---|",
+    ]
+    for m, v in comparison["cv_mean"].items():
+        p = comparison["cv_paired_fold_differences"][m]
+        lines.append(f"| {m} | {v['A']:.3f} | {v['ML-11']:.3f} | {p['mean']:+.3f} | "
+                     f"{p['min']:+.3f} / {p['max']:+.3f} | {p['folds_ml11_lower']}/{p['n_folds']} |")
+    ta, tf = comparison["test_accuracy"], comparison["test_f1_macro"]
+    lines += [
+        "",
+        "## Test (20 %, une seule évaluation)",
+        "",
+        "| Mesure | A | ML-11 |",
+        "|---|---|---|",
+        f"| Exactitude | {ta['A']:.3f} | {ta['ML-11']:.3f} |",
+        f"| F1 macro | {tf['A']:.3f} | {tf['ML-11']:.3f} |",
+    ]
+    for c, v in comparison["test_f1_per_class"].items():
+        lines.append(f"| F1 {c} | {v['A']:.3f} | {v['ML-11']:.3f} |")
+    d, lk = metrics["rule_description_a1_class"], metrics["leakage_transparency"]
+    pct = lambda x: "n.d." if x is None else f"{x:.1%}"  # noqa: E731
+    lines += [
+        "",
+        "## Diagnostics",
+        "",
+        f"- Lignes de test dont `rule_description`, vue en entraînement avec une seule classe, porte cette "
+        f"même classe : {pct(d['test_rows_predictable_by_description_lookup'])} "
+        f"(proche de 100 % : `a1_class` reste déductible sans `rule_level`).",
+        f"- Exécutions présentes à la fois en entraînement et en test : {lk['runs_in_both_train_and_test']} "
+        f"({lk['test_rows_whose_run_is_also_in_train']} ligne(s) de test).",
+        "",
+        "## Lecture et limites",
+        "",
+        "- Seul `rule_level` change : l'écart mesure la dépendance du protocole A envers cette variable, "
+        "toutes choses égales par ailleurs, sur ce découpage.",
+        "- Ce contrôle ne corrige ni la cible dérivée des règles Wazuh, ni le mélange d'une même exécution "
+        "entre entraînement et test : un score élevé sans `rule_level` ne prouve pas une détection indépendante.",
+        "- Un seul découpage et 10 plis : un écart moyen de l'ordre de l'écart entre plis n'est pas "
+        "concluant. Aucun test statistique n'est appliqué.",
+        "- Le résultat ne se généralise pas au protocole B (ML-12, facultatif).",
+        "",
+    ]
+    if banner:
+        lines += [f"> **{banner}**", ""]
+    return "\n".join(lines)
+
+
 # --------------------------------------------------------------------------- execution
 def run_ml11(rows: list[dict], *, exp_a: Path, out_dir: Path, data_origin: str,
-             data_file: Path | None = None, argv: list[str] | None = None) -> dict:
+             data_file: Path | None = None, argv: list[str] | None = None,
+             report_path: Path | None = None) -> dict:
+    """``report_path`` : rapport Markdown (defaut : <out_dir>/ruleLevel_ablation.md)."""
     artificial = is_artificial(rows)
     guard_artificial_output(out_dir, artificial)
+    report_path = report_path or out_dir / "ruleLevel_ablation.md"
+    guard_artificial_output(report_path, artificial)
     ref = load_exp_a(exp_a)
     config_a = ref["config"]
     seed = check_parameters(config_a)
@@ -257,7 +352,12 @@ def run_ml11(rows: list[dict], *, exp_a: Path, out_dir: Path, data_origin: str,
         "cv_mean": {m: {"A": m_a["cross_validation"][m]["mean"], "ML-11": fitted["cv_report"][m]["mean"],
                         "ML-11_minus_A": fitted["cv_report"][m]["mean"] - m_a["cross_validation"][m]["mean"]}
                     for m in CV_SCORING},
+        # Memes plis pour A et ML-11 (meme ordre, meme graine) : ecarts apparies pli par pli.
+        "cv_paired_fold_differences": {m: paired_fold_differences(m_a["cross_validation"][m]["per_fold"],
+                                                                  fitted["cv_report"][m]["per_fold"])
+                                       for m in CV_SCORING},
         "test_accuracy": {"A": m_a["test"]["accuracy"], "ML-11": test_metrics["accuracy"]},
+        "test_f1_macro": {"A": _macro_f1(m_a["test"]), "ML-11": _macro_f1(test_metrics)},
         "test_f1_per_class": {c: {"A": m_a["test"]["per_class"][c]["f1"],
                                   "ML-11": test_metrics["per_class"][c]["f1"]} for c in CLASSES},
         "interpretation": INTERPRETATION_NOTE,
@@ -300,8 +400,10 @@ def run_ml11(rows: list[dict], *, exp_a: Path, out_dir: Path, data_origin: str,
     for i, c in enumerate(fitted["model"].classes_):
         pred[f"proba_{c}"] = fitted["proba"][:, i].round(6)
     pred.to_csv(out_dir / "predictions_test.csv", index=False)
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(ablation_markdown(config, metrics, comparison), encoding="utf-8")
     return {"model": fitted["model"], "metrics": metrics, "config": config, "comparison": comparison,
-            "train": train, "test": test, "out_dir": out_dir}
+            "train": train, "test": test, "out_dir": out_dir, "report_path": report_path}
 
 
 # --------------------------------------------------------------------------- CLI
@@ -320,7 +422,7 @@ def _print_report(result: dict) -> None:
     print(f"diagnostic : {d['test_rows_predictable_by_description_lookup']:.3f} des lignes de test ont une "
           f"description vue en train avec une seule classe, la meme")
     print(f"INTERPRETATION : {INTERPRETATION_NOTE}")
-    print(f"resultats : {result['out_dir']}")
+    print(f"resultats : {result['out_dir']} ; rapport : {result['report_path']}")
     if m["banner"]:
         print(m["banner"])
 
@@ -333,6 +435,8 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--data", type=Path, required=True)
     run.add_argument("--exp-a", type=Path, default=ROOT / "results" / "expA")
     run.add_argument("--out-dir", type=Path, default=ROOT / "results" / "ml11")
+    run.add_argument("--report", type=Path, default=ROOT / "results" / "ruleLevel_ablation.md",
+                     help="rapport Markdown (livrable ML-11)")
     art = sub.add_parser("artificial", help="donnees ARTIFICIELLES : lance A puis ML-11 dans un dossier temporaire")
     art.add_argument("--out-dir", type=Path, required=True)
     args = parser.parse_args(argv)
@@ -349,7 +453,7 @@ def main(argv: list[str] | None = None) -> int:
         if is_artificial(rows):
             raise SystemExit("le fichier contient des lignes artificielles : utiliser la sous-commande 'artificial'")
         result = run_ml11(rows, exp_a=args.exp_a, out_dir=args.out_dir, data_origin=f"fichier {args.data}",
-                          data_file=args.data, argv=cmd)
+                          data_file=args.data, argv=cmd, report_path=args.report)
     _print_report(result)
     return 0
 
