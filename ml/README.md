@@ -152,6 +152,17 @@ Les constats sont classés **FORMAT**, **PROVENANCE / COHÉRENCE** et **EFFECTIF
 
 Pré-requis : le fichier C3 dans `data/`, sa SHA-256 complète, la fiche `tools/build_dataset.py` et le fichier C2 utilisé (et, si V est livrée à part, son fichier et son empreinte). Les exigences de A et B ne sont jamais abaissées.
 
+**Compatibilité avec DATA-07 `--validation-out` (PR #17, `847b57c`), vérifiée le 16/12/2026.** Le contrôle a utilisé le code de E2 tel quel, dans un worktree isolé.
+- `build_dataset.py --out data/dataset_v1.parquet --validation-out data/dataset_v1_V.parquet` écrit deux fichiers, deux fiches (`*_card.md`) et deux SHA-256.
+- `ml.reception` accepte chaque fichier avec sa fiche (comparaison conforme).
+- Le Parquet relu donne `campaign` en entier.
+- B s'entraîne sans A, et ML-09 évalue avec `--validation`.
+- Si V manque, ML-09 se diffère (code 2).
+
+Deux points d'attention :
+- La séparation ne porte que sur `campaign == 99` : une alerte `unlabeled` survenue pendant V, sur une autre machine, reste dans `dataset_v1`. `ml.precheck` la bloque, avec C2, d'après la période de V (de son premier début à sa dernière fin), quelle que soit la machine. **V doit donc être jouée dans une fenêtre distincte des campagnes 1 à 3.**
+- Dans la fiche de V, les compteurs « Alertes lues », « doublons » et « ignorées » sont ceux de l'ensemble, pas de V seule. Ils ne sont pas comparés par `ml.reception`.
+
 **Où lancer.** Tant que les PR ne sont pas fusionnées, depuis la branche `feature/e3-ml-09` : elle contient ce code, ML-11 et ML-09. Git Bash sous Windows, depuis la racine du dépôt.
 
 **Indépendance des étapes.** Le statut global de `ml.precheck` passe à BLOQUÉ dès qu'**un** protocole est impossible. L'éligibilité est donc lue **par protocole** dans son rapport JSON :
@@ -164,13 +175,13 @@ Un échec de A n'empêche pas B, et inversement. ML-09 évalue ce qui est dispon
 set +e; export PYTHONDONTWRITEBYTECODE=1
 P=.venv/Scripts/python.exe
 D=data/dataset_v1.parquet ; H=<SHA-256 annoncée par E2> ; C2=data/ground_truth.csv ; CARD=data/dataset_v1_card.md
-VF= ; VH=          # fichier V séparé et son empreinte, si V est livrée à part (sinon laisser vide)
+VF= ; VH= ; VCARD=  # V livrée à part (DATA-07 --validation-out) : data/dataset_v1_V.parquet, son empreinte, data/dataset_v1_V_card.md
 $P -m pip install -r requirements.txt && $P -m pip check
 
 # 1. Réception (empreinte avant lecture, C3, contrôle préalable, fiche). Code 1 = arrêt : ne rien lancer.
 $P -m ml.reception --data $D --sha256 $H --ground-truth $C2 --card $CARD --out results/reception/reception_dataset_v1.md; REC_OK=$?
 [ $REC_OK -ne 0 ] && echo "RECEPTION REFUSEE : ne lancer aucune expérience (voir le compte rendu)"
-[ -n "$VF" ] && { $P -m ml.reception --data $VF --sha256 $VH --ground-truth $C2 --out results/reception/reception_V.md || echo "FICHIER V REFUSE : ML-09 sans V"; }
+[ -n "$VF" ] && { $P -m ml.reception --data $VF --sha256 $VH --ground-truth $C2 ${VCARD:+--card $VCARD} --out results/reception/reception_V.md || { echo "FICHIER V REFUSE : ML-09 sans V"; VF=; }; }
 
 # 2. Diagnostic d'éligibilité par protocole (lecture du rapport du contrôle préalable)
 $P -m ml.precheck --data $D --expected-sha256 $H --ground-truth $C2 --out results/precheck/precheck_dataset_v1.json
