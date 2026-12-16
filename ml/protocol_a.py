@@ -201,6 +201,43 @@ def build_protocol_a_pipeline(*, include_rule_level: bool = INCLUDE_RULE_LEVEL,
     ])
 
 
+def fit_evaluate(train: pd.DataFrame, test: pd.DataFrame, *, include_rule_level: bool,
+                 random_state: int = RANDOM_SEED) -> dict:
+    """Coeur commun au protocole A et a ML-11 : CV 10 plis sur train, ajustement final, test.
+
+    Seul ``include_rule_level`` change entre A (True) et ML-11 (False) : memes lignes, meme
+    ordre, meme graine, memes parametres. L'ordre des lignes de ``train`` determine les plis.
+    """
+    X_cols = list(INPUT_COLUMNS) + ([RULE_LEVEL_COLUMN] if include_rule_level else [])
+    X_train, y_train = train[X_cols], train[TARGET]
+
+    # Validation croisee : le pipeline entier (pretraitement + SMOTE + RF) est clone et
+    # re-ajuste dans chaque pli, sur la partie entrainement du pli uniquement.
+    skf = StratifiedKFold(n_splits=CV_FOLDS, shuffle=True, random_state=random_state)
+    cv = cross_validate(build_protocol_a_pipeline(include_rule_level=include_rule_level,
+                                                  random_state=random_state),
+                        X_train, y_train, cv=skf, scoring=list(CV_SCORING), error_score="raise")
+    cv_report = {m: {"per_fold": [float(v) for v in cv[f"test_{m}"]],
+                     "mean": float(np.mean(cv[f"test_{m}"])), "std": float(np.std(cv[f"test_{m}"]))}
+                 for m in CV_SCORING}
+
+    # Modele final : 80 % ; test (20 %) utilise une seule fois, en prediction.
+    model = build_protocol_a_pipeline(include_rule_level=include_rule_level, random_state=random_state)
+    model.fit(X_train, y_train)
+    feature_names = [str(n) for n in model.named_steps["features"].get_feature_names_out()]
+    has_level = any(RULE_LEVEL_COLUMN in n for n in feature_names)
+    if has_level != include_rule_level:
+        raise AssertionError(f"rule_level {'absent' if include_rule_level else 'present'} des "
+                             f"caracteristiques alors que include_rule_level={include_rule_level}")
+    Xt = model.named_steps["features"].transform(X_train)
+    _, y_res = model.named_steps["smote"].fit_resample(Xt, y_train)
+    return {
+        "model": model, "cv_report": cv_report, "feature_names": feature_names, "input_columns": X_cols,
+        "support_train_after_smote": {c: int((np.asarray(y_res) == c).sum()) for c in CLASSES},
+        "y_pred": model.predict(test[X_cols]), "proba": model.predict_proba(test[X_cols]),
+    }
+
+
 def run_protocol_a(rows: list[dict], *, out_dir: Path, data_origin: str, data_file: Path | None = None,
                    random_state: int = RANDOM_SEED, allow_validation_ambiguity: bool = False,
                    argv: list[str] | None = None) -> dict:
@@ -216,28 +253,10 @@ def run_protocol_a(rows: list[dict], *, out_dir: Path, data_origin: str, data_fi
     sizes = check_sample_sizes(train[TARGET], random_state=random_state)
 
     X_cols = list(INPUT_COLUMNS) + [RULE_LEVEL_COLUMN]
-    X_train, y_train = train[X_cols], train[TARGET]
-
-    # Validation croisee : le pipeline entier (pretraitement + SMOTE + RF) est clone et
-    # re-ajuste dans chaque pli, sur la partie entrainement du pli uniquement.
-    skf = StratifiedKFold(n_splits=CV_FOLDS, shuffle=True, random_state=random_state)
-    cv = cross_validate(build_protocol_a_pipeline(random_state=random_state), X_train, y_train,
-                        cv=skf, scoring=list(CV_SCORING), error_score="raise")
-    cv_report = {m: {"per_fold": [float(v) for v in cv[f"test_{m}"]],
-                     "mean": float(np.mean(cv[f"test_{m}"])), "std": float(np.std(cv[f"test_{m}"]))}
-                 for m in CV_SCORING}
-
-    # Modele final : 80 % ; test (20 %) utilise une seule fois, en prediction.
-    model = build_protocol_a_pipeline(random_state=random_state)
-    model.fit(X_train, y_train)
-    feature_names = [str(n) for n in model.named_steps["features"].get_feature_names_out()]
-    if not any(RULE_LEVEL_COLUMN in n for n in feature_names):
-        raise AssertionError("rule_level absent des caracteristiques du protocole A")
-    Xt = model.named_steps["features"].transform(X_train)
-    _, y_res = model.named_steps["smote"].fit_resample(Xt, y_train)
-    after_smote = {c: int((np.asarray(y_res) == c).sum()) for c in CLASSES}
-    y_pred = model.predict(test[X_cols])
-    proba = model.predict_proba(test[X_cols])
+    y_train = train[TARGET]
+    fitted = fit_evaluate(train, test, include_rule_level=INCLUDE_RULE_LEVEL, random_state=random_state)
+    model, cv_report, feature_names = fitted["model"], fitted["cv_report"], fitted["feature_names"]
+    after_smote, y_pred, proba = fitted["support_train_after_smote"], fitted["y_pred"], fitted["proba"]
 
     # Transparence sur la fuite connue du protocole A : un decoupage aleatoire met des
     # alertes d'une meme execution des deux cotes. Compte, non bloquant (c'est le protocole A1).
