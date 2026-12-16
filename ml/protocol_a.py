@@ -44,6 +44,7 @@ import numpy as np
 import pandas as pd
 from imblearn.over_sampling import SMOTE
 from imblearn.pipeline import Pipeline as ImbPipeline
+from sklearn.base import clone
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import StratifiedKFold, cross_validate, train_test_split
 
@@ -233,8 +234,10 @@ def run_protocol_a(rows: list[dict], *, out_dir: Path, data_origin: str, data_fi
     feature_names = [str(n) for n in model.named_steps["features"].get_feature_names_out()]
     if not any(RULE_LEVEL_COLUMN in n for n in feature_names):
         raise AssertionError("rule_level absent des caracteristiques du protocole A")
+    # Effectifs apres SMOTE, pour le rapport : calcules avec un CLONE de l'etape SMOTE
+    # (memes parametres, meme graine), pour ne jamais reajuster l'etape qui appartient au modele.
     Xt = model.named_steps["features"].transform(X_train)
-    _, y_res = model.named_steps["smote"].fit_resample(Xt, y_train)
+    _, y_res = clone(model.named_steps["smote"]).fit_resample(Xt, y_train)
     after_smote = {c: int((np.asarray(y_res) == c).sum()) for c in CLASSES}
     y_pred = model.predict(test[X_cols])
     proba = model.predict_proba(test[X_cols])
