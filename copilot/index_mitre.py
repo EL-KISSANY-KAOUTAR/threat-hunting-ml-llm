@@ -1,3 +1,4 @@
+import argparse
 import re
 import uuid
 from pathlib import Path
@@ -68,21 +69,110 @@ def extract_metadata(text, filename):
     }
 
 
-def prepare_documents():
-    """Lire les documents MITRE et préparer les chunks."""
+# RAG-08 (E3) : corpus NIST CSF 2.0 et SP 800-61r3, produits par
+# copilot/prepare_nist_ir.py. Même découpage et même modèle que MITRE.
+# Les champs "collection", "doc_id", "title" et "source_url" fournissent
+# directement les champs de C5.sources (collection, chunk_id, title, url).
 
+def _header_field(text, field):
+    match = re.search(
+        rf"^{re.escape(field)}:\s*(.*)$",
+        text,
+        flags=re.MULTILINE
+    )
+    return match.group(1).strip() if match else ""
+
+
+def extract_metadata_nist(text, filename):
+    """Métadonnées d'une catégorie NIST CSF 2.0 (ex. DE.CM)."""
+
+    csf_id = _header_field(text, "NIST CSF 2.0 ID") or filename.stem
+    category = _header_field(text, "Category")
+
+    return {
+        "collection": "nist",
+        "doc_id": csf_id,
+        "csf_id": csf_id,
+        "title": f"{csf_id} {category}".strip(),
+        "category": category,
+        "function": _header_field(text, "Function"),
+        "source_url": _header_field(text, "Source"),
+        "source_file": filename.name,
+    }
+
+
+def extract_metadata_ir(text, filename):
+    """Métadonnées d'une section du NIST SP 800-61r3 (ex. 2.2)."""
+
+    section = _header_field(text, "Section")
+
+    return {
+        "collection": "ir",
+        "doc_id": filename.stem,
+        "section": section.split(" ", 1)[0],
+        "title": f"NIST SP 800-61r3 {section}".strip(),
+        "document": _header_field(text, "Document"),
+        "source_url": _header_field(text, "Source"),
+        "source_file": filename.name,
+    }
+
+
+# Profils de corpus. "mitre" reprend exactement le comportement d'origine :
+# même motif de fichiers, même collection, mêmes métadonnées, mêmes
+# identifiants de points.
+CORPORA = {
+    "mitre": {
+        "dir": CORPUS_DIR,
+        "pattern": "T*.txt",
+        "collection": COLLECTION_NAME,
+        "metadata": extract_metadata,
+        "id_key": "attack_id",
+        "label": "MITRE",
+    },
+    "nist": {
+        "dir": ROOT / "copilot" / "corpus" / "nist",
+        "pattern": "*.txt",
+        "collection": "nist_bge_small_v15",
+        "metadata": extract_metadata_nist,
+        "id_key": "doc_id",
+        "label": "NIST CSF 2.0",
+    },
+    "ir": {
+        "dir": ROOT / "copilot" / "corpus" / "ir",
+        "pattern": "*.txt",
+        "collection": "ir_bge_small_v15",
+        "metadata": extract_metadata_ir,
+        "id_key": "doc_id",
+        "label": "NIST SP 800-61r3",
+    },
+}
+
+
+def point_id(doc, id_key):
+    """Identifiant déterministe : même passage, même identifiant de point."""
+
+    return str(uuid.uuid5(
+        uuid.NAMESPACE_URL,
+        f"{doc[id_key]}:{doc['chunk_index']}"
+    ))
+
+
+def prepare_documents(corpus="mitre"):
+    """Lire les documents d'un corpus et préparer les chunks."""
+
+    profile = CORPORA[corpus]
     documents = []
 
-    files = sorted(CORPUS_DIR.glob("T*.txt"))
+    files = sorted(profile["dir"].glob(profile["pattern"]))
 
     if not files:
         raise RuntimeError(
-            f"Aucun document MITRE trouvé dans {CORPUS_DIR}"
+            f"Aucun document {profile['label']} trouvé dans {profile['dir']}"
         )
 
     for file in files:
         text = file.read_text(encoding="utf-8")
-        metadata = extract_metadata(text, file)
+        metadata = profile["metadata"](text, file)
 
         for index, chunk in enumerate(split_text(text)):
             documents.append({
@@ -91,14 +181,33 @@ def prepare_documents():
                 "text": chunk,
             })
 
-    print("Documents MITRE :", len(files))
+    print(f"Documents {profile['label']} :", len(files))
     print("Chunks préparés :", len(documents))
 
     return documents
 
 
-def main():
-    documents = prepare_documents()
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Indexer un corpus du copilote dans Qdrant."
+    )
+    parser.add_argument(
+        "--corpus",
+        choices=sorted(CORPORA),
+        default="mitre",
+        help="Corpus à indexer (défaut : mitre, comportement d'origine).",
+    )
+    parser.add_argument(
+        "--qdrant-url",
+        default=QDRANT_URL,
+        help=f"URL du serveur Qdrant (défaut : {QDRANT_URL}).",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    documents = prepare_documents(args.corpus)
 
     print("\nChargement du modèle d'embeddings...")
 
@@ -107,11 +216,20 @@ def main():
         device="cpu"
     )
 
-    client = QdrantClient(url=QDRANT_URL)
+    client = QdrantClient(url=args.qdrant_url)
 
-    if not client.collection_exists(COLLECTION_NAME):
+    index_documents(client, embedding_model, documents, args.corpus)
+
+
+def index_documents(client, embedding_model, documents, corpus="mitre"):
+    """Créer la collection si elle manque, puis insérer les passages."""
+
+    profile = CORPORA[corpus]
+    collection_name = profile["collection"]
+
+    if not client.collection_exists(collection_name):
         client.create_collection(
-            collection_name=COLLECTION_NAME,
+            collection_name=collection_name,
             vectors_config=models.VectorParams(
                 size=VECTOR_SIZE,
                 distance=models.Distance.COSINE
@@ -138,10 +256,7 @@ def main():
         points = []
 
         for doc, embedding in zip(batch, embeddings):
-            unique_id = str(uuid.uuid5(
-                uuid.NAMESPACE_URL,
-                f"{doc['attack_id']}:{doc['chunk_index']}"
-            ))
+            unique_id = point_id(doc, profile["id_key"])
 
             points.append(
                 models.PointStruct(
@@ -152,7 +267,7 @@ def main():
             )
 
         client.upsert(
-            collection_name=COLLECTION_NAME,
+            collection_name=collection_name,
             points=points,
             wait=True
         )
@@ -163,11 +278,13 @@ def main():
             f"/{len(documents)}"
         )
 
-    info = client.get_collection(COLLECTION_NAME)
+    info = client.get_collection(collection_name)
 
     print("\n===== INDEXATION TERMINÉE =====")
-    print("Collection :", COLLECTION_NAME)
+    print("Collection :", collection_name)
     print("Vecteurs enregistrés :", info.points_count)
+
+    return info.points_count
 
 
 if __name__ == "__main__":
