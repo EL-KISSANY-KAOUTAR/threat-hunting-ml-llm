@@ -260,10 +260,30 @@ def cluster_composition(clusters, labels) -> dict:
 
 # --- Programme principal -------------------------------------------------------------
 
+VALIDATION_CAMPAIGN = 99      # C2 : campagne de validation V, reservee a l'evaluation finale
+VALIDATION_SPLIT = "validation"
+
+
+def exclude_validation(df):
+    """Retire la validation V : campaign == 99 OU split == "validation" (meme regle que les
+    protocoles A et B de E3). V est reservee a l'evaluation finale (ML-09, ML-10) : ML-07 ne
+    doit jamais la voir. Renvoie (lignes gardees, nombre de lignes retirees)."""
+    import pandas as pd
+
+    reserved = pd.Series(False, index=df.index)
+    if "campaign" in df.columns:
+        camp = pd.to_numeric(df["campaign"], errors="coerce")
+        reserved |= (camp == VALIDATION_CAMPAIGN).fillna(False)
+    if "split" in df.columns:
+        reserved |= (df["split"] == VALIDATION_SPLIT).fillna(False)
+    return df[~reserved].reset_index(drop=True), int(reserved.sum())
+
+
 def analyse(df) -> tuple:
     """Lance les 3 methodes. Renvoie (tableau des affectations, resume)."""
     import sklearn
 
+    df, n_validation_excluded = exclude_validation(df)
     if len(df) < PARAMS["dbscan"]["min_samples"]:
         raise ValueError(f"trop peu d'alertes ({len(df)}) : il en faut au moins {PARAMS['dbscan']['min_samples']}")
     labels = [str(l) if l is not None else "unlabeled" for l in df["label_gt"]]
@@ -283,6 +303,7 @@ def analyse(df) -> tuple:
         "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "params": PARAMS,
         "n_alerts": int(len(df)),
+        "excluded_validation_v": n_validation_excluded,
         "n_features": int(X.shape[1]),
         "labels": {l: labels.count(l) for l in sorted(set(labels))},
         "versions": {"scikit-learn": sklearn.__version__, "python": sys.version.split()[0]},
@@ -310,6 +331,7 @@ def write_markdown(summary: dict, path: Path) -> None:
         "# ML-07 - Resultats non supervises",
         "",
         f"- Donnees : `{summary.get('source', '?')}` (SHA-256 `{summary.get('source_sha256', '?')[:16]}...`)",
+        f"- Validation V exclue (campagne 99 ou split=validation) : {summary.get('excluded_validation_v', 0)} ligne(s)",
         f"- Alertes : {summary['n_alerts']} ; caracteristiques : {summary['n_features']} ; etiquettes : {summary['labels']}",
         f"- Versions : {summary['versions']}",
         "",
@@ -357,6 +379,8 @@ def main(argv=None) -> int:
     df = load_c3(source) if args.c3 else load_c1(source)
     print(f"{len(df)} alertes chargees depuis {source}")
     out, summary = analyse(df)
+    if summary["excluded_validation_v"]:
+        print(f"Validation V exclue : {summary['excluded_validation_v']} ligne(s) (campagne 99 ou split=validation)")
     summary["source"] = str(source)
     summary["source_sha256"] = sha256_of(source)
 

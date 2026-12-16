@@ -155,3 +155,27 @@ def test_sensibilite_de_eps_n_utilise_pas_les_etiquettes():
     a, b = s1["dbscan"]["eps_sensitivity"], s2["dbscan"]["eps_sensitivity"]
     assert a["k_distance_percentiles"] == b["k_distance_percentiles"]
     assert [g["n_noise"] for g in a["grid"]] == [g["n_noise"] for g in b["grid"]]
+
+
+def test_validation_v_exclue_et_comptee():
+    """La campagne V (99) ou split=validation n'est jamais analysee par ML-07 (reservee a ML-09 / ML-10)."""
+    df = c3_rows()
+    df["campaign"] = None
+    df["split"] = "unassigned"
+    v = c3_rows().head(4).copy()
+    v["alert_id"] = [f"V.{i}" for i in range(4)]
+    v["campaign"] = 99
+    v["split"] = "validation"
+    w = c3_rows().head(1).copy()
+    w["alert_id"] = ["V.split"]
+    w["campaign"] = None
+    w["split"] = "validation"   # marque seulement par split : exclue aussi
+    out, summary = uns.analyse(pd.concat([df, v, w], ignore_index=True))
+    assert summary["excluded_validation_v"] == 5
+    assert summary["n_alerts"] == 19
+    assert not out["alert_id"].astype(str).str.startswith("V.").any()
+
+
+def test_sans_colonnes_campaign_ni_split_rien_n_est_exclu():
+    out, summary = uns.analyse(c3_rows())
+    assert summary["excluded_validation_v"] == 0 and len(out) == 19

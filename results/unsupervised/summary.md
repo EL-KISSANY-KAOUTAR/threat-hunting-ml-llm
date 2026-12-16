@@ -1,6 +1,7 @@
 # ML-07 - Resultats non supervises
 
 - Donnees : `data\dataset_v0.parquet` (SHA-256 `a128aaa5896b8027...`)
+- Validation V exclue (campagne 99 ou split=validation) : 0 ligne(s)
 - Alertes : 18 ; caracteristiques : 30 ; etiquettes : {'attack': 8, 'unlabeled': 10}
 - Versions : {'scikit-learn': '1.9.1', 'python': '3.12.9'}
 
