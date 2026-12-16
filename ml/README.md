@@ -349,6 +349,32 @@ ML-11 mesure la dépendance de A envers la **variable** `rule_level`, toutes cho
 
 Sur données artificielles, les scores de A et de ML-11 sont tous deux parfaits, et chaque description du test a été vue en entraînement avec une seule classe. Ce n'est **pas** un résultat : cela illustre la première limite.
 
+## ML-09 — Évaluation finale sur la campagne V (`ml/ml09.py`, Sprint 3)
+
+**Statut (15/12/2026) : code prêt et testé sur données ARTIFICIELLES ; aucune évaluation réelle** (pas de jeu gelé, pas de campagne V jouée). Proposition préparée **après le gel du code du 08/12** : son intégration à la version remise est une décision de l'équipe.
+
+```bash
+# Après protocol_b run et/ou protocol_a run sur le MÊME fichier :
+.venv/Scripts/python.exe -m ml.ml09 run --data data/dataset_v1.parquet                 # V dans le même fichier
+.venv/Scripts/python.exe -m ml.ml09 run --data data/dataset_v1.parquet --validation data/dataset_v1_V.parquet
+.venv/Scripts/python.exe -m ml.ml09 artificial --out-dir <dossier temporaire>          # A, B puis ML-09, artificiel
+```
+
+| Règle | Mise en œuvre |
+|---|---|
+| Rôle de V | Lignes `campaign = 99` **et** `split = validation` (même fonction `reserve_validation` que A et B ; toute ambiguïté arrête). V n'est lue qu'ici, en prédiction : elle n'a servi à ajuster ni à choisir aucun modèle |
+| Fichier V séparé | `--validation` : il ne doit contenir que V ; ses `alert_id` et `run_id` doivent être absents des campagnes d'apprentissage (sinon arrêt) |
+| A et B indépendants | Chaque protocole est **évalué**, **non évalué** (entrée absente) ou **refusé** (provenance incohérente) sans bloquer l'autre |
+| Provenance de A | Même empreinte des lignes, mêmes paramètres que le code, même découpage (repris de ML-11). A n'exporte pas de modèle : il est réajusté sur **exactement** les mêmes 80 %, et la reproduction est **prouvée** (CV pli par pli et prédictions de test égales à `results/expA`), sinon refus |
+| Provenance de B | Empreinte du modèle = métadonnées (et `SHA256SUMS` s'il existe), même version de scikit-learn, colonnes d'entrée sans `rule_level`, prédictions de test de `results/expB` recalculées et identiques |
+| B sur V | Lignes `attack`/`benign` seulement ; les `unlabeled` sont exclues et comptées, jamais converties |
+| Métriques | Précision, rappel, F1 par classe, moyennes macro **et** pondérée, exactitude, matrice de confusion. Une classe absente de V est signalée : ses métriques valent 0 par convention et ne mesurent rien |
+| A ≠ B | Cibles, classes et variables différentes : tableaux séparés, jamais d'écart A − B |
+| Tableau 5 de A1 | Ligne RF de A1 citée telle quelle (0,972 / 0,982 / 0,975 / 0,978), marquée **non directement comparable** |
+| Codes de sortie | 0 : au moins un protocole évalué, aucun refus ; 1 : un refus de provenance ; 2 : rien d'évalué (V ou entrées absentes) |
+
+Sorties : `results/final_ml.md` (livrable du planning, option `--report`), `results/ml09/final_ml.json` (métriques, empreintes, statuts), `results/ml09/predictions_V_A.csv` et `predictions_V_B.csv`. Sur données artificielles, tout porte la bannière « DONNÉES ARTIFICIELLES » et rien ne peut être écrit dans `results/`.
+
 ## Livraison de `rf_v1` à E4 (ML-05 → service ML)
 
 Vérification **sans réentraînement** (`ml/check_delivery.py`) : fichiers, métadonnées (protocole B, `label_gt`, classes `attack`/`benign`, `include_rule_level=false`, colonnes d'entrée = celles que construit `ml/worker.py`), empreintes, versions (scikit-learn identique obligatoire), chargement par `ml.worker.SklearnModel`, chaîne C1 → C4 sur `fixtures/c1_alerts` validée par `tools/validate.py C4`.
