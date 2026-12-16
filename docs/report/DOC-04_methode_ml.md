@@ -1,16 +1,18 @@
 # Section 3 — Méthode ML supervisée (DOC-04)
 
-**Autrice :** E3 (Fatima Ezzahra) · **Relectrice prévue :** E4 (Kawtar), mer 2 déc · **État :** brouillon du 01/12/2026, mis à jour le 15/12/2026, **non relu**.
+**Autrice :** E3 (Fatima Ezzahra) · **Relectrice prévue :** E4 (Kawtar), mer 2 déc · **État :** brouillon du 01/12/2026, mis à jour le 16/12/2026. **Relu par E4 le 16/12/2026** sur le commit `3054f53` (méthodologie jugée fidèle au code, six corrections demandées et appliquées ; voir « Relecture E4 du 16/12/2026 » en fin de section). Ce n'est pas une approbation GitHub de la PR #16.
 
 **Sources de cette section :** le code du dépôt (`ml/features.py`, `ml/protocol_a.py`, `ml/protocol_b.py`, `ml/precheck.py`, `ml/check_delivery.py`), les contrats `schemas/` (C2, C3 v1.1), le planning final et l'article A1, **relu le 05/12/2026** dans sa version publiée. Référence : S. A. Chamkar, M. Zaydi, Y. Maleh, N. Gherabi, « Improving Threat Detection in Wazuh Using Machine Learning Techniques », *J. Cybersecur. Priv.* 2025, 5, 34, DOI 10.3390/jcp5020034. Le titre et les auteurs ont été vérifiés sur la première page du PDF local `jcp-05-00034.pdf` (SHA-256 `38fd6b89…b354`). Ils concordent avec les renvois du planning (« Chamkar et al., 2025 », tableaux 3 et 5). L'équipe doit encore confirmer que c'est bien l'article A1 de GOV-01. La comparaison détaillée est au § 3.13.
 
-**Résultats :** aucun résultat réel n'est disponible au 09/12/2026. Le jeu gelé de E2 n'a pas été reçu (§ 3.2, « État des données ») et aucune expérience n'a été lancée. Les chiffres obtenus sur données artificielles ne vérifient que le code ; ils ne figurent pas ici. Les résultats et leur discussion relèvent de DOC-07 (S3).
+**Résultats :** aucun résultat réel n'est disponible au 16/12/2026. Le jeu gelé de E2 n'a pas été reçu (§ 3.2, « État des données ») et aucune expérience n'a été lancée. Les chiffres obtenus sur données artificielles ne vérifient que le code ; ils ne figurent pas ici. Les résultats et leur discussion relèvent de DOC-07 (S3).
 
 ---
 
 ## 3.1 Objectif : deux protocoles, pas une comparaison contrôlée
 
-Nous entraînons un classifieur Random Forest sur des alertes Wazuh selon deux protocoles expérimentaux :
+Nous entraînons un classifieur Random Forest sur des alertes Wazuh selon deux protocoles expérimentaux (tableau 3.1).
+
+**Tableau 3.1 — Les deux protocoles expérimentaux.**
 
 | | Protocole A (ML-04) | Protocole B (ML-05) |
 |---|---|---|
@@ -22,9 +24,13 @@ Nous entraînons un classifieur Random Forest sur des alertes Wazuh selon deux p
 | Validation croisée | 10 plis sur les 80 % | Aucune |
 | Modèle exporté | Non | Oui : `rf_v1`, utilisé par le service ML (E4) |
 
+*Source : planning final (tickets ML-04 et ML-05) ; `ml/protocol_a.py`, `ml/protocol_b.py`.*
+
 A et B changent **trois éléments à la fois** (étiquettes, présence de `rule_level`, découpage). **L'écart A − B compare deux protocoles ; il n'isole ni l'effet de `rule_level` ni celui de la fuite de données.** La seule comparaison contrôlée prévue est ML-11 (§ 3.7).
 
 ### Schéma du pipeline
+
+**Figure 3.1 — Chaîne de traitement, du jeu gelé aux évaluations.**
 
 ```
  Alertes Wazuh (C1) ──┐
@@ -46,6 +52,8 @@ A et B changent **trois éléments à la fois** (étiquettes, présence de `rule
    → results/ml11/                                                       
                  └──────────────── ML-09 (S3) : évaluation finale sur la campagne V ────────┘
 ```
+
+*Source : code du dépôt (`ml/reception.py`, `ml/precheck.py`, `ml/protocol_a.py`, `ml/protocol_b.py`, `ml/ml11.py`, `ml/ml09.py`, `ml/check_delivery.py`) ; DATA-07 de E2 pour la production du jeu.*
 
 ## 3.2 Données
 
@@ -77,11 +85,11 @@ A et B changent **trois éléments à la fois** (étiquettes, présence de `rule
 
 **État des données (vérifié le 09/12/2026).**
 - **Jeu gelé v1 : non livré.** Le planning prévoyait le gel le lundi 30 novembre à 18 h, avec empreinte publiée et fiche complète.
-- **Emplacements vérifiés.** Aucun fichier C3 réel n'a été trouvé :
+- **Emplacements vérifiés par E3.** Aucun fichier C3 réel n'a été trouvé :
   - toutes les branches distantes et l'historique Git complet : aucun `*.parquet` ni source C1 jamais commité ; aucun `.dvc`, LFS ou manifeste ;
   - le profil utilisateur de E3 (y compris OneDrive, Téléchargements, Bureau, Documents) ;
   - le Google Drive accessible à E3.
-- **Seule trace : la fiche du v0 technique** (branche `data-07-build-dataset`, commit `d80e456`, 03/12). Elle annonce `data/dataset_v0.parquet` (SHA-256 `a128aaa5…a6ad`), mais le fichier et ses sources C1 (`data/int02/j1_int02.json`, `../alertes_windows.json`) ne sont pas diffusés.
+- **v0 technique : diffusé par E2, reçu par E4.** La fiche du v0 (branche `data-07-build-dataset`, commit `d80e456`, 03/12) annonce `data/dataset_v0.parquet`, avec une empreinte SHA-256 abrégée `a128aaa5…a6ad`. Le fichier a été diffusé par E2 (Sara) hors Git. E4 (Kawtar) confirme, le 16/12/2026, l'avoir reçu, avec une empreinte qui commence par `a128` et se termine par `a6ad`, comme dans la fiche. E3 n'a pas reçu ce fichier : l'empreinte complète n'est donc pas reproduite ici et ne doit pas être reconstituée à partir de sa forme abrégée. Les sources C1 du v0 (`data/int02/j1_int02.json`, `../alertes_windows.json`) ne sont pas dans le dépôt, si bien que le v0 n'est pas reproductible à partir de Git.
 - **Même reçu, le v0 ne permettrait aucun des deux protocoles tel que défini.** D'après sa fiche :
   - 18 lignes : 8 `attack` (une seule exécution, R-101, campagne 1), 10 `unlabeled`, aucune `benign`, aucune campagne 3. B n'a donc ni seconde classe ni campagne de test.
   - `a1_class` : low 17, medium 1, high 0. A exige au moins 13 alertes par classe.
@@ -90,7 +98,9 @@ A et B changent **trois éléments à la fois** (étiquettes, présence de `rule
 
 ## 3.3 Caractéristiques (ML-01)
 
-Un même pipeline scikit-learn (`build_feature_pipeline`) sert à A, à B et à ML-11. D'après la mise en œuvre ML-01, il suit le tableau 3 de A1, adapté au contrat C3.
+Un même pipeline scikit-learn (`build_feature_pipeline`) sert à A, à B et à ML-11. D'après la mise en œuvre ML-01, il suit le tableau 3 de A1, adapté au contrat C3 (tableau 3.2).
+
+**Tableau 3.2 — Caractéristiques produites par ML-01.**
 
 | Colonne C3 | Caractéristiques | Apprentissage |
 |---|---|---|
@@ -99,6 +109,8 @@ Un même pipeline scikit-learn (`build_feature_pipeline`) sert à A, à B et à 
 | `rule_groups` | une colonne 0/1 par groupe vu à l'entraînement (multi-hot) | liste des groupes |
 | `command_line` | TF-IDF (paramètres par défaut de scikit-learn) ; `null` donne une ligne de 0 | vocabulaire, IDF |
 | `rule_level` | valeur brute (A seulement) | aucun |
+
+*Source : `ml/features.py` (`build_feature_pipeline`) ; en-tête de l'échantillon du tableau 3 de A1.*
 
 Les colonnes `label_gt`, `a1_class`, `split`, `run_id`, `campaign` et `alert_id` **ne sont jamais lues** par le pipeline (`remainder = "drop"`, vérifié par des tests). Toutes les transformations apprises sont ajustées sur l'entraînement seulement (`fit`), puis appliquées sans réapprentissage (`transform`).
 
@@ -144,11 +156,15 @@ Les colonnes `label_gt`, `a1_class`, `split`, `run_id`, `campaign` et `alert_id`
 
 ## 3.6 Métriques
 
+**Tableau 3.3 — Métriques calculées par protocole.**
+
 | | A | B |
 |---|---|---|
 | Validation croisée (10 plis) | exactitude, précision, rappel et F1 **macro** : valeur par pli, moyenne, écart-type | — |
 | Test | précision, rappel, F1 par classe, exactitude, matrice de confusion (ordre low, medium, high) | précision, rappel, F1 par classe, exactitude, matrice de confusion (ordre attack, benign) |
 | Évaluation finale | campagne V (ML-09, S3) | campagne V (ML-09, S3) |
+
+*Source : `ml/train.py` (`compute_metrics`), `ml/protocol_a.py` (`CV_SCORING`), `ml/ml09.py` ; planning final (ML-09).*
 
 Dans les matrices, les lignes sont les classes réelles et les colonnes les classes prédites. Le tableau final face au tableau 5 de A1 sera marqué « non directement comparable » (planning, ML-09).
 
@@ -178,6 +194,8 @@ Livrable : `results/ruleLevel_ablation.md`. Les plis étant identiques pour A et
 
 ## 3.8 Contrôles de fuite mis en œuvre
 
+**Tableau 3.4 — Contrôles de fuite et tests associés.**
+
 | Risque | Contrôle | Preuve technique |
 |---|---|---|
 | Prétraitement appris sur le test | Pipeline complet ajusté sur l'entraînement seulement (A, B), et dans chaque pli (A) | `test_preprocessing_fitted_on_train_only`, `test_preprocessing_and_smote_fitted_on_each_fold_train_only` |
@@ -187,8 +205,12 @@ Livrable : `results/ruleLevel_ablation.md`. Les plis étant identiques pour A et
 | Validation V utilisée | Exclue de A et B ; ambiguïté bloquante | `test_validation_ambiguity_blocks*`, `ml.precheck` |
 | Même alerte ou même exécution des deux côtés (B) | Erreur | `test_alerts_and_runs_are_disjoint`, `test_run_in_two_campaigns_is_refused` |
 | Données artificielles prises pour des résultats | Refus d'écrire dans `models/`, `results/` ou un modèle `rf_v1*` | `test_artificial_*` |
+| Comptage des effectifs après SMOTE qui réajusterait l'étape du modèle (A) | Comptage avec un clone de l'étape SMOTE ; modèle et sorties inchangés (relecture E4, 16/12) | `test_smote_count_uses_clone_and_never_refits_model_step` |
+| Fenêtres C2 qui se chevauchent sur une machine, exécution V réétiquetée, `unlabeled` pendant V, `run_id` partagé avec V | `ml.precheck` : `gt.overlaps`, `gt.campaign`, `v.unlabeled_provenance`, `runs.single_campaign` ; A et B non éligibles tant que le point n'est pas levé | `tests/test_precheck.py` (tests de régression du 16/12) |
 
-Ces contrôles ont été vérifiés par l'autrice sur données artificielles. **La relecture indépendante des fuites (ML-08) revient à E4** ; la liste de contrôle proposée est `docs/report/ML-08_checklist_fuites.md`.
+*Source : `tests/` ; suite exécutée par E4 le 16/12/2026 sur `3054f53` (141 tests réussis), puis par E3 après les corrections (voir `docs/report/evidence_log.md`).*
+
+Ces contrôles ont été vérifiés par l'autrice sur données artificielles. **La relecture indépendante des fuites (ML-08) revient à E4.** Le 16/12/2026, E4 a communiqué un verdict « conforme, aucune fuite identifiée » sur `features`, `protocol_a`, `protocol_b`, `precheck` et `check_delivery` ; `ml/train.py` n'a pas été relu. La liste de contrôle et sa signature restent à remplir par E4 (`docs/report/ML-08_checklist_fuites.md`).
 
 ## 3.9 Reproductibilité
 
@@ -208,6 +230,8 @@ Ces contrôles ont été vérifiés par l'autrice sur données artificielles. **
 
 ## 3.10 Choix confirmés et hypothèses à confirmer
 
+**Tableau 3.5 — Choix confirmés et hypothèses à confirmer.**
+
 | Élément | Valeur | Statut |
 |---|---|---|
 | Cible `a1_class`, `rule_level` inclus, découpage aléatoire 80/20, SMOTE sur l'entraînement, CV 10 plis, RF 100 arbres (A) | — | **Confirmé par le planning** |
@@ -223,6 +247,8 @@ Ces contrôles ont été vérifiés par l'autrice sur données artificielles. **
 | Lignes `unlabeled` conservées dans A | — | Choix d'implémentation (la cible de A n'est pas `label_gt`) ; à confirmer |
 | Priorité à `campaign` sur la colonne `split` (B) | — | Choix d'implémentation ; C3 n'a qu'une colonne `split` pour deux protocoles |
 | Ni SMOTE ni CV dans B | — | Lecture du planning (non mentionnés pour B) ; à confirmer |
+
+*Source : planning final ; contrats `schemas/` C2 et C3 v1.1 ; code du dépôt.*
 
 ### Justification des choix confirmés
 
@@ -259,16 +285,29 @@ Ces contrôles ont été vérifiés par l'autrice sur données artificielles. **
 3. **Provenance des lignes `unlabeled`.**
    - Elles n'ont pas de campagne. Une alerte `unlabeled` survenue pendant la campagne V ne peut donc pas être reconnue par la colonne `campaign` et serait utilisée par A.
    - Le contrôle préalable exige la vérité terrain C2 ou une déclaration de E2 (V jouée après le gel, livrée à part).
-4. **Étiquettes de B.** Le rapprochement par machine et fenêtre de temps peut mal étiqueter une alerte normale survenue pendant une attaque sur la même machine (`schemas/README.md`).
+4. **Étiquettes de B.**
+   - Le rapprochement par machine et fenêtre de temps peut mal étiqueter une alerte normale survenue pendant une attaque sur la même machine (`schemas/README.md`).
+   - **Contrainte de collecte : sur une même machine, les fenêtres des activités normales et celles des attaques ne doivent pas se chevaucher.** Sinon, une alerte tombe dans deux fenêtres d'étiquettes contraires et son `label_gt` dépend de la règle de rapprochement, pas de l'activité.
+   - `ml.precheck` signale tout chevauchement de fenêtres C2 sur une même machine (`gt.overlaps`, À VÉRIFIER) et toute exécution portant les deux étiquettes (`runs.single_label`). La séquence de reprise rend alors A et B non éligibles. Tests de régression ajoutés le 16/12/2026.
 5. **Une seule campagne de test (B).**
    - Pas d'intervalle de confiance.
    - Les composantes temporelles prennent en test des valeurs (jours) jamais vues à l'entraînement.
 6. **SMOTE** interpole aussi les colonnes one-hot, TF-IDF et temporelles. Les lignes synthétiques ne correspondent pas à des alertes réalistes.
 7. **Format du jeu.** Parquet (écrit par `tools/build_dataset.py` de E2), CSV UTF-8 sans BOM ou JSONL. En Parquet, `campaign` est relu en flottant quand la colonne contient des valeurs nulles ; il est reconverti en entier, et la conversion est comptée.
+8. **Biais temporel possible (B)** (signalé par E4, relecture du 16/12/2026).
+   - `label_gt` est construit à partir des fenêtres temporelles de C2. Si les activités normales et les attaques sont jouées à des horaires ou des jours différents, mois, jour, heure et minute peuvent devenir des **indicateurs artificiels de la classe** : le modèle apprendrait l'horaire des exécutions plutôt que leur contenu.
+   - Avec une seule campagne de test, ce risque ne peut pas être écarté par les seules métriques de B.
+   - **Analyse de sensibilité proposée** : B sans composantes temporelles, avec les mêmes lignes, étiquettes, partitions, graine et paramètres. Elle est distincte de ML-11, sur une branche séparée soumise à validation (`feature/e3-ml-b-temporal`). Le protocole B et `rf_v1` ne sont pas modifiés.
+
+## 3.12 Résultats
+
+**Non obtenus au 16/12/2026** (remise prévue par le planning le 09/12) ; les campagnes ne sont pas jouées (§ 3.2). Il manque le jeu gelé, le contrôle préalable au statut PRÊT et les exécutions réelles (§ 3.2, « État des données »). Aucun score n'est rapporté dans cette section. `results/expA`, `results/expB` et `models/rf_v1` n'existent pas. Les résultats de A, B et ML-11, rattachés aux fichiers de `results/` (empreinte, graine, paramètres), seront présentés dans DOC-07.
 
 ## 3.13 Comparaison avec l'article A1 (relu le 05/12/2026)
 
-Constats tirés du texte de l'article. « Non indiqué » signifie que l'article ne donne pas l'information. **Aucun paramètre du code n'a été modifié à la suite de cette lecture** : chaque écart est à trancher en équipe.
+Constats tirés du texte de l'article. « Non indiqué » signifie que l'article ne donne pas l'information. **Aucun paramètre du code n'a été modifié à la suite de cette lecture** : chaque écart est à trancher en équipe. Cette comparaison a été faite par E3 seule : E4 n'a pas relu l'article (relecture du 16/12/2026).
+
+**Tableau 3.6 — Protocole A face à l'article A1.**
 
 | Élément | Article A1 (section, tableau) | Notre protocole A | Constat |
 |---|---|---|---|
@@ -286,9 +325,13 @@ Constats tirés du texte de l'article. « Non indiqué » signifie que l'article
 | Autres modèles | KNN (GridSearchCV, 10 plis), régression logistique, Naive Bayes gaussien, SVM (§ 3.6, tableau 5) | Random Forest seul | Hors périmètre du planning (ML-06 facultatif) |
 | Métriques | Exactitude, précision, rappel, F1, TP/TN/FP/FN, TPR, FPR (tableaux 4 et 5) ; RF : exactitude 0,972, précision 0,982, F1 0,978, rappel 0,975. **Moyenne (macro ou pondérée) non indiquée** | Précision, rappel, F1 par classe, F1 macro en CV, exactitude, matrice de confusion | Comparable seulement en partie. Pour le RF, TP + TN + FP + FN = 200 dans le tableau 5, alors que 20 % de 15 427 événements font environ 3 085 : la base de ces comptes n'est pas précisée. Le tableau final restera marqué « non directement comparable » (ML-09) |
 
+*Source : Chamkar et al., 2025 (A1), sections et tableaux cités dans la deuxième colonne ; code du dépôt.*
+
 ### Décisions scientifiques ouvertes (à trancher en équipe)
 
-Le code applique aujourd'hui l'option recommandée de chaque ligne ; **aucune n'est validée**. Une décision contraire se traduira par un commit explicite et une mise à jour de ce tableau, avant toute exécution réelle.
+Le code applique aujourd'hui l'option recommandée de chaque ligne ; **aucune n'est validée en équipe**. Le 16/12/2026, E4 a exprimé son accord avec les recommandations D2 à D7 : c'est l'avis d'une relectrice, pas la décision collective attendue. D1 reste à confirmer. Une décision contraire se traduira par un commit explicite et une mise à jour de ce tableau, avant toute exécution réelle.
+
+**Tableau 3.7 — Décisions scientifiques ouvertes.**
 
 | # | Choix | Options | Recommandation E3 et justification | Conséquence |
 |---|---|---|---|---|
@@ -300,14 +343,27 @@ Le code applique aujourd'hui l'option recommandée de chaque ligne ; **aucune n'
 | D6 | Lignes `unlabeled` dans A | Conservées / exclues | **Conserver**, à condition que leur absence de la période V soit prouvée (C2 ou déclaration E2, contrôlée par `ml.precheck`). La cible de A est `a1_class`, pas `label_gt`, et A1 utilise toutes les alertes | A et B n'utilisent pas les mêmes lignes ; leurs scores ne sont pas directement comparables (déjà dit au § 3.1) |
 | D7 | Ni SMOTE ni CV dans B | Comme aujourd'hui / ajouter SMOTE et CV | **Comme aujourd'hui** : le planning ne les prévoit pas pour B, et le découpage par campagne interdit une CV aléatoire | Le déséquilibre de B se lit dans les métriques par classe, pas dans l'exactitude |
 
-## 3.12 Résultats
+*Source : recommandations de E3 ; avis de E4 du 16/12/2026 (accord sur D2 à D7). Décisions d'équipe non consignées.*
 
-**Non obtenus au 15/12/2026** (remise prévue par le planning le 09/12) ; les campagnes ne sont pas jouées (§ 3.2). Il manque le jeu gelé, le contrôle préalable au statut PRÊT et les exécutions réelles (§ 3.2, « État des données »). Aucun score n'est rapporté dans cette section. `results/expA`, `results/expB` et `models/rf_v1` n'existent pas. Les résultats de A, B et ML-11, rattachés aux fichiers de `results/` (empreinte, graine, paramètres), seront présentés dans DOC-07.
+## Relecture E4 du 16/12/2026
+
+- **Relectrice :** E4 (Kawtar). **Date :** 16/12/2026. **Commit examiné :** `3054f53` (PR #16).
+- **Verdict communiqué à E3 (message, non signé sur GitHub) :** méthodologie fidèle au code ; six corrections demandées.
+- **Corrections et résolution** (E3, 16/12/2026) :
+  1. § 3.12 replacé avant le § 3.13 ;
+  2. tableaux 3.1 à 3.7 et figure 3.1 numérotés, avec légende et source ;
+  3. § 3.2 : le v0 a bien été diffusé par E2 et reçu par E4 (empreinte `a128…a6ad` confirmée par E4, non complétée) ;
+  4. § 3.11, point 8 : biais temporel possible du protocole B ;
+  5. § 3.11, point 4 : contrainte de non-chevauchement des activités normales et des attaques sur une même machine ;
+  6. cette mention de relecture et les preuves associées (`docs/report/evidence_log.md`).
+- **Hors du périmètre relu par E4 :** l'article A1 (le § 3.13 reste vérifié par E3 seule) et `ml/train.py`.
+- **Accords de E4 consignés comme avis individuels :** recommandations D2 à D7 ; classement A = reproduction, B = adaptation, autres travaux = extensions. Ils ne valent pas décision d'équipe.
+- **À revérifier par E4 :** les corrections ci-dessus, appliquées après le commit relu.
 
 ## Liste de contrôle d'entrée (plan du rapport, § 3)
 
 - [ ] Texte rédigé dans le modèle de l'école (modèle non disponible dans le dépôt)
-- [ ] Figures et tableaux numérotés
+- [x] Figures et tableaux numérotés, avec légende et source (16/12/2026)
 - [x] Aucun résultat chiffré (rien à rattacher à `results/` pour l'instant)
 - [ ] Références au format convenu (format à confirmer)
 - [ ] Chaque composant marqué reproduction / adaptation / extension. **Proposition :**
@@ -315,8 +371,8 @@ Le code applique aujourd'hui l'option recommandée de chaque ligne ; **aucune n'
   - B = adaptation ;
   - ML-11, contrôle préalable et vérification de livraison = extensions.
 
-  À valider en équipe et face à l'article.
+  Accord de E4 le 16/12/2026 ; à valider en équipe et face à l'article.
 - [x] Écarts avec A1 signalés et vérifiés dans l'article : voir § 3.10 et § 3.13 (identité de l'article à confirmer en équipe)
 - [x] Aucune conclusion sur l'écart A/B
 - [ ] Limites acceptées par l'équipe
-- [ ] Relue par E4 (relecture à consigner)
+- [x] Relue par E4 le 16/12/2026 sur `3054f53` (voir « Relecture E4 du 16/12/2026 ») ; **corrections à revérifier par E4**

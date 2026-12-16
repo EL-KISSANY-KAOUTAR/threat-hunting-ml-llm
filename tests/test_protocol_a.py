@@ -128,6 +128,30 @@ def test_smote_not_applied_to_test(result):
     assert sum(m["test"]["per_class"][c]["support_test"] for c in CLASSES) == len(result["test"]) == 16
 
 
+def test_smote_count_uses_clone_and_never_refits_model_step(tmp_path, monkeypatch):
+    """ML-08 1.4 (relecture E4, 16/12) : le comptage apres SMOTE passe par un clone ;
+    l'etape SMOTE du modele n'est ajustee qu'une fois (par model.fit), et le modele
+    obtenu est identique a un pipeline ajuste seul sur les memes 80 %."""
+    from imblearn.over_sampling import SMOTE
+    calls = []
+    original = SMOTE.fit_resample
+
+    def spy(self, X, y, **kw):
+        calls.append(self)                       # l'objet, pas id() : un id peut etre reutilise
+        return original(self, X, y, **kw)
+
+    monkeypatch.setattr(SMOTE, "fit_resample", spy)
+    res = _run(tmp_path)
+    model_step = res["model"].named_steps["smote"]
+    assert sum(c is model_step for c in calls) == 1     # model.fit uniquement
+    assert len(calls) == CV_FOLDS + 2            # 10 plis (clones), model.fit, clone de comptage
+    monkeypatch.undo()
+    ref = build_protocol_a_pipeline().fit(res["train"][X_COLS], res["train"]["a1_class"])
+    np.testing.assert_array_equal(ref.predict_proba(res["test"][X_COLS]),
+                                  res["model"].predict_proba(res["test"][X_COLS]))
+    assert res["metrics"]["support_train_after_smote"] == {"low": 32, "medium": 32, "high": 32}
+
+
 def test_rule_level_included(result):
     assert result["config"]["include_rule_level"] is True
     assert any("rule_level" in n for n in result["config"]["feature_names"])
