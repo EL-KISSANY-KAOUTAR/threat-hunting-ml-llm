@@ -1,0 +1,30 @@
+NIST CSF 2.0 ID: RS.MA
+Category: Incident Management
+Function: RESPOND (RS)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+Actions regarding a detected cybersecurity incident are taken
+
+Category description:
+Responses to detected cybersecurity incidents are managed
+
+Subcategories:
+RS.MA-01: The incident response plan is executed in coordination with relevant third parties once an incident is declared
+  - Implementation example RS.MA-01.308: Detection technologies automatically report confirmed incidents
+  - Implementation example RS.MA-01.309: Request incident response assistance from the organization's incident response outsourcer
+  - Implementation example RS.MA-01.310: Designate an incident lead for each incident
+  - Implementation example RS.MA-01.311: Initiate execution of additional cybersecurity plans as needed to support incident response (for example, business continuity and disaster recovery)
+RS.MA-02: Incident reports are triaged and validated
+  - Implementation example RS.MA-02.312: Preliminarily review incident reports to confirm that they are cybersecurity-related and necessitate incident response activities
+  - Implementation example RS.MA-02.313: Apply criteria to estimate the severity of an incident
+RS.MA-03: Incidents are categorized and prioritized
+  - Implementation example RS.MA-03.314: Further review and categorize incidents based on the type of incident (e.g., data breach, ransomware, DDoS, account compromise)
+  - Implementation example RS.MA-03.315: Prioritize incidents based on their scope, likely impact, and time-critical nature
+  - Implementation example RS.MA-03.316: Select incident response strategies for active incidents by balancing the need to quickly recover from an incident with the need to observe the attacker or conduct a more thorough investigation
+RS.MA-04: Incidents are escalated or elevated as needed
+  - Implementation example RS.MA-04.317: Track and validate the status of all ongoing incidents
+  - Implementation example RS.MA-04.318: Coordinate incident escalation or elevation with designated internal and external stakeholders
+RS.MA-05: The criteria for initiating incident recovery are applied
+  - Implementation example RS.MA-05.319: Apply incident recovery criteria to known and assumed characteristics of the incident to determine whether incident recovery processes should be initiated
+  - Implementation example RS.MA-05.320: Take the possible operational disruption of incident recovery activities into account

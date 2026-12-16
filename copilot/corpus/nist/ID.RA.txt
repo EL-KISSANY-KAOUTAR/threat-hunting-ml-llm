@@ -1,0 +1,52 @@
+NIST CSF 2.0 ID: ID.RA
+Category: Risk Assessment
+Function: IDENTIFY (ID)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+The organization's current cybersecurity risks are understood
+
+Category description:
+The cybersecurity risk to the organization, assets, and individuals is understood by the organization
+
+Subcategories:
+ID.RA-01: Vulnerabilities in assets are identified, validated, and recorded
+  - Implementation example ID.RA-01.147: Use vulnerability management technologies to identify unpatched and misconfigured software
+  - Implementation example ID.RA-01.148: Assess network and system architectures for design and implementation weaknesses that affect cybersecurity
+  - Implementation example ID.RA-01.149: Review, analyze, or test organization-developed software to identify design, coding, and default configuration vulnerabilities
+  - Implementation example ID.RA-01.150: Assess facilities that house critical computing assets for physical vulnerabilities and resilience issues
+  - Implementation example ID.RA-01.151: Monitor sources of cyber threat intelligence for information on new vulnerabilities in products and services
+  - Implementation example ID.RA-01.152: Review processes and procedures for weaknesses that could be exploited to affect cybersecurity
+ID.RA-02: Cyber threat intelligence is received from information sharing forums and sources
+  - Implementation example ID.RA-02.153: Configure cybersecurity tools and technologies with detection or response capabilities to securely ingest cyber threat intelligence feeds
+  - Implementation example ID.RA-02.154: Receive and review advisories from reputable third parties on current threat actors and their tactics, techniques, and procedures (TTPs)
+  - Implementation example ID.RA-02.155: Monitor sources of cyber threat intelligence for information on the types of vulnerabilities that emerging technologies may have
+ID.RA-03: Internal and external threats to the organization are identified and recorded
+  - Implementation example ID.RA-03.156: Use cyber threat intelligence to maintain awareness of the types of threat actors likely to target the organization and the TTPs they are likely to use
+  - Implementation example ID.RA-03.157: Perform threat hunting to look for signs of threat actors within the environment
+  - Implementation example ID.RA-03.158: Implement processes for identifying internal threat actors
+ID.RA-04: Potential impacts and likelihoods of threats exploiting vulnerabilities are identified and recorded
+  - Implementation example ID.RA-04.159: Business leaders and cybersecurity risk management practitioners work together to estimate the likelihood and impact of risk scenarios and record them in risk registers
+  - Implementation example ID.RA-04.160: Enumerate the potential business impacts of unauthorized access to the organization's communications, systems, and data processed in or by those systems
+  - Implementation example ID.RA-04.161: Account for the potential impacts of cascading failures for systems of systems
+ID.RA-05: Threats, vulnerabilities, likelihoods, and impacts are used to understand inherent risk and inform risk response prioritization
+  - Implementation example ID.RA-05.162: Develop threat models to better understand risks to the data and identify appropriate risk responses
+  - Implementation example ID.RA-05.163: Prioritize cybersecurity resource allocations and investments based on estimated likelihoods and impacts
+ID.RA-06: Risk responses are chosen, prioritized, planned, tracked, and communicated
+  - Implementation example ID.RA-06.164: Apply the vulnerability management plan's criteria for deciding whether to accept, transfer, mitigate, or avoid risk
+  - Implementation example ID.RA-06.165: Apply the vulnerability management plan's criteria for selecting compensating controls to mitigate risk
+  - Implementation example ID.RA-06.166: Track the progress of risk response implementation (e.g., plan of action and milestones [POA&M], risk register, risk detail report)
+  - Implementation example ID.RA-06.167: Use risk assessment findings to inform risk response decisions and actions
+  - Implementation example ID.RA-06.168: Communicate planned risk responses to affected stakeholders in priority order
+ID.RA-07: Changes and exceptions are managed, assessed for risk impact, recorded, and tracked
+  - Implementation example ID.RA-07.169: Implement and follow procedures for the formal documentation, review, testing, and approval of proposed changes and requested exceptions
+  - Implementation example ID.RA-07.170: Document the possible risks of making or not making each proposed change, and provide guidance on rolling back changes
+  - Implementation example ID.RA-07.171: Document the risks related to each requested exception and the plan for responding to those risks
+  - Implementation example ID.RA-07.172: Periodically review risks that were accepted based upon planned future actions or milestones
+ID.RA-08: Processes for receiving, analyzing, and responding to vulnerability disclosures are established
+  - Implementation example ID.RA-08.173: Conduct vulnerability information sharing between the organization and its suppliers following the rules and protocols defined in contracts
+  - Implementation example ID.RA-08.174: Assign responsibilities and verify the execution of procedures for processing, analyzing the impact of, and responding to cybersecurity threat, vulnerability, or incident disclosures by suppliers, customers, partners, and government cybersecurity organizations
+ID.RA-09: The authenticity and integrity of hardware and software are assessed prior to acquisition and use
+  - Implementation example ID.RA-09.175: Assess the authenticity and cybersecurity of critical technology products and services prior to acquisition and use
+ID.RA-10: Critical suppliers are assessed prior to acquisition
+  - Implementation example ID.RA-10.176: Conduct supplier risk assessments against business and applicable cybersecurity requirements, including the supply chain

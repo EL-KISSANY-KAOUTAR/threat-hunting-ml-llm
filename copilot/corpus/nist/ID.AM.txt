@@ -1,0 +1,46 @@
+NIST CSF 2.0 ID: ID.AM
+Category: Asset Management
+Function: IDENTIFY (ID)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+The organization's current cybersecurity risks are understood
+
+Category description:
+Assets (e.g., data, hardware, software, systems, facilities, services, people) that enable the organization to achieve business purposes are identified and managed consistent with their relative importance to organizational objectives and the organization's risk strategy
+
+Subcategories:
+ID.AM-01: Inventories of hardware managed by the organization are maintained
+  - Implementation example ID.AM-01.120: Maintain inventories for all types of hardware, including IT, IoT, OT, and mobile devices
+  - Implementation example ID.AM-01.121: Constantly monitor networks to detect new hardware and automatically update inventories
+ID.AM-02: Inventories of software, services, and systems managed by the organization are maintained
+  - Implementation example ID.AM-02.122: Maintain inventories for all types of software and services, including commercial-off-the-shelf, open-source, custom applications, API services, and cloud-based applications and services
+  - Implementation example ID.AM-02.123: Constantly monitor all platforms, including containers and virtual machines, for software and service inventory changes
+  - Implementation example ID.AM-02.124: Maintain an inventory of the organization's systems
+ID.AM-03: Representations of the organization's authorized network communication and internal and external network data flows are maintained
+  - Implementation example ID.AM-03.125: Maintain baselines of communication and data flows within the organization's wired and wireless networks
+  - Implementation example ID.AM-03.126: Maintain baselines of communication and data flows between the organization and third parties
+  - Implementation example ID.AM-03.127: Maintain baselines of communication and data flows for the organization's infrastructure-as-a-service (IaaS) usage
+  - Implementation example ID.AM-03.128: Maintain documentation of expected network ports, protocols, and services that are typically used among authorized systems
+ID.AM-04: Inventories of services provided by suppliers are maintained
+  - Implementation example ID.AM-04.129: Inventory all external services used by the organization, including third-party infrastructure-as-a-service (IaaS), platform-as-a-service (PaaS), and software-as-a-service (SaaS) offerings; APIs; and other externally hosted application services
+  - Implementation example ID.AM-04.130: Update the inventory when a new external service is going to be utilized to ensure adequate cybersecurity risk management monitoring of the organization's use of that service
+ID.AM-05: Assets are prioritized based on classification, criticality, resources, and impact on the mission
+  - Implementation example ID.AM-05.131: Define criteria for prioritizing each class of assets
+  - Implementation example ID.AM-05.132: Apply the prioritization criteria to assets
+  - Implementation example ID.AM-05.133: Track the asset priorities and update them periodically or when significant changes to the organization occur
+ID.AM-07: Inventories of data and corresponding metadata for designated data types are maintained
+  - Implementation example ID.AM-07.134: Maintain a list of the designated data types of interest (e.g., personally identifiable information, protected health information, financial account numbers, organization intellectual property, operational technology data)
+  - Implementation example ID.AM-07.135: Continuously discover and analyze ad hoc data to identify new instances of designated data types
+  - Implementation example ID.AM-07.136: Assign data classifications to designated data types through tags or labels
+  - Implementation example ID.AM-07.137: Track the provenance, data owner, and geolocation of each instance of designated data types
+ID.AM-08: Systems, hardware, software, services, and data are managed throughout their life cycles
+  - Implementation example ID.AM-08.138: Integrate cybersecurity considerations throughout the life cycles of systems, hardware, software, and services
+  - Implementation example ID.AM-08.139: Integrate cybersecurity considerations into product life cycles
+  - Implementation example ID.AM-08.140: Identify unofficial uses of technology to meet mission objectives (i.e., shadow IT)
+  - Implementation example ID.AM-08.141: Periodically identify redundant systems, hardware, software, and services that unnecessarily increase the organization's attack surface
+  - Implementation example ID.AM-08.142: Properly configure and secure systems, hardware, software, and services prior to their deployment in production
+  - Implementation example ID.AM-08.143: Update inventories when systems, hardware, software, and services are moved or transferred within the organization
+  - Implementation example ID.AM-08.144: Securely destroy stored data based on the organization's data retention policy using the prescribed destruction method, and keep and manage a record of the destructions
+  - Implementation example ID.AM-08.145: Securely sanitize data storage when hardware is being retired, decommissioned, reassigned, or sent for repairs or replacement
+  - Implementation example ID.AM-08.146: Offer methods for destroying paper, storage media, and other physical forms of data storage

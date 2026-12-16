@@ -1,0 +1,28 @@
+NIST CSF 2.0 ID: GV.OC
+Category: Organizational Context
+Function: GOVERN (GV)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+The organization's cybersecurity risk management strategy, expectations, and policy are established, communicated, and monitored
+
+Category description:
+The circumstances - mission, stakeholder expectations, dependencies, and legal, regulatory, and contractual requirements - surrounding the organization's cybersecurity risk management decisions are understood
+
+Subcategories:
+GV.OC-01: The organizational mission is understood and informs cybersecurity risk management
+  - Implementation example GV.OC-01.001: Share the organization's mission (e.g., through vision and mission statements, marketing, and service strategies) to provide a basis for identifying risks that may impede that mission
+GV.OC-02: Internal and external stakeholders are understood, and their needs and expectations regarding cybersecurity risk management are understood and considered
+  - Implementation example GV.OC-02.002: Identify relevant internal stakeholders and their cybersecurity-related expectations (e.g., performance and risk expectations of officers, directors, and advisors; cultural expectations of employees)
+  - Implementation example GV.OC-02.003: Identify relevant external stakeholders and their cybersecurity-related expectations (e.g., privacy expectations of customers, business expectations of partnerships, compliance expectations of regulators, ethics expectations of society)
+GV.OC-03: Legal, regulatory, and contractual requirements regarding cybersecurity - including privacy and civil liberties obligations - are understood and managed
+  - Implementation example GV.OC-03.004: Determine a process to track and manage legal and regulatory requirements regarding protection of individuals' information (e.g., Health Insurance Portability and Accountability Act, California Consumer Privacy Act, General Data Protection Regulation)
+  - Implementation example GV.OC-03.005: Determine a process to track and manage contractual requirements for cybersecurity management of supplier, customer, and partner information
+  - Implementation example GV.OC-03.006: Align the organization's cybersecurity strategy with legal, regulatory, and contractual requirements
+GV.OC-04: Critical objectives, capabilities, and services that external stakeholders depend on or expect from the organization are understood and communicated
+  - Implementation example GV.OC-04.007: Establish criteria for determining the criticality of capabilities and services as viewed by internal and external stakeholders
+  - Implementation example GV.OC-04.008: Determine (e.g., from a business impact analysis) assets and business operations that are vital to achieving mission objectives and the potential impact of a loss (or partial loss) of such operations
+  - Implementation example GV.OC-04.009: Establish and communicate resilience objectives (e.g., recovery time objectives) for delivering critical capabilities and services in various operating states (e.g., under attack, during recovery, normal operation)
+GV.OC-05: Outcomes, capabilities, and services that the organization depends on are understood and communicated
+  - Implementation example GV.OC-05.010: Create an inventory of the organization's dependencies on external resources (e.g., facilities, cloud-based hosting providers) and their relationships to organizational assets and business functions
+  - Implementation example GV.OC-05.011: Identify and document external dependencies that are potential points of failure for the organization's critical capabilities and services, and share that information with appropriate personnel
