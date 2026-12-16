@@ -137,13 +137,13 @@ def test_smote_count_uses_clone_and_never_refits_model_step(tmp_path, monkeypatc
     original = SMOTE.fit_resample
 
     def spy(self, X, y, **kw):
-        calls.append(id(self))
+        calls.append(self)                       # l'objet, pas id() : un id peut etre reutilise
         return original(self, X, y, **kw)
 
     monkeypatch.setattr(SMOTE, "fit_resample", spy)
     res = _run(tmp_path)
-    model_step = id(res["model"].named_steps["smote"])
-    assert calls.count(model_step) == 1          # model.fit uniquement
+    model_step = res["model"].named_steps["smote"]
+    assert sum(c is model_step for c in calls) == 1     # model.fit uniquement
     assert len(calls) == CV_FOLDS + 2            # 10 plis (clones), model.fit, clone de comptage
     monkeypatch.undo()
     ref = build_protocol_a_pipeline().fit(res["train"][X_COLS], res["train"]["a1_class"])
