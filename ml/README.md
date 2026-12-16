@@ -316,6 +316,34 @@ Sorties : `config.json` (configuration complète, SHA-256 du fichier et des lign
 - Une seule campagne de test : pas d'intervalle de confiance. La comparaison avec A compare **deux protocoles** (étiquettes, RuleLevel et découpage changent ensemble).
 - Les étiquettes dépendent du rapprochement machine + fenêtre de temps de E2 (voir `schemas/README.md`).
 
+## Sensibilité temporelle du protocole B (`ml/temporal_sensitivity.py`) — PROPOSITION, non intégrée
+
+**Statut :** proposition de E3 du 16/12/2026, après la remarque de E4 (relecture du 16/12) sur le risque de biais temporel de B. Branche isolée `feature/e3-ml-b-temporal`, **soumise à validation** : c'est une extension hors planning, distincte de ML-11 (qui porte sur `rule_level` dans A). **Elle ne remplace ni le protocole B ni `rf_v1`, et n'exporte aucun modèle.**
+
+**Variables temporelles réellement utilisées par le modèle B :** les 4 colonnes `time__month`, `time__day`, `time__hour`, `time__minute`, produites par `TimestampFeatures` (`ml/features.py`) à partir de `timestamp`, en UTC. Aucune autre colonne n'est dérivée du temps. Des dates ou des heures peuvent toutefois figurer dans le texte de `command_line` (TF-IDF) : le rapport compte les jetons purement numériques du vocabulaire, sans les retirer.
+
+**Deux configurations comparables :**
+- `B_original` : exactement `ml.train.build_model(include_rule_level=False)`, le modèle de `ml.protocol_b` ;
+- `B_sans_temps` : le même pipeline, dont l'étape `time` du `ColumnTransformer` vaut `"drop"`.
+
+**Vérifié à l'exécution :**
+- une seule affectation `assign_protocol_b` pour les deux, donc mêmes lignes, étiquettes, campagnes (1-2 / 3) et partitions ;
+- V exclue et jamais lue ;
+- noms de caractéristiques : ceux de B moins exactement les 4 composantes temporelles ;
+- hyperparamètres du RF identiques, graine 42 ; rien n'est choisi d'après le test ;
+- avec `--exp-b results/expB` : `B_original` doit reproduire exactement les prédictions de `results/expB`, sinon arrêt (`ReferenceMismatch`).
+
+```bash
+python -m ml.temporal_sensitivity run --data data/dataset_v1.parquet --exp-b results/expB   # après B
+python -m ml.temporal_sensitivity artificial --out-dir <dossier temporaire>                 # test du code
+```
+
+**Sorties** (`results/b_temporal/`, jamais `models/`) : `config.json`, `metrics.json` (précision, rappel et F1 par classe, exactitude, F1 macro, matrices de confusion, écarts, prédictions discordantes, McNemar exact à titre complémentaire, profil horaire par classe, importance des composantes temporelles), `predictions_test.csv` (les deux configurations sur les mêmes lignes) et `b_temporal_sensitivity.md` (rapport, avec lecture des écarts et limites).
+
+**Tests :** `tests/test_temporal_sensitivity.py`, 5 tests sur données artificielles. Ils vérifient la suppression des 4 composantes, et d'elles seules, ainsi que l'invariance de `B_sans_temps` à un décalage de tous les horodatages. Ils vérifient aussi la comparabilité : mêmes lignes et mêmes paramètres, reproduction du protocole B, contrôle de `results/expB`, V jamais utilisée.
+
+**Aucun résultat réel :** le jeu gelé n'est pas livré. Les chiffres de la commande `artificial` ne vérifient que le code.
+
 ## Livraison de `rf_v1` à E4 (ML-05 → service ML)
 
 Vérification **sans réentraînement** (`ml/check_delivery.py`) : fichiers, métadonnées (protocole B, `label_gt`, classes `attack`/`benign`, `include_rule_level=false`, colonnes d'entrée = celles que construit `ml/worker.py`), empreintes, versions (scikit-learn identique obligatoire), chargement par `ml.worker.SklearnModel`, chaîne C1 → C4 sur `fixtures/c1_alerts` validée par `tools/validate.py C4`.
