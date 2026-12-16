@@ -129,3 +129,29 @@ def test_lecture_parquet_listes_remises_en_vraies_listes(tmp_path):
     assert isinstance(first, list) and first == ["windows", "authentication_success"]
     out, summary = uns.analyse(loaded)
     assert summary["n_alerts"] == 19
+
+
+def test_sensibilite_de_eps_consignee_et_coherente():
+    """Demande de E3 : verifier la pertinence de eps = 0,3 apres normalisation."""
+    _, summary = uns.analyse(c3_rows())
+    s = summary["dbscan"]["eps_sensitivity"]
+    assert s["k"] == 3
+    assert set(s["k_distance_percentiles"]) == {"p10", "p25", "p50", "p75", "p90"}
+    assert 0.0 <= s["share_of_alerts_with_k_distance_le_eps"] <= 1.0
+    row = next(g for g in s["grid"] if g["eps"] == 0.3)
+    # la ligne eps = 0,3 de la grille doit redonner exactement le resultat principal
+    assert row["n_clusters"] == summary["dbscan"]["n_clusters"]
+    assert row["n_noise"] == summary["dbscan"]["overlap_noise_vs_attack"]["anomalies"]
+    noises = [g["n_noise"] for g in s["grid"]]
+    assert noises == sorted(noises, reverse=True)  # plus eps est grand, moins il y a de bruit
+
+
+def test_sensibilite_de_eps_n_utilise_pas_les_etiquettes():
+    df = c3_rows()
+    _, s1 = uns.analyse(df)
+    df2 = df.copy()
+    df2["label_gt"] = "unlabeled"
+    _, s2 = uns.analyse(df2)
+    a, b = s1["dbscan"]["eps_sensitivity"], s2["dbscan"]["eps_sensitivity"]
+    assert a["k_distance_percentiles"] == b["k_distance_percentiles"]
+    assert [g["n_noise"] for g in a["grid"]] == [g["n_noise"] for g in b["grid"]]

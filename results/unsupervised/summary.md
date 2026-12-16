@@ -11,3 +11,19 @@
 | Isolation Forest | contamination 0,01 | 1 anomalies | 0/8 attaques signalees |
 
 > Un point de bruit DBSCAN ou une anomalie Isolation Forest est une alerte rare, pas une preuve d'attaque. Les lignes unlabeled sont exclues des pourcentages.
+
+## Sensibilite de eps (DBSCAN, min_samples 3, apres MaxAbsScaler)
+
+- Distance au 3e plus proche voisin : mediane 0.0 ; centiles 10/25/75/90 : 0.0 / 0.0 / 0.0244 / 2.2361
+- Part des alertes a distance <= 0,3 de leur 3e voisin : 78 %
+
+| eps | groupes | points de bruit | attaques en bruit |
+|---|---|---|---|
+| 0.1 | 3 | 4 | 1/8 |
+| 0.2 | 3 | 4 | 1/8 |
+| 0.3 | 3 | 4 | 1/8 |
+| 0.5 | 3 | 4 | 1/8 |
+| 0.75 | 3 | 4 | 1/8 |
+| 1.0 | 3 | 4 | 1/8 |
+| 1.5 | 3 | 4 | 1/8 |
+| 2.0 | 3 | 4 | 1/8 |

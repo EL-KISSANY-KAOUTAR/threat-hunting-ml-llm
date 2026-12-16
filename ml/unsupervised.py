@@ -152,6 +152,44 @@ def run_dbscan(X):
     return labels  # -1 = bruit
 
 
+EPS_GRID = [0.1, 0.2, 0.3, 0.5, 0.75, 1.0, 1.5, 2.0]
+
+
+def eps_sensitivity(X, labels) -> dict:
+    """Verifie si eps = 0,3 a du sens APRES la mise a l'echelle (demande de E3).
+
+    1) Distance de chaque alerte a son k-ieme plus proche voisin (k = min_samples, l'alerte
+       elle-meme comprise, comme le compte DBSCAN). DBSCAN met une alerte dans un groupe
+       seulement si cette distance est <= eps : les centiles montrent donc quelle part des
+       alertes peut etre "coeur" d'un groupe pour un eps donne (methode du graphe k-distance).
+    2) DBSCAN relance pour plusieurs eps (EPS_GRID), memes min_samples : nombre de groupes,
+       de points de bruit et d'attaques en bruit. Si le resultat change peu autour de 0,3,
+       le reglage est stable ; s'il change beaucoup, le choix de eps pese sur la conclusion.
+    Les etiquettes ne servent qu'a compter les attaques en bruit, jamais a choisir eps.
+    """
+    import numpy as np
+    from sklearn.cluster import DBSCAN
+    from sklearn.neighbors import NearestNeighbors
+
+    p = PARAMS["dbscan"]
+    k = min(p["min_samples"], X.shape[0])
+    dist, _ = NearestNeighbors(n_neighbors=k).fit(X).kneighbors(X)
+    kdist = np.sort(dist[:, -1])
+    centiles = {f"p{q}": round(float(np.percentile(kdist, q)), 4) for q in (10, 25, 50, 75, 90)}
+    share_core = round(float((kdist <= p["eps"]).mean()), 4)
+
+    grid = []
+    for eps in EPS_GRID:
+        db = DBSCAN(eps=eps, min_samples=p["min_samples"], metric=p["metric"]).fit_predict(X)
+        noise = db == -1
+        ov = overlap(noise, labels)
+        grid.append({"eps": eps, "n_clusters": int(len(set(db)) - (1 if -1 in db else 0)),
+                     "n_noise": int(noise.sum()), "attacks_in_noise": ov["attacks_flagged"],
+                     "attacks_total": ov["attacks_total"]})
+    return {"k": int(k), "k_distance_percentiles": centiles,
+            "share_of_alerts_with_k_distance_le_eps": share_core, "grid": grid}
+
+
 def run_kmeans(X):
     """Essaie k = 2..10 (dans la limite des donnees) et garde le meilleur score silhouette."""
     import numpy as np
@@ -252,6 +290,7 @@ def analyse(df) -> tuple:
             "n_clusters": int(len(set(db)) - (1 if -1 in db else 0)),
             "overlap_noise_vs_attack": overlap(db == -1, labels),
             "composition": cluster_composition(db, labels),
+            "eps_sensitivity": eps_sensitivity(X, labels),
         },
         "kmeans": {
             "k_chosen": k,
@@ -286,6 +325,23 @@ def write_markdown(summary: dict, path: Path) -> None:
         "> " + summary["warning"],
         "",
     ]
+    s = d.get("eps_sensitivity")
+    if s:
+        c = s["k_distance_percentiles"]
+        lines += [
+            "## Sensibilite de eps (DBSCAN, min_samples 3, apres MaxAbsScaler)",
+            "",
+            f"- Distance au {s['k']}e plus proche voisin : mediane {c['p50']} ; "
+            f"centiles 10/25/75/90 : {c['p10']} / {c['p25']} / {c['p75']} / {c['p90']}",
+            f"- Part des alertes a distance <= 0,3 de leur {s['k']}e voisin : "
+            f"{round(100 * s['share_of_alerts_with_k_distance_le_eps'])} %",
+            "",
+            "| eps | groupes | points de bruit | attaques en bruit |",
+            "|---|---|---|---|",
+        ]
+        lines += [f"| {g['eps']} | {g['n_clusters']} | {g['n_noise']} | {g['attacks_in_noise']}/{g['attacks_total']} |"
+                  for g in s["grid"]]
+        lines.append("")
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
