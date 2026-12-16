@@ -2,7 +2,7 @@
 
 ## ML-01 — Pipeline de caractéristiques (`ml/features.py`)
 
-**Statut :** implémenté sur `feature/e3-ml-01-ml-02`, **relecture par E4 attendue** (ML-01 et ML-02 dans une seule pull request).
+**Statut :** fusionné dans `main` avec ML-02 (PR #3). Une relecture individuelle de ML-01 par E4 n'est pas établie (voir `docs/report/evidence_log.md`, 16/12/2026).
 
 Le pipeline transforme des lignes du contrat **C3** (`schemas/C3_dataset_row_v1.schema.json`) en une matrice numérique, selon le tableau 3 de l'article A1.
 
@@ -54,7 +54,7 @@ Les tests ML-01 se trouvent dans `tests/test_features.py` (ceux de ML-02 dans `t
 
 ## ML-02 — Banc Random Forest et modèle de test (`ml/train.py`)
 
-**Statut :** implémenté sur `feature/e3-ml-01-ml-02`, **relecture par E4 attendue**. Le modèle n'a pas encore été intégré dans le service de E4.
+**Statut :** fusionné dans `main` (PR #3). E4 déclare l'avoir reproduit le 23/11/2026 : 43 tests réussis, même empreinte (déclaration écrite du 16/12/2026). Le modèle n'a pas encore été intégré dans le service de E4.
 
 > **SMOKE TEST — DONNÉES ARTIFICIELLES — AUCUNE CONCLUSION SUR LES PERFORMANCES RÉELLES**
 
@@ -89,6 +89,282 @@ Fichiers produits, **ignorés par Git et à ne jamais committer** :
 **Réglage du smoke test :** cible `label_gt` et `include_rule_level=False`. Ce réglage prépare le protocole B mais **n'est pas le protocole B**. Il n'y a ici ni protocole A, ni ML-11, ni validation croisée, ni SMOTE.
 
 **Scores du smoke test :** les lignes de test reprennent les mêmes modèles de lignes que l'entraînement. Des scores parfaits sont donc attendus et ne prouvent rien, sauf que le banc fonctionne de bout en bout.
+
+## Livraison du jeu gelé attendue pour ML-04 / ML-05 (E2 → E3)
+
+**Aucune expérience réelle n'est lancée avant réception et vérification de ces éléments.** Formats vérifiés le 01/12/2026 avec `tools/validate.py C3` et `ml.protocol_a` / `ml.protocol_b` (112 lignes artificielles) :
+
+| Format | Accepté ? | Remarque |
+|---|---|---|
+| **CSV** UTF-8 **sans BOM**, en-tête = noms des colonnes C3, listes séparées par `;`, cellule vide = `null`, `campaign` entier (`1`, pas `1.0`) | ✅ | Format recommandé |
+| **JSONL** (un objet C3 par ligne, listes en vraies listes JSON) ou JSON | ✅ | Le plus sûr pour les listes |
+| CSV avec BOM (Excel, `Export-Csv -Encoding UTF8` de PowerShell 5.1) | ❌ | Toutes les lignes refusées (1re colonne lue `﻿alert_id`) |
+| `DataFrame.to_csv()` de pandas sans préparation | ❌ | Listes écrites `['a', 'b']`, `campaign` écrit `1.0` |
+| `to_csv()` après `";".join` des listes et `campaign.astype("Int64")` | ✅ | |
+| **Parquet** écrit avec un schéma pyarrow typé (listes `list<string>`, `campaign` `int64` nullable), comme `tools/build_dataset.py` de E2 (branche `data-07-build-dataset`) | ✅ depuis le 04/12/2026 | Nécessite `pyarrow==26.0.1` (`requirements.txt`). Relu par pandas, `campaign` revient en `1.0` : converti en entier **et compté** par `normalize_campaigns`. Vérifié par `tests/test_parquet_c3.py` |
+
+Avant l'envoi : `python tools/validate.py C3 <fichier>` doit afficher `n/n document(s) valide(s)`.
+
+À fournir avec le fichier (hors Git : `data/dataset_v*.csv` et `*.parquet` sont ignorés) :
+
+1. Emplacement, date et heure du gel, commit de `build_dataset.py`, fichier C2 utilisé et fiche du jeu.
+2. **SHA-256 du fichier exact** et commande utilisée (`Get-FileHash -Algorithm SHA256` ou `sha256sum`) ; vérifié par E3 avant toute exécution.
+3. Les 18 colonnes obligatoires de C3 (le schéma complet est validé).
+4. **Validation V sans ambiguïté** : si des lignes de campagne 99 sont présentes, `campaign = 99` ⇔ `split = validation` sur chaque ligne (sinon arrêt). Les lignes `unlabeled` ont `campaign = null` : elles ne peuvent pas être reconnues comme appartenant à V. Il faut donc confirmer qu'**aucune alerte du jeu v1, même `unlabeled`, ne date de la période de V** (heures de fin de la campagne 3 et de début de V), et livrer V dans un fichier séparé avec sa propre empreinte.
+5. Effectifs : tableau campagne × `label_gt` (B exige attack **et** benign dans les campagnes 1-2 et dans la campagne 3) ; tableau `a1_class` hors validation (A exige **au moins 13 alertes par classe** avec SMOTE k=5 et 10 plis ; seuil démontré ci-dessous, « Seuil de 13 alertes »).
+6. Un `run_id` n'appartient qu'à une campagne ; aucun `alert_id` en double.
+
+### Contrôle préalable à réception (`ml/precheck.py`) — n'entraîne aucun modèle
+
+```bash
+.venv/Scripts/python.exe -m ml.precheck --data data/dataset_v1.csv     --expected-sha256 <empreinte annoncée par E2> --ground-truth data/ground_truth.csv     --out results/precheck/precheck_dataset_v1.json
+```
+
+Statut global : **BLOQUÉ** (code 1), **À COMPLÉTER** (code 2 : preuve absente) ou **PRÊT** (code 0). Seul PRÊT autorise les commandes `run`.
+
+| Contrôle | Niveau si échec | Comment |
+|---|---|---|
+| Format lisible, pas de BOM, empreinte = celle annoncée | BLOQUANT (empreinte non fournie : À VÉRIFIER) | SHA-256 du fichier exact |
+| Schéma C3, `alert_id` en double | BLOQUANT | `tools/validate.py` réutilisé |
+| Lignes artificielles, type et valeurs de `campaign`, `a1_class` ↔ `rule_level` | BLOQUANT | |
+| Un `run_id` dans une seule campagne | BLOQUANT | une seule étiquette par `run_id`, `unlabeled` sans `run_id` : À VÉRIFIER |
+| Avec C2 (`--ground-truth`) : `run_id` connus, campagne, `label_gt` = `kind`, `agent_name` = `host`, horodatage dans la fenêtre | BLOQUANT | fenêtres qui se chevauchent : À VÉRIFIER |
+| Réservation de V (`campaign 99` ⇔ `split=validation`) | BLOQUANT | même fonction que A et B |
+| **Lignes `unlabeled` et période de V** | sans C2 : **À VÉRIFIER** ; avec C2 : BLOQUANT si une ligne `unlabeled` tombe dans la période des exécutions 99 | `campaign = null` ne prouve **rien** sur la provenance ; preuves à recueillir listées dans le bilan |
+| Effectifs A **après découpage 80/20 et dans chaque pli** (entraînement et évaluation du pli) | BLOQUANT | mêmes fonctions que `run` (aucun ajustement) |
+| Effectifs B par campagne × classe, train et test | BLOQUANT si une classe manque | désaccords de `split` : À VÉRIFIER |
+| Exécutions des deux côtés en A ; `rule_description` → `a1_class` | INFO | à lire pour ML-11 |
+
+### Réception d'un jeu livré (v0 technique, puis v1) — `ml/reception.py`, sans entraînement
+
+```bash
+.venv/Scripts/python.exe -m pip install -r requirements.txt      # pyarrow pour le Parquet
+.venv/Scripts/python.exe -m ml.reception --data data/dataset_v0.parquet     --sha256 <SHA-256 complète, 64 caractères, annoncée par E2>     --ground-truth data/ground_truth.csv --card data/dataset_v0_card.md     --out results/reception/reception_dataset_v0.md
+```
+
+Options : `--data`, `--sha256` et `--out` sont obligatoires ; `--ground-truth` et `--card` sont facultatives, mais sans elles la provenance et les effectifs annoncés ne sont pas recoupés.
+
+Ordre : (1) empreinte calculée = empreinte annoncée = empreinte de la fiche, **sinon arrêt avant toute lecture** ; (2) `tools/validate.py C3` ; (3) `ml.precheck` ; (4) effectifs observés comparés à la fiche de `tools/build_dataset.py` (lignes, `label_gt`, exécutions C2, machines, `a1_class`, `split`). Sorties : compte rendu Markdown et JSON à côté (commit du code, versions, empreintes du jeu, de C2 et de la fiche).
+
+Les constats sont classés **FORMAT**, **PROVENANCE / COHÉRENCE** et **EFFECTIFS ET CLASSES**. Pour un v0, les blocages « effectifs » sont attendus (par exemple aucune alerte `benign`, ou moins de 13 alertes par classe) : ils disent que A ou B est impossible **tel que défini**, sans changer les exigences. Code de sortie : 1 si arrêt, erreur de format ou incohérence de provenance ; 0 sinon. **Une réception réussie ne valide pas le jeu pour les expériences.**
+
+### Séquence de reprise dès réception du jeu gelé (E3)
+
+Pré-requis : le fichier C3 dans `data/`, sa SHA-256 complète, la fiche `tools/build_dataset.py` et le fichier C2 utilisé (et, si V est livrée à part, son fichier et son empreinte). Les exigences de A et B ne sont jamais abaissées.
+
+**Compatibilité avec DATA-07 `--validation-out` (PR #17, `847b57c`), vérifiée le 16/12/2026.** Le contrôle a utilisé le code de E2 tel quel, dans un worktree isolé.
+- `build_dataset.py --out data/dataset_v1.parquet --validation-out data/dataset_v1_V.parquet` écrit deux fichiers, deux fiches (`*_card.md`) et deux SHA-256.
+- `ml.reception` accepte chaque fichier avec sa fiche (comparaison conforme).
+- Le Parquet relu donne `campaign` en entier.
+- B s'entraîne sans A, et ML-09 évalue avec `--validation`.
+- Si V manque, ML-09 se diffère (code 2).
+
+Deux points d'attention :
+- La séparation ne porte que sur `campaign == 99` : une alerte `unlabeled` survenue pendant V, sur une autre machine, reste dans `dataset_v1`. `ml.precheck` la bloque, avec C2, d'après la période de V (de son premier début à sa dernière fin), quelle que soit la machine. **V doit donc être jouée dans une fenêtre distincte des campagnes 1 à 3.**
+- Dans la fiche de V, les compteurs « Alertes lues », « doublons » et « ignorées » sont ceux de l'ensemble, pas de V seule. Ils ne sont pas comparés par `ml.reception`.
+
+**Où lancer.** Tant que les PR ne sont pas fusionnées, depuis la branche `feature/e3-ml-09` : elle contient ce code, ML-11 et ML-09. Git Bash sous Windows, depuis la racine du dépôt.
+
+**Indépendance des étapes.** Le statut global de `ml.precheck` passe à BLOQUÉ dès qu'**un** protocole est impossible. L'éligibilité est donc lue **par protocole** dans son rapport JSON :
+- B est éligible s'il n'y a aucun contrôle BLOQUANT ou À VÉRIFIER, hors contrôles `a.*` et `v.unlabeled_provenance` (B exclut les `unlabeled`) ;
+- A est éligible s'il n'y a aucun contrôle BLOQUANT ou À VÉRIFIER, hors contrôles `b.*`.
+
+Un échec de A n'empêche pas B, et inversement. ML-09 évalue ce qui est disponible.
+
+```bash
+set +e; export PYTHONDONTWRITEBYTECODE=1
+P=.venv/Scripts/python.exe
+D=data/dataset_v1.parquet ; H=<SHA-256 annoncée par E2> ; C2=data/ground_truth.csv ; CARD=data/dataset_v1_card.md
+VF= ; VH= ; VCARD=  # V livrée à part (DATA-07 --validation-out) : data/dataset_v1_V.parquet, son empreinte, data/dataset_v1_V_card.md
+$P -m pip install -r requirements.txt && $P -m pip check
+
+# 1. Réception (empreinte avant lecture, C3, contrôle préalable, fiche). Code 1 = arrêt : ne rien lancer.
+$P -m ml.reception --data $D --sha256 $H --ground-truth $C2 --card $CARD --out results/reception/reception_dataset_v1.md; REC_OK=$?
+[ $REC_OK -ne 0 ] && echo "RECEPTION REFUSEE : ne lancer aucune expérience (voir le compte rendu)"
+[ -n "$VF" ] && { $P -m ml.reception --data $VF --sha256 $VH --ground-truth $C2 ${VCARD:+--card $VCARD} --out results/reception/reception_V.md || { echo "FICHIER V REFUSE : ML-09 sans V"; VF=; }; }
+
+# 2. Diagnostic d'éligibilité par protocole (lecture du rapport du contrôle préalable)
+$P -m ml.precheck --data $D --expected-sha256 $H --ground-truth $C2 --out results/precheck/precheck_dataset_v1.json
+elig() { $P -c "import json,sys; c=json.load(open('results/precheck/precheck_dataset_v1.json',encoding='utf-8'))['checks']; skip=sys.argv[1].split(','); bad=[x['id'] for x in c if x['level'] in ('BLOQUANT','A_VERIFIER') and not any(x['id'].startswith(s) for s in skip)]; print(sys.argv[2], 'ELIGIBLE' if not bad else 'NON ELIGIBLE : '+', '.join(bad)); sys.exit(1 if bad else 0)" "$1" "$2"; }
+elig "a.,v.unlabeled_provenance" B ; B_OK=$?
+elig "b." A ; A_OK=$?
+[ $REC_OK -ne 0 ] && { B_OK=1; A_OK=1; }
+
+# 3-5. Protocole B (prioritaire), vérification du modèle, paquet E4
+if [ $B_OK -eq 0 ] && $P -m ml.protocol_b run --data $D; then
+  $P -m ml.check_delivery --model models/rf_v1.joblib --write-sums          # LIVRABLE attendu ; écrit rf_v1.SHA256SUMS
+  (cd models && sha256sum -c rf_v1.SHA256SUMS)                            # intégrité du paquet
+  $P ml/worker.py --fixtures fixtures/c1_alerts --model models/rf_v1.joblib --out results/expB/c4_fixtures.jsonl
+  $P tools/validate.py C4 results/expB/c4_fixtures.jsonl
+else echo "PROTOCOLE B NON EXECUTE"; fi
+
+# 6-7. Protocole A, puis ML-11 si results/expA existe
+if [ $A_OK -eq 0 ] && $P -m ml.protocol_a run --data $D; then
+  $P -m ml.ml11 run --data $D --exp-a results/expA                       # results/ml11/ + results/ruleLevel_ablation.md
+else echo "PROTOCOLE A (et ML-11) NON EXECUTE"; fi
+
+# 8. ML-09 : évalue sur V ce qui est disponible (code 0 : au moins un protocole évalué ; 1 : refus ; 2 : rien)
+$P -m ml.ml09 run --data $D ${VF:+--validation $VF}                         # results/final_ml.md + results/ml09/
+```
+
+Puis : commit séparé de `results/` et des fichiers `models/rf_v1.metadata.json` et `models/rf_v1.card.md` (jamais le `.joblib`) ; ligne dans `docs/report/evidence_log.md` ; remise hors Git des quatre fichiers `rf_v1.*` à E4 (voir « Livraison de `rf_v1` à E4 »).
+
+**Seuil de 13 alertes par classe pour A : démontré, pas supposé (15/12/2026).** Ce sont les fonctions réelles `split_protocol_a` et `check_sample_sizes` qui ont été exécutées, avec 50 graines et des classes plus grandes de 13 à 400 lignes (3 750 essais par effectif) :
+
+| Plus petite classe (hors V) | 11 ou moins | 12 | 13 | 14 et 15 |
+|---|---|---|---|---|
+| Échecs | 100 % | 40 % | **0 %** | 0 % |
+
+La contrainte limitante est la validation croisée à 10 plis, qui demande au moins 10 lignes par classe dans les 80 %. Avec 13 lignes, le test stratifié en prend au plus 3. Chaque pli garde alors au moins 9 lignes d'entraînement, au-dessus des 6 exigées par SMOTE (k=5). 13 est donc le minimum qui réussit toujours ; 12 dépend de la graine et des autres classes.
+
+## ML-04 — Protocole A (`ml/protocol_a.py`)
+
+**Statut (09/12/2026) : ML-04 et ML-05 NE SONT PAS TERMINÉES.** Le jeu gelé n'est pas livré, et le v0 annoncé ne permettrait ni A ni B (DOC-04, § 3.2, « État des données »).
+
+| | ML-04 (protocole A) | ML-05 (protocole B) |
+|---|---|---|
+| **Tests techniques** (code vérifié sur données ARTIFICIELLES) | ✅ réussis (`tests/test_protocol_a.py`) | ✅ réussis (`tests/test_protocol_b.py`) |
+| **Résultats expérimentaux** (jeu gelé de E2) | ❌ absents : `results/expA` non produit | ❌ absents : `results/expB` et `rf_v1` non produits |
+| **Relecture des fuites** (E4, ML-08) | 🟡 retour de E4 du 16/12 sur `3054f53` : conforme (message) ; corrections à revérifier ; liste ML-08 non signée | 🟡 idem |
+
+Les chiffres obtenus sur données artificielles prouvent seulement que le code fonctionne ; ce ne sont **pas** des résultats expérimentaux. Aucune expérience réelle n'est lancée avant réception et vérification du jeu gelé (empreinte, colonnes, effectifs, identification de la validation V).
+
+### Règles appliquées (planning final : « reproduction du protocole de A1 »)
+
+| Règle | Mise en œuvre |
+|---|---|
+| Cible `a1_class` (low 0-6 / medium 7-11 / high 12+) | Cohérence avec `rule_level` vérifiée (erreur sinon). 3 classes obligatoires : jamais réduites automatiquement |
+| Avec `rule_level` | Inclus dans les caractéristiques (vérifié) |
+| Lignes utilisées | **Toutes**, y compris `label_gt = unlabeled` : la cible n'est pas `label_gt`, le filtre du protocole B ne s'applique pas. `label_gt` n'est pas lu |
+| Validation V | Exclue (campagne 99 ou `split=validation`) ; ambiguïté **bloquante** (même règle que B, `reserve_validation`) |
+| Découpage | Aléatoire stratifié 80/20 sur `a1_class`, graine 42 ; colonne `split` non utilisée (désaccords comptés). Affectation écrite dans `split_assignment.csv` pour que ML-11 réutilise **exactement** le même découpage |
+| Validation croisée | `StratifiedKFold(10, shuffle, graine 42)` sur les 80 % ; F1/précision/rappel macro et exactitude par pli, moyenne et écart-type |
+| SMOTE | Dans **un seul pipeline imbalanced-learn** : caractéristiques ML-01 → SMOTE (`k_neighbors=5`, `auto`, graine 42 — **choix d'implémentation à confirmer**) → RF 100 arbres. `cross_validate` re-ajuste ce pipeline dans chaque pli sur la partie entraînement du pli : le prétraitement et SMOTE ne voient jamais la partie évaluation. SMOTE n'agit pas en prédiction |
+| Test final | Modèle ajusté sur les 80 %, évalué une seule fois sur les 20 % |
+| Effectifs | Arrêt explicite (`InsufficientDataError`) si une classe a moins de 10 lignes d'entraînement (10 plis) ou moins de 6 dans l'entraînement d'un pli (SMOTE k=5). En pratique il faut **au moins 13 alertes par classe** hors validation. Le protocole n'est jamais modifié en silence |
+| Modèle | **Non exporté** (classes low/medium/high, pas le format attendu par le service C4) |
+
+### Commandes
+
+```bash
+.venv/Scripts/python.exe -m ml.protocol_a run --data data/dataset_v1.csv     # écrit results/expA/
+.venv/Scripts/python.exe -m ml.protocol_a artificial --out-dir <dossier temporaire>
+.venv/Scripts/python.exe -m pytest tests/test_protocol_a.py -v
+```
+
+Sorties : `config.json` (paramètres, empreintes, commit, versions dont imbalanced-learn), `metrics.json` (effectifs avant/après SMOTE, CV par pli, test, contrôles d'effectifs, indicateurs de fuite), `predictions_test.csv`, `split_assignment.csv`.
+
+### Pourquoi les scores de A ne prouvent pas une détection indépendante
+
+`a1_class` est **calculée à partir de `rule_level`** (seuils fixes), et `rule_level` est **aussi une entrée** du modèle. Le Random Forest peut donc retrouver la classe en apprenant les seuils, sans rien apprendre du comportement de l'alerte : un score proche de 1 est attendu. De plus, le découpage aléatoire place des alertes d'une même exécution des deux côtés (compté dans `leakage_transparency`). Ce résultat reproduit le protocole de A1 ; il ne mesure pas notre capacité à détecter une attaque. ML-11 (S3) mesurera la dépendance envers `rule_level` en relançant A **sans** `rule_level`, avec les mêmes étiquettes, découpage, graine et paramètres.
+
+### Tests techniques constatés le 01/12/2026 (données ARTIFICIELLES — pas un résultat expérimental)
+
+- 83 lignes, 80 utilisées (low 40, medium 25, high 15 ; dont 8 `unlabeled`), 3 de validation exclues ; train 64 → 96 après SMOTE (32 par classe), test 16.
+- CV 10 plis : F1 macro 1,000 ± 0,000 ; test : matrice diagonale. **Score parfait attendu** : il illustre la fuite décrite ci-dessus.
+- 6 exécutions présentes à la fois en train et en test (14 lignes de test concernées).
+
+### Limites
+
+- SMOTE interpole aussi les colonnes one-hot, TF-IDF et temporelles : les lignes synthétiques ne correspondent pas à des alertes réalistes (comme dans A1).
+- **SMOTE `k_neighbors=5` (et `sampling_strategy='auto'`) est un choix d'implémentation à confirmer** : l'article A1, relu le 05/12, ne publie pas ces paramètres (DOC-04, § 3.13) ; ce sont les valeurs par défaut d'imbalanced-learn 0.14.2. À vérifier dans l'article A1 et à valider en équipe avant l'exécution réelle ; une autre valeur change aussi l'effectif minimal par classe.
+
+## ML-05 — Protocole B (`ml/protocol_b.py`)
+
+**Statut (01/12/2026) : ML-05 N'EST PAS TERMINÉE** (voir le tableau de statut de la section ML-04 : tests techniques réussis, résultats expérimentaux absents, relecture ML-08 à faire).
+
+### Règles appliquées
+
+| Règle | Mise en œuvre |
+|---|---|
+| Cible `label_gt` (attack / benign) | `unlabeled` exclues et comptées, jamais converties |
+| Sans `rule_level` | `include_rule_level=False` ; vérifié dans les noms de caractéristiques (erreur sinon) |
+| Train = campagnes 1-2, test = campagne 3 | Affectation **calculée depuis `campaign`** (options `--train-campaigns`, `--test-campaigns`) |
+| Validation V réservée (ML-09, S3) | Exclues du train **et** du test : `campaign == 99` (C2) **ou** `split == validation` |
+| **Priorité à `campaign`** | L'affectation train/test est calculée depuis `campaign`. C3 n'a qu'une colonne `split` « selon le protocole » : elle ne peut pas servir à la fois à A et à B. Une ligne `split=train` en campagne 3 (ou `split=test` en campagne 1-2) est donc affectée selon sa campagne ; le désaccord est **signalé** (console, `metrics.json`, fiche) mais **non bloquant** |
+| **Ambiguïté sur la validation V : bloquante** | Campagne 99 sans `split=validation`, ou `split=validation` hors campagne 99 → erreur `ValidationReservationAmbiguity` : **l'exécution réelle s'arrête** jusqu'à clarification par E2. Seule la sous-commande `artificial` (jeu qui contient ces cas exprès) les exclut avec un avertissement ; cette option est refusée pour des données non artificielles |
+| Campagne inconnue (ni 1-3 ni 99) sur une ligne étiquetée | **Erreur** |
+| Type de `campaign` | Entier attendu ; un flottant entier (1.0, cas du Parquet avec des nuls) est converti **et compté** ; texte, booléen ou 1.5 → erreur |
+| Disjonction | Erreur si un `alert_id` ou un `run_id` est commun à train et test, ou si un `run_id` apparaît dans deux campagnes |
+| Prétraitement | Pipeline complet (ML-01 + RF 100 arbres, graine 42) ajusté **sur train seulement** ; X = colonnes d'entrée ML-01 uniquement |
+| Garde-fou | Des données artificielles (`[ARTIFICIEL]`, `[FIXTURE…`) ne peuvent écrire ni dans `models/` ni un modèle nommé `rf_v1*` ; `run` refuse un fichier artificiel |
+
+### Commandes
+
+```bash
+# Données réelles (jeu gelé de E2) : écrit results/expB/ et models/rf_v1.{joblib,metadata.json,card.md}
+.venv/Scripts/python.exe -m ml.protocol_b run --data data/dataset_v1.csv
+
+# Vérification du code sur données ARTIFICIELLES (dossier temporaire obligatoire)
+.venv/Scripts/python.exe -m ml.protocol_b artificial --out-dir <dossier temporaire>
+
+.venv/Scripts/python.exe -m pytest tests/test_protocol_b.py -v
+```
+
+Sorties : `config.json` (configuration complète, SHA-256 du fichier et des lignes, commit Git, versions, commande), `metrics.json` (effectifs, exclusions, incohérences, métriques), `predictions_test.csv` ; à côté du modèle : `.metadata.json` (lu par `ml/worker.py` : `model_version`, `include_rule_level=false`) et `.card.md` (fiche du modèle).
+
+### Tests techniques constatés le 01/12/2026 (données ARTIFICIELLES — pas un résultat expérimental)
+
+- `ml.protocol_b artificial` : 29 lignes ; train 15 (campagnes 1-2), test 8 (campagne 3) ; 3 `unlabeled` et 3 lignes de validation exclues ; les 3 incohérences de `split` placées volontairement sont signalées.
+- `ml.worker --fixtures fixtures/c1_alerts --model <rf_b_ARTIFICIEL.joblib>` : 5 alertes `done`, 0 erreur ; `tools/validate.py C4` : 5/5 valides. Le worker de E4 charge donc un modèle du protocole B **sans modification**.
+- `pytest tests` : 76 réussis (31 pour ML-05) le 01/12 au commit ML-05 ; 92 avec ML-04. Le smoke test ML-02 est inchangé (même empreinte `67531e0e…`).
+
+### Limites et points ouverts
+
+- **Parquet** : lisible depuis l'ajout de `pyarrow==26.0.1` (04/12/2026) ; refaire `pip install -r requirements.txt`. Formats acceptés : voir « Livraison du jeu gelé attendue » ci-dessus.
+- **Git** (modèle de PR : « aucune donnée brute, aucun modèle commité ») : `*.joblib` et `*.parquet` sont ignorés globalement, donc `models/rf_v1.joblib` n'est jamais commité ; il est recréé par la commande ci-dessus ou transmis à E4 hors Git. Un jeu C3 en CSV (`data/dataset_v*.csv`) est aussi ignoré. **Versionnables** : `models/rf_v1.metadata.json`, `models/rf_v1.card.md` (fiche du modèle, livrable du planning) et `results/expB/` (configuration, métriques, prédictions par `alert_id` : pas de contenu d'alerte brute).
+- Une seule campagne de test : pas d'intervalle de confiance. La comparaison avec A compare **deux protocoles** (étiquettes, RuleLevel et découpage changent ensemble).
+- Les étiquettes dépendent du rapprochement machine + fenêtre de temps de E2 (voir `schemas/README.md`).
+
+## Livraison de `rf_v1` à E4 (ML-05 → service ML)
+
+Vérification **sans réentraînement** (`ml/check_delivery.py`) : fichiers, métadonnées (protocole B, `label_gt`, classes `attack`/`benign`, `include_rule_level=false`, colonnes d'entrée = celles que construit `ml/worker.py`), empreintes, versions (scikit-learn identique obligatoire), chargement par `ml.worker.SklearnModel`, chaîne C1 → C4 sur `fixtures/c1_alerts` validée par `tools/validate.py C4`.
+
+Procédure, à exécuter **seulement** si B est éligible (séquence de reprise) et après `ml.protocol_b run`. Git Bash, depuis la racine du dépôt :
+
+| Fichier remis (hors Git) | Rôle | Versionné ? |
+|---|---|---|
+| `rf_v1.joblib` | Pipeline complet ML-01 + RF, sans `rule_level` | Non (`*.joblib` ignoré) |
+| `rf_v1.metadata.json` | `classes_`, `inference_input_columns`, `include_rule_level=false`, versions, empreintes du jeu et du modèle, `results_dir` | Oui |
+| `rf_v1.card.md` | Fiche du modèle (livrable du planning) | Oui |
+| `rf_v1.SHA256SUMS` | Empreintes des trois fichiers, format `sha256sum` (fins de ligne LF) | Oui |
+
+1. **E3** produit et contrôle :
+   ```bash
+   .venv/Scripts/python.exe -m ml.check_delivery --model models/rf_v1.joblib --write-sums   # LIVRABLE ; écrit le SHA256SUMS
+   (cd models && sha256sum -c rf_v1.SHA256SUMS)
+   ```
+   Commit séparé de `models/rf_v1.metadata.json`, `models/rf_v1.card.md`, `models/rf_v1.SHA256SUMS` et `results/expB/`.
+2. **E3** transmet les quatre fichiers par un canal autorisé. Annoncer par écrit l'empreinte du `.joblib` et le commit (`git_commit` des métadonnées).
+3. **E4**, sur sa machine, avec les versions de `requirements.txt` (scikit-learn identique obligatoire) et la branche qui contient `results/expB/` :
+   ```bash
+   cp <reçus>/rf_v1.* models/ && (cd models && sha256sum -c rf_v1.SHA256SUMS)    # PowerShell : Get-FileHash -Algorithm SHA256
+   python -m ml.check_delivery --model models/rf_v1.joblib                       # LIVRABLE attendu
+   python ml/worker.py --fixtures fixtures/c1_alerts --model models/rf_v1.joblib --out c4_rf_v1.jsonl
+   python tools/validate.py C4 c4_rf_v1.jsonl
+   ```
+   Sans `results/expB/` sur sa machine, le statut devient « LIVRABLE AVEC RESERVES » (provenance non recoupée), sans bloquer le chargement.
+
+**Compatibilité avec le service de E4 (`ml/worker.py`, INT-01), vérifiée par `check_delivery` et par le code :**
+- **Colonnes** : le pipeline sélectionne ses colonnes par leur nom (`timestamp`, `rule_description`, `rule_groups`, `command_line`). L'ordre des colonnes du DataFrame est donc sans effet, et les colonnes en plus sont ignorées. Le worker les construit avec `c1_to_model_input`.
+- **Types et prétraitement** : voir « Entrée attendue » ci-dessous. Tout le prétraitement est dans le pipeline sauvegardé ; rien n'est à refaire côté service.
+- **Classes** : `classes_` = `attack`/`benign`, lues dans le modèle. `rf_proba` est la probabilité de la classe prédite.
+- **Erreurs** : une alerte sans `timestamp`, ou mal formée, donne un document C4 `status = error` avec `error_msg`, et le service continue (`build_c4`). Une alerte sans `id` valide ou sans `agent.name` est ignorée, sans document C4, faute de clé de jointure.
+- **Versions** : scikit-learn identique, sinon BLOQUÉ. Écart sur numpy, scipy, pandas ou joblib : ATTENTION.
+
+**Remise vérifiée sur un modèle ARTIFICIEL le 15/12/2026** (`rf_b_ARTIFICIEL`, dossier temporaire ; jamais nommé `rf_v1`) :
+- `check_delivery --write-sums` : 5/5 C4 valides, statut « TEST TECHNIQUE : NON LIVRABLE » ;
+- copie dans un autre dossier puis `sha256sum -c` : 3 fichiers OK ;
+- `worker.py` : 5 alertes traitées, 0 erreur ;
+- `validate.py C4` : 5/5.
+
+Cette vérification a révélé et corrigé deux défauts (commit `7a1f5c2`) :
+- le `SHA256SUMS` était écrit en CRLF sous Windows, et `sha256sum -c` échouait ;
+- `results_dir` était un chemin absolu du poste de E3, illisible chez E4.
+
+Un modèle entraîné sur données artificielles obtient au mieux « TEST TECHNIQUE (données artificielles) : NON LIVRABLE » ; nommé `rf_v1*`, il est BLOQUÉ.
+
+**Hors du périmètre de ce contrôle (décisions E2/E4)** : la conversion C1 → colonnes du modèle reste dans `ml/worker.py` (voir « Inférence » ci-dessous) ; la règle `route_to_copilot = rf_label != benign` est marquée « à confirmer en équipe » dans le worker.
 
 ## Inférence : utiliser le modèle de test (pour E4)
 
@@ -148,7 +424,11 @@ Le contrat C4 ne définit aucun score composite RF + DBSCAN. Le champ `route_to_
 
 ### 5. Passer d'une alerte C1 aux colonnes du modèle : **à coordonner**
 
-**Aucune conversion C1 → C3 n'existe dans le dépôt** (vérifié le 23/11/2026 sur `main` et sur toutes les branches distantes ; le `build_dataset.py` de E2 n'est pas encore livré). Le service de E4 lit des alertes C1 dans `wazuh-alerts-*` : il doit donc construire ces colonnes. Correspondance proposée, d'après `schemas/README.md` et les descriptions du schéma C3 :
+**Mise à jour du 09/12/2026.** Deux conversions existent aujourd'hui, et aucune n'est sur `main` :
+- `ml/worker.py` (E4) : `c1_to_model_input` construit les colonnes du modèle à partir d'une alerte C1 ;
+- `tools/build_dataset.py` (E2, branche `data-07-build-dataset`, `d80e456`) : `c1_to_c3_row` produit une ligne C3.
+
+Le 04/12, sur les 5 fixtures C1, les deux donnaient les mêmes colonnes d'entrée et les mêmes vecteurs de caractéristiques, avec et sans `rule_level` (`docs/report/evidence_log.md`). Correspondance utilisée, d'après `schemas/README.md` et le schéma C3 :
 
 | Colonne du modèle | Champ C1 | Remarque |
 |---|---|---|
@@ -158,4 +438,4 @@ Le contrat C4 ne définit aucun score composite RF + DBSCAN. Le champ `route_to_
 | `command_line` | `data.win.eventdata.commandLine` | `None` si absent (Linux, événements non Sysmon). C3 prévoit de normaliser les doubles barres obliques. Sur les 5 fixtures C1, les caractéristiques TF-IDF sont identiques avec ou sans cette normalisation, car les `\` ne font pas partie des mots. |
 | `rule_level` | `rule.level` | Seulement pour un modèle avec `include_rule_level=True` |
 
-**Décision à prendre avec E2 (Sara) et E4 (Kawtar) :** soit E4 écrit cette conversion dans `ml/worker.py`, soit E2 expose dans son constructeur une fonction « une alerte C1 → une ligne C3 » réutilisée par l'entraînement et le service. La seconde option garantit que l'entraînement et l'inférence utilisent exactement les mêmes règles. **Cette intégration n'est pas validée.**
+**Reste à décider avec E2 (Sara) et E4 (Kawtar) :** garder deux conversions vérifiées comme équivalentes sur les fixtures, ou faire réutiliser `c1_to_c3_row` par le service. **L'équivalence n'est démontrée que sur 5 fixtures, et cette intégration n'est pas validée par E4.**

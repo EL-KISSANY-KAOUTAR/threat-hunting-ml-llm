@@ -54,12 +54,13 @@ def _a1_class(level: int) -> str:
     return "low" if level <= 6 else "medium" if level <= 11 else "high"
 
 
-def _row(n: int, template, *, label_gt, split, campaign, run_id, day, command=None):
+def _row(n: int, template, *, label_gt, split, campaign, run_id, day, command=None,
+         id_prefix: str = "1799"):
     level, description, groups, mitre, cmd = template
     cmd = cmd if command is None else command
     linux = "syslog" in groups
     return {
-        "alert_id": f"1799{n:06d}.{n:06d}",
+        "alert_id": f"{id_prefix}{n:06d}.{n:06d}",
         "timestamp": f"2026-11-{day:02d}T{8 + n % 10:02d}:{(7 * n) % 60:02d}:00.000+0000",
         "agent_name": "ubuntu2204" if linux else "SOC-ENDPOINT",
         "rule_id": str(990000 + n),
@@ -113,4 +114,101 @@ def make_smoke_rows() -> list[dict]:
     n += 1
     rows.append(_row(n, _BENIGN[0], label_gt="benign", split="unassigned", campaign=1,
                      run_id="ART-R1B", day=26))
+    return rows
+
+
+# --------------------------------------------------------------------------- protocole B
+PROTOCOL_B_DATA_ORIGIN = (
+    "ARTIFICIEL : ml/smoke_data.py:make_protocol_b_rows, lignes C3 inventees et "
+    "deterministes pour tester le protocole B ; ni labo, ni verite terrain"
+)
+
+
+def make_protocol_b_rows() -> list[dict]:
+    """[ARTIFICIEL] Lignes C3 pour tester le protocole B (ML-05). Deterministes.
+
+    Repartition voulue (alert_id en 1798..., run_id en ART-B-...) :
+    - campagnes 1 et 2 : 4 attack + 4 benign chacune ; campagne 3 : 4 + 4 ;
+    - campagne 99 (validation V) : 1 attack + 1 benign, jamais en train ni en test ;
+    - 3 lignes unlabeled (campaign = None) ;
+    - INCOHERENCES VOLONTAIRES de la colonne split, pour verifier qu'elles sont signalees :
+      * une ligne de campagne 3 avec split = train (desaccord avec le protocole B) ;
+      * une ligne de campagne 99 avec split = test (campagne V sans split validation) ;
+      * une ligne de campagne 2 avec split = validation (reservee hors campagne 99) ;
+    - un mot present uniquement en campagne 3 (TEST_ONLY_WORD).
+    Les autres lignes etiquetees ont split = unassigned (jeu non encore decoupe).
+    """
+    rows, n = [], 0
+
+    def add(template, **kw):
+        nonlocal n
+        n += 1
+        rows.append(_row(n, template, id_prefix="1798", **kw))
+
+    for campaign, day in ((1, 26), (2, 27), (3, 28)):
+        for label, templates in (("attack", _ATTACK), ("benign", _BENIGN)):
+            for t in templates:
+                add(t, label_gt=label, split="unassigned", campaign=campaign,
+                    run_id=f"ART-B-R{campaign}{'A' if label == 'attack' else 'B'}", day=day)
+    for label, t in (("attack", _ATTACK[0]), ("benign", _BENIGN[0])):
+        add(t, label_gt=label, split="validation", campaign=99,
+            run_id=f"ART-B-R99{'A' if label == 'attack' else 'B'}", day=29)
+    for split in ("train", "test", "unassigned"):
+        add(_BENIGN[1], label_gt="unlabeled", split=split, campaign=None, run_id=None, day=27,
+            command="svchost.exe -k artificiel")
+
+    by_campaign = lambda c, lbl: [r for r in rows if r["campaign"] == c and r["label_gt"] == lbl]  # noqa: E731
+    by_campaign(3, "benign")[0]["split"] = "train"
+    by_campaign(99, "attack")[0]["split"] = "test"
+    by_campaign(2, "benign")[0]["split"] = "validation"
+    for r in by_campaign(3, "attack"):
+        if r["command_line"]:
+            r["command_line"] = f"{r['command_line']} {TEST_ONLY_WORD}"
+            break
+    return rows
+
+
+# --------------------------------------------------------------------------- protocole A
+PROTOCOL_A_DATA_ORIGIN = (
+    "ARTIFICIEL : ml/smoke_data.py:make_protocol_a_rows, lignes C3 inventees et "
+    "deterministes pour tester le protocole A ; ni labo, ni verite terrain"
+)
+# Effectifs voulus par classe a1_class (desequilibres pour que SMOTE ait un role).
+PROTOCOL_A_CLASS_SIZES = {"low": 40, "medium": 25, "high": 15}
+_A_LEVELS = {"low": (3, 4, 5, 6), "medium": (7, 9, 10, 11), "high": (12, 13, 15)}
+_A_TEMPLATES = {"low": _BENIGN, "medium": _ATTACK[1:], "high": _ATTACK[:1]}
+
+
+def make_protocol_a_rows() -> list[dict]:
+    """[ARTIFICIEL] Lignes C3 pour tester le protocole A (ML-04). Deterministes.
+
+    - 80 lignes utilisables : low 40, medium 25, high 15 (a1_class coherente avec rule_level) ;
+    - 1 ligne low sur 5 est ``unlabeled`` (campaign = None) : elle RESTE dans le protocole A,
+      dont la cible a1_class existe pour toute alerte ;
+    - les autres sont etiquetees (low -> benign, medium/high -> attack), campagnes 1 a 3 ;
+    - 3 lignes de campagne 99 avec split=validation (une par classe) : jamais utilisees ;
+    - aucune ambiguite de validation (les cas ambigus sont construits dans les tests).
+    """
+    rows, n = [], 0
+    for cls, size in PROTOCOL_A_CLASS_SIZES.items():
+        templates, levels = _A_TEMPLATES[cls], _A_LEVELS[cls]
+        for i in range(size):
+            n += 1
+            level, desc, groups, mitre, cmd = templates[i % len(templates)]
+            level = levels[i % len(levels)]
+            template = (level, desc, groups, mitre, f"{cmd} /n{i}" if cmd else None)
+            campaign = 1 + i % 3
+            if cls == "low" and i % 5 == 4:
+                label, run_id, campaign = "unlabeled", None, None
+            else:
+                label = "benign" if cls == "low" else "attack"
+                run_id = f"ART-A-R{campaign}{'A' if label == 'attack' else 'B'}"
+            rows.append(_row(n, template, label_gt=label, split="unassigned", campaign=campaign,
+                             run_id=run_id, day=26 + (campaign or 0), id_prefix="1797"))
+    for cls in PROTOCOL_A_CLASS_SIZES:
+        n += 1
+        level, desc, groups, mitre, cmd = _A_TEMPLATES[cls][0]
+        rows.append(_row(n, (_A_LEVELS[cls][0], desc, groups, mitre, cmd),
+                         label_gt="benign" if cls == "low" else "attack", split="validation",
+                         campaign=99, run_id=f"ART-A-R99{cls[0].upper()}", day=29, id_prefix="1797"))
     return rows
