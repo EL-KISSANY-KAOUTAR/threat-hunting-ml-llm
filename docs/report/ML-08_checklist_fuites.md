@@ -112,8 +112,9 @@ Retour transmis par E4 (Kawtar) à E3 par message. E3 le recopie ici fidèlement
 |---|---|---|---|
 | `feature/e3-ml-04-ml-05` | `3054f53` (relu) | 141 réussis | E4, relecture du 16/12 |
 | `feature/e3-ml-04-ml-05` | après corrections du 16/12 | 151 réussis (141 + 1 test SMOTE + 9 tests de contraintes de données) | E3 |
-| `feature/e3-ml-11` | après fusion des corrections | 173 réussis (163 + 10) | E3 |
-| `feature/e3-ml-09` | après fusion des corrections | 188 réussis (178 + 10) | E3 |
+| `feature/e3-ml-11` | après fusion des corrections (`968d5a0`) | 173 réussis (163 + 10) | E3 |
+| `feature/e3-ml-09` | après fusion des corrections (`c646b8e`) | 188 réussis (178 + 10) | E3 |
+| `feature/e3-ml-11` | `83c36d2`, après intégration de la PR #25 (ML-09 fusionnée dans ML-11 le 16/12) | 188 réussis (même contenu que ML-09) | E3 |
 
 Le nombre de **178** cité le 15/12 est celui de la branche ML-09, qui contient aussi ML-11 et ML-09 : il ne concerne pas le commit relu par E4.
 
