@@ -230,3 +230,96 @@ def test_cli_writes_report_and_exit_codes(clean, tmp_path):
     assert json.loads(out.read_text(encoding="utf-8"))["status"] == "PRET"
     assert main(["--data", str(data)]) == 2                      # preuves manquantes
     assert main(["--data", str(tmp_path / "absent.csv")]) == 1
+
+
+# --------------------------------------------------------------------------- contraintes de donnees
+# Regression ciblee (relecture E4 du 16/12/2026) : chevauchements contradictoires sur une meme
+# machine, contamination du jeu principal par V, unlabeled pendant V (V livree a part comme avec
+# DATA-07 --validation-out), run_id partages entre partitions incompatibles.
+
+def _widen_window(gt: Path, run_id: str, cover: str) -> None:
+    """Elargit la fenetre C2 de `run_id` pour couvrir celle de `cover` (sans sortir ses alertes)."""
+    lines = gt.read_text(encoding="utf-8").splitlines()
+    parts = {ln.split(",")[0]: ln.split(",") for ln in lines[1:]}
+    a, b = parts[run_id], parts[cover]
+    a[5], a[6] = min(a[5], b[5]), max(a[6], b[6])
+    gt.write_text("\n".join([lines[0]] + [",".join(parts[ln.split(",")[0]]) for ln in lines[1:]]) + "\n",
+                  encoding="utf-8")
+
+
+def _blocked_ids(result, skip: str) -> list:
+    """Meme regle que la fonction elig de ml/README.md (sequence de reprise)."""
+    prefixes = skip.split(",")
+    return [c["id"] for c in result["checks"] if c["level"] in ("BLOQUANT", "A_VERIFIER")
+            and not any(c["id"].startswith(p) for p in prefixes)]
+
+
+@pytest.mark.parametrize("run_id,cover", [
+    ("R-100", "R-106"),     # campagne 1, SOC-ENDPOINT : benign couvre une attaque
+    ("R-110", "R-102"),     # V (99) couvre une execution de la campagne 3 sur la meme machine
+])
+def test_overlapping_windows_on_same_host_block_a_and_b(clean, run_id, cover):
+    _, data, gt = clean
+    _widen_window(gt, run_id, cover)
+    result = precheck(data, expected_sha256=_sha(data), ground_truth=gt)
+    checks = {c["id"]: c for c in result["checks"]}
+    assert checks["gt.overlaps"]["level"] == "A_VERIFIER"
+    assert any(run_id in o and cover in o for o in checks["gt.overlaps"]["detail"])
+    assert checks["gt.window"]["level"] == "OK"            # seul le chevauchement est en cause
+    assert result["status"] != "PRET"
+    assert "gt.overlaps" in _blocked_ids(result, "a.,v.unlabeled_provenance")      # B non eligible
+    assert "gt.overlaps" in _blocked_ids(result, "b.")                             # A non eligible
+
+
+def test_same_windows_on_different_hosts_are_not_an_overlap(clean):
+    _, data, gt = clean
+    _widen_window(gt, "R-103", "R-106")       # ubuntu2204 vs SOC-ENDPOINT : pas de contradiction
+    assert _levels(precheck(data, expected_sha256=_sha(data), ground_truth=gt))["gt.overlaps"] == "OK"
+
+
+def test_run_with_attack_and_benign_rows_is_flagged(clean, tmp_path):
+    rows, _, gt = clean
+    next(r for r in rows if r["run_id"] == "R-100")["label_gt"] = "attack"
+    data = write_c3_csv(rows, tmp_path / "l.csv")
+    assert _levels(precheck(data))["runs.single_label"] == "A_VERIFIER"
+    lv = _levels(precheck(data, ground_truth=gt))
+    assert lv["runs.single_label"] == "A_VERIFIER" and lv["gt.label"] == "BLOQUANT"
+
+
+def test_v_run_relabeled_as_test_campaign_needs_ground_truth_to_be_caught(clean, tmp_path):
+    rows, _, gt = clean
+    for r in rows:
+        if r["run_id"] == "R-111":                  # execution V deplacee dans la campagne de test
+            r["campaign"], r["split"] = 3, "unassigned"
+    data = write_c3_csv(rows, tmp_path / "c.csv")
+    without = _levels(precheck(data))
+    assert without["v.reservation"] == "OK"         # invisible sans C2 ...
+    assert without["gt.provided"] == "A_VERIFIER"   # ... d'ou l'exigence de C2 pour etre eligible
+    assert _levels(precheck(data, ground_truth=gt))["gt.campaign"] == "BLOQUANT"
+
+
+@pytest.mark.parametrize("v_day,level", [(25, "BLOQUANT"), (29, "OK")])
+def test_unlabeled_in_v_period_detected_when_v_is_delivered_separately(tmp_path, v_day, level):
+    """Cas DATA-07 --validation-out : le jeu principal ne contient plus V, C2 la decrit encore."""
+    rows = clean_rows()
+    gt = ground_truth_for(rows, tmp_path / "gt.csv", v_day=v_day)
+    lines = gt.read_text(encoding="utf-8").splitlines()
+    day = f"2026-11-{v_day:02d}"
+    fixed = [lines[0]] + [",".join(p[:5] + [f"{day}T00:00:00Z", f"{day}T23:59:00Z"] + p[7:]) if p[1] == "99"
+                          else ln for ln in lines[1:] for p in [ln.split(",")]]
+    gt.write_text("\n".join(fixed) + "\n", encoding="utf-8")
+    main_rows = [r for r in rows if r["campaign"] != 99]
+    lv = _levels(precheck(write_c3_csv(main_rows, tmp_path / "v1.csv"), ground_truth=gt))
+    assert lv["v.unlabeled_provenance"] == level and lv["gt.run_ids"] == "OK"
+
+
+def test_run_shared_between_v_and_training_campaign_is_blocking(tmp_path):
+    rows = clean_rows()
+    next(r for r in rows if r["campaign"] == 99 and r["label_gt"] == "attack")["run_id"] = "R-106"
+    assert _levels(precheck(write_c3_csv(rows, tmp_path / "s.csv")))["runs.single_campaign"] == "BLOQUANT"
+
+
+def test_unlabeled_row_with_run_id_is_flagged(tmp_path):
+    rows = clean_rows()
+    next(r for r in rows if r["label_gt"] == "unlabeled")["run_id"] = "R-106"
+    assert _levels(precheck(write_c3_csv(rows, tmp_path / "u.csv")))["runs.unlabeled_without_run"] == "A_VERIFIER"

@@ -2,7 +2,7 @@
 
 ## ML-01 — Pipeline de caractéristiques (`ml/features.py`)
 
-**Statut :** implémenté sur `feature/e3-ml-01-ml-02`, **relecture par E4 attendue** (ML-01 et ML-02 dans une seule pull request).
+**Statut :** fusionné dans `main` avec ML-02 (PR #3). Une relecture individuelle de ML-01 par E4 n'est pas établie (voir `docs/report/evidence_log.md`, 16/12/2026).
 
 Le pipeline transforme des lignes du contrat **C3** (`schemas/C3_dataset_row_v1.schema.json`) en une matrice numérique, selon le tableau 3 de l'article A1.
 
@@ -54,7 +54,7 @@ Les tests ML-01 se trouvent dans `tests/test_features.py` (ceux de ML-02 dans `t
 
 ## ML-02 — Banc Random Forest et modèle de test (`ml/train.py`)
 
-**Statut :** implémenté sur `feature/e3-ml-01-ml-02`, **relecture par E4 attendue**. Le modèle n'a pas encore été intégré dans le service de E4.
+**Statut :** fusionné dans `main` (PR #3). E4 déclare l'avoir reproduit le 23/11/2026 : 43 tests réussis, même empreinte (déclaration écrite du 16/12/2026). Le modèle n'a pas encore été intégré dans le service de E4.
 
 > **SMOKE TEST — DONNÉES ARTIFICIELLES — AUCUNE CONCLUSION SUR LES PERFORMANCES RÉELLES**
 
@@ -225,7 +225,7 @@ La contrainte limitante est la validation croisée à 10 plis, qui demande au mo
 |---|---|---|
 | **Tests techniques** (code vérifié sur données ARTIFICIELLES) | ✅ réussis (`tests/test_protocol_a.py`) | ✅ réussis (`tests/test_protocol_b.py`) |
 | **Résultats expérimentaux** (jeu gelé de E2) | ❌ absents : `results/expA` non produit | ❌ absents : `results/expB` et `rf_v1` non produits |
-| **Relecture des fuites** (E4, ML-08) | ❌ à faire | ❌ à faire |
+| **Relecture des fuites** (E4, ML-08) | 🟡 retour de E4 du 16/12 sur `3054f53` : conforme (message) ; corrections à revérifier ; liste ML-08 non signée | 🟡 idem |
 
 Les chiffres obtenus sur données artificielles prouvent seulement que le code fonctionne ; ce ne sont **pas** des résultats expérimentaux. Aucune expérience réelle n'est lancée avant réception et vérification du jeu gelé (empreinte, colonnes, effectifs, identification de la validation V).
 

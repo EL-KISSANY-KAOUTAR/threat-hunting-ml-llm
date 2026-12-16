@@ -44,6 +44,7 @@ import numpy as np
 import pandas as pd
 from imblearn.over_sampling import SMOTE
 from imblearn.pipeline import Pipeline as ImbPipeline
+from sklearn.base import clone
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import StratifiedKFold, cross_validate, train_test_split
 
@@ -229,8 +230,10 @@ def fit_evaluate(train: pd.DataFrame, test: pd.DataFrame, *, include_rule_level:
     if has_level != include_rule_level:
         raise AssertionError(f"rule_level {'absent' if include_rule_level else 'present'} des "
                              f"caracteristiques alors que include_rule_level={include_rule_level}")
+    # Effectifs apres SMOTE, pour le rapport : calcules avec un CLONE de l'etape SMOTE
+    # (memes parametres, meme graine), pour ne jamais reajuster l'etape qui appartient au modele.
     Xt = model.named_steps["features"].transform(X_train)
-    _, y_res = model.named_steps["smote"].fit_resample(Xt, y_train)
+    _, y_res = clone(model.named_steps["smote"]).fit_resample(Xt, y_train)
     return {
         "model": model, "cv_report": cv_report, "feature_names": feature_names, "input_columns": X_cols,
         "support_train_after_smote": {c: int((np.asarray(y_res) == c).sum()) for c in CLASSES},
