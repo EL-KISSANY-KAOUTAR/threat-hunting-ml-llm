@@ -138,7 +138,7 @@ def extra_checks(contract: str, docs: list[tuple[str, object]]) -> list[tuple[st
             except (KeyError, TypeError, ValueError):
                 pass  # format deja signale par le schema
 
-    if contract in ("C3", "C4"):
+    if contract in ("C3", "C4", "C5"):
         seen = {}
         for label, d in docs:
             aid = d.get("alert_id") if isinstance(d, dict) else None

@@ -1,0 +1,7 @@
+MITRE ATT&CK ID: T1573.001
+Technique: Symmetric Cryptography
+Tactics: command-and-control
+Source: https://attack.mitre.org/techniques/T1573/001
+
+Description:
+Adversaries may employ a known symmetric encryption algorithm to conceal command and control traffic rather than relying on any inherent protections provided by a communication protocol. Symmetric encryption algorithms use the same key for plaintext encryption and ciphertext decryption. Common symmetric encryption algorithms include AES, DES, 3DES, Blowfish, and RC4.(Citation: Destination Certification)(Citation: Symmetric vs Asymmetric Cryptography)

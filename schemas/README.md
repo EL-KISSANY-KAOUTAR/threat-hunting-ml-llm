@@ -1,6 +1,6 @@
 # Contrats de données C1 à C5 (DATA-01)
 
-**Responsable :** E2 (Sara) · **Relectrices :** E4 (C4), E5 (C5) · **Version :** v1 · **Date :** 21/11/2026
+**Responsable :** E2 (Sara) · **Relectrices :** E4 (C4), E5 (C5) · **Version :** v1.1 · **Date :** 26/11/2026 (v1 : 21/11/2026)
 
 Un contrat décrit **exactement** les champs qu'un membre produit et qu'un autre peut lire : leurs noms, leurs types, ceux qui sont obligatoires ou facultatifs. Chaque contrat est un fichier **JSON Schema** (norme 2020-12), vérifiable automatiquement avec `tools/validate.py`.
 
@@ -52,13 +52,23 @@ Contrôles en plus du schéma : `end_utc` postérieur à `start_utc`, `run_id` u
 - `a1_class` : `low` (niveau 0–6), `medium` (7–11), `high` (12 et plus). Ces seuils correspondent aux catégories du tableau de bord Wazuh (Low 0–6, Medium 7–11, High 12–14, Critical 15+), High et Critical étant regroupés. **Ne jamais l'utiliser comme caractéristique** (fuite de données).
 - En CSV, les listes s'écrivent séparées par `;`, et une cellule vide vaut `null`.
 
-### C4 — Verdict ML
-`alert_id`, `alert_timestamp`, `agent_name`, `model_version`, `rf_label`, `rf_proba`, `dbscan_cluster` (-1 = bruit), `dbscan_noise`, `route_to_copilot`, `status` (pending/done/error), `error_msg`, `created_at`.
-Règles : `status = error` impose un `error_msg` ; `status = done` impose `rf_label` et `rf_proba`. **Aucun score composite** RF + DBSCAN n'est défini.
+### C4 — Verdict ML (v1.1)
+`alert_id`, `alert_timestamp`, `agent_name`, `model_version`, `rf_label`, `rf_proba`, `dbscan_cluster` (-1 = bruit), `dbscan_noise`, `route_to_copilot`, `status`, `error_msg`, `created_at`.
+
+`status` décrit **uniquement l'état du traitement ML** ; `route_to_copilot` décide si le copilote génère un guide :
+
+| `status` | Signification | `rf_label` / `rf_proba` | `route_to_copilot` | `error_msg` |
+|---|---|---|---|---|
+| `pending` | Pas encore traitée par le ML | `null` | `false` | `null` |
+| `done` | Prédiction terminée | remplis | `true` ou `false` | `null` |
+| `error` | Échec du traitement ML | `null` | `false` | obligatoire |
+
+Une alerte non routée vers le copilote est donc `done` avec `route_to_copilot = false`. Le copilote ne traite que `status = done` **et** `route_to_copilot = true`. Un seul document par `alert_id` dans `ml-alerts`. **Aucun score composite** RF + DBSCAN n'est défini.
 
 ### C5 — Réponse du copilote
 `alert_id`, `status` (done/error), `guide`, `sources[]` (`ref` S1/S2..., `collection` mitre/nist/ir, `chunk_id`, `title`, `url`), `citation_check` (`passed`, `n_citations`, `invalid_citations`), `llm_model`, `prompt_version`, `latency_s`, `error_msg`, `created_at`.
-Contrôle en plus du schéma : chaque citation `[S1]` du guide doit correspondre à une source fournie.
+Un seul C5 par alerte : dans `copilot-responses`, l'identifiant du document est `alert_id`, écrit en `op_type=create` (une alerte déjà traitée ne reçoit pas de second guide).
+Contrôles en plus du schéma : chaque citation `[S1]` du guide doit correspondre à une source fournie ; pas deux C5 pour le même `alert_id`.
 **À valider par E5 :** la forme de `citation_check` et de `ref` est une proposition.
 
 ## Vérifier un fichier
@@ -87,8 +97,17 @@ Formats acceptés : `.json` (un document, une liste, ou une réponse brute de l'
 | `c3_dataset_example.csv` | 3 lignes : 1 attaque (synthétique) + 2 alertes réelles `unlabeled` | ✅ valide |
 | `c4_ml_alert_examples.jsonl` | Verdicts **fictifs** `done`, `pending`, `error` | ✅ valides |
 | `c5_copilot_response_examples.jsonl` | Réponses **fictives** `done` (guide cité) et `error` (délai dépassé) | ✅ valides |
+| `invalid/c4_invalid_v1_1.jsonl` | `pending` avec un verdict, `done` sans verdict, `error` routée vers le copilote | ❌ rejetées (v1.1) |
+| `invalid/c5_duplicate_alert_id.jsonl` | Deux guides pour la même alerte | ❌ rejetés (v1.1) |
 
 ⚠️ Les verdicts, guides et exécutions des fixtures sont **fictifs**. Ils servent à tester le code, jamais à produire des résultats.
+
+## Historique des versions
+
+| Version | Date | Changement | Validé par |
+|---|---|---|---|
+| v1 | 21/11/2026 | Contrats C1 à C5, fixtures, validateur, 8 tests | E4 (PR #1) |
+| v1.1 | 26/11/2026 | **C4** : `status` = état du ML seulement (`pending` / `done` / `error`), règles verdict/routage associées. **C5** : un seul guide par `alert_id` (identifiant du document dans `copilot-responses`). Validateur : doublons C5 détectés. 10 tests. | E4 (Kawtar), E5 (Chaimae) |
 
 ## Changer un contrat
 

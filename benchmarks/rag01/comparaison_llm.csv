@@ -1,0 +1,80 @@
+﻿modele,scenario_id,scenario,mitre_attendu,reponse,temps_secondes,tokens_generes,pic_vram_gio,tokens_par_seconde
+Qwen3-8B-NF4,SOC-01,PowerShell suspect,T1059.001,"1. Résumé : Un processus PowerShell a été lancé depuis Word, avec une commande encodée, ce qui soulève des inquiétudes. L'origine du processus est suspecte.  
+2. Indicateurs suspects :  
+   - Exécution de PowerShell avec commande encodée.  
+   - Processus parent Word (winword.exe).  
+   - Sévérité élevée détectée par Wazuh.  
+3. Techniques MITRE potentielles :  
+   - T1059 : Command and Scripting Interpreter (PowerShell).  
+   - T1086 : PowerShell with encoded command.  
+   - T1085 : Process injection (via process parent).  
+4. Vérifications recommandées :  
+   - Analyser la commande encodée pour identifier le payload.  
+   - Vérifier l'historique d'exécution de winword.exe.  
+   - Examiner les logs de sécurité pour des activités anormales.  
+5. Conclusion : La source et la nature de la commande encodée restent à confirmer.",24.71,236,9.18,9.55
+Qwen3-8B-NF4,SOC-02,Brute force SSH,T1110,"1. Résumé : 45 échecs de connexion SSH en 2 minutes sur l'hôte SRV-LINUX01 ciblant le compte admin depuis une IP source inconnue.  
+2. Indicateurs suspects : 45 échecs SSH en 2 minutes, compte admin ciblé, IP source 192.0.2.25.  
+3. Techniques MITRE potentielles : T1110 (Brute Force), T1095 (SSH Brute Force), T1053 (Credential Dumping).  
+4. Vérifications recommandées : Analyser les logs d'authentification, vérifier les connexions SSH récentes, examiner les logs de l'IP source.  
+5. Conclusion : Ce qui reste à confirmer est la nature des échecs (brute force, attaque automatisée, etc.) et la provenance de l'IP source.",15.76,207,9.18,13.13
+Qwen3-8B-NF4,SOC-03,Reconnaissance réseau,T1046,"1. Résumé : L'hôte SRV-WEB01 a contacté 35 ports TCP en 20 secondes depuis l'IP 198.51.100.20. Cette activité pourrait indiquer une exploration active ou une fuite de données.  
+2. Indicateurs suspects : 35 ports TCP contactés en 20 secondes, IP source inconnue, activité intensive en courte période.  
+3. Techniques MITRE potentielles : T1046 (Exploitation de vulnérabilités), T1040 (Scan de ports), T1012 (Recherche de vulnérabilités).  
+4. Vérifications recommandées : Vérifier les logs d'application pour des connexions anormales, analyser le trafic réseau pour des protocoles suspects, vérifier les vulnérabilités des ports ouverts.  
+5. Conclusion : L'activité intensive sur 35 ports en courte période reste à confirmer comme une exploration ou une fuite de données.",18.19,235,9.18,12.92
+Llama-3.1-8B-Instruct-NF4,SOC-01,PowerShell suspect,T1059.001,"1. Résumé : 
+L'alerte indique que le processus powershell.exe a été exécuté avec une commande encodée à partir du processus winword.exe sur l'hôte PC-WIN01.
+
+2. Indicateurs suspects :
+- L'exécution de powershell.exe avec une commande encodée, qui peut être utilisée pour exécuter des commandes malveillantes.
+- L'utilisation de powershell.exe à partir du processus winword.exe, qui n'est pas une utilisation normale de ce processus.
+
+3. Techniques MITRE potentielles :
+- T1192 : Utilisation de PowerShell (encodage de commande) : l'exécution de powershell.exe avec une commande encodée.
+- T1218 : Utilisation de processus existants : l'utilisation de powershell.exe à partir du processus winword.exe.
+
+4. Vérifications recommandées :
+- Vérifier les logs de sécurité pour identifier les activités précédentes de l'hôte PC-WIN01.
+- Analyser les fichiers système pour rechercher des artefacts potentiels liés à l'activité suspecte.
+- Vérifier les connexions réseau pour identifier les communications potentiellement malveillantes.
+
+5. Conclusion :
+Il est important de confirmer l'identité de l'utilisateur qui a exécuté la commande powershell.exe et d'analyser les logs de sécurité pour identifier les activités précédentes de l'hôte PC-WIN01.",19.8,325,5.49,16.41
+Llama-3.1-8B-Instruct-NF4,SOC-02,Brute force SSH,T1110,"1. Résumé : 
+L'hôte SRV-LINUX01 a enregistré 45 échecs de connexion SSH en 2 minutes, avec l'adresse IP source 192.0.2.25 et le compte ciblé admin.
+
+2. Indicateurs suspects :
+- Fréquence élevée d'échecs de connexion SSH (45 en 2 minutes)
+- Utilisation d'un compte administratif (admin) pour les tentatives de connexion
+
+3. Techniques MITRE potentielles :
+- T1190 : Utilisation de compte administratif (incertain, car il s'agit d'un compte ciblé, mais pas d'une technique d'escalade de privilèges)
+- T1210 : Utilisation de services de réseau pour l'authentification (SSH)
+
+4. Vérifications recommandées :
+- Vérifier les journaux de connexion SSH pour identifier les tentatives de connexion réussies ou non
+- Vérifier les journaux de système pour identifier d'autres activités suspectes de l'adresse IP source
+- Vérifier les paramètres de sécurité SSH de l'hôte SRV-LINUX01 pour s'assurer qu'ils sont corrects et mis à jour
+
+5. Conclusion :
+Il est important de confirmer les intentions de l'attaque et d'identifier les motivations derrière les échecs de connexion SSH. Il est également essentiel de vérifier les paramètres de sécurité SSH pour s'assurer qu'ils sont corrects et mis à jour.",18.18,326,5.5,17.93
+Llama-3.1-8B-Instruct-NF4,SOC-03,Reconnaissance réseau,T1046,"1. Résumé : 
+L'hôte SRV-WEB01 a été contacté sur 35 ports TCP différents en 20 secondes, provoquant une alerte de sévérité medium.
+
+2. Indicateurs suspects :
+- Contact de 35 ports TCP différents en une période courte (20 secondes) ;
+- Utilisation d'une adresse IP source inconnue (198.51.100.20).
+
+3. Techniques MITRE potentielles :
+- T1583.001 : Port scanning (scanning de ports) ;
+- T1046 : Network service scanning (scanning de services réseau) ;
+- T1216 : Traffic filtering (filtrage de trafic) (incertain, car il s'agit d'un filtrage de ports).
+
+4. Vérifications recommandées :
+- Vérifier les logs de connexion pour confirmer les contacts avec l'hôte SRV-WEB01 ;
+- Identifier les services ou applications en cours d'exécution sur l'hôte SRV-WEB01 ;
+- Vérifier les règles de sécurité et les configurations réseau pour comprendre les comportements autorisés.
+
+5. Conclusion :
+Il est nécessaire de confirmer les contacts avec l'hôte SRV-WEB01 et d'identifier les services ou applications en cours d'exécution pour déterminer la nature de l'activité suspecte.",16.94,289,5.5,17.06

@@ -1,0 +1,7 @@
+MITRE ATT&CK ID: T1052.001
+Technique: Exfiltration over USB
+Tactics: exfiltration
+Source: https://attack.mitre.org/techniques/T1052/001
+
+Description:
+Adversaries may attempt to exfiltrate data over a USB connected physical device. In certain circumstances, such as an air-gapped network compromise, exfiltration could occur via a USB device introduced by a user. The USB device could be used as the final exfiltration point or to hop between otherwise disconnected systems.(Citation: A USB data exfiltration case study)
