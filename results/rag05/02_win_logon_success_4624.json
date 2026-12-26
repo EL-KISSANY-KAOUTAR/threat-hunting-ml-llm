@@ -1,0 +1,29 @@
+{
+  "problem": "Un événement de connexion réussie a été détecté sur l'ordinateur WIN11-AGENT, avec le processus services.exe qui a ouvert une session avec le compte WIN11-AGENT$.",
+  "severity": {
+    "level": "medium",
+    "justification": "L'événement correspond à une connexion réussie, ce qui peut indiquer une activité normale ou potentielle d'attaque. La gravité est modérée en raison de l'absence de preuve de compromission."
+  },
+  "mitre": {
+    "tactics": [
+      "Defense Evasion",
+      "Persistence",
+      "Privilege Escalation",
+      "Initial Access"
+    ],
+    "techniques": [
+      "T1078"
+    ]
+  },
+  "compliance": {
+    "observations": [
+      "PCI DSS 10.2.5",
+      "HIPAA 164.312.b",
+      "NIST 800-53 AU.14, AC.9",
+      "GDPR IV_32.2",
+      "GPG 13.1, 13.2",
+      "TSC CC6.8, CC7.2, CC7.3"
+    ],
+    "confirmed_violation": false
+  }
+}
