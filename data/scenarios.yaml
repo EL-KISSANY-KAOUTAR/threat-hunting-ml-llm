@@ -80,7 +80,7 @@
       "id": "S06",
       "name": "Échecs authentification SSH",
       "mitre_id": "T1110.001",
-      "host": "ubuntu2204",
+      "host": "ubuntu-2204",
       "kind": "attack",
       "expected_event_ids": [],
       "expected_source": "sshd",
