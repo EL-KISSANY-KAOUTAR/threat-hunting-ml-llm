@@ -1,0 +1,12 @@
+{
+  "alert_id": "1795289943.3823681",
+  "status": "error",
+  "guide": null,
+  "sources": [],
+  "citation_check": null,
+  "llm_model": "qwen3:8b",
+  "prompt_version": "guide_v1",
+  "latency_s": 429.69,
+  "error_msg": "CopilotError: Sections manquantes dans le guide : 3. RECOMMANDATIONS SOC, 4. LIMITES",
+  "created_at": "2026-12-26T23:02:20.076390+00:00"
+}

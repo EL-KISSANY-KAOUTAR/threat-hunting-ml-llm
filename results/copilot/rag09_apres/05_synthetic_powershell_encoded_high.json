@@ -1,0 +1,38 @@
+{
+  "alert_id": "1795300000.000001",
+  "status": "done",
+  "guide": "1. OBSERVATIONS  \nUne alerte Wazuh (C1) a détecté l'exécution d'un processus PowerShell avec une commande encodée, marquée comme une \"fixture synthétique\". Le verdict du modèle ML (C4) indique une probabilité de 0.8 d'attaque. Aucune activité malveillante n'a été confirmée, et la commande PowerShell décodée est considérée comme non fiable.\n\n2. HYPOTHESES MITRE  \n- **T1059.001 - PowerShell** : L'exécution d'une commande PowerShell encodée peut être liée à des actions de compromission, comme l'exécution de scripts malveillants [S1].  \n- **T1027 - Obfuscated Files or Information** : L'utilisation d'une commande encodée peut être une technique de masquage pour éviter la détection [S2].\n\n3. RECOMMANDATIONS SOC  \n- Vérifier la source de la commande encodée et son origine dans le système [S1].  \n- Analyser les connexions récentes et les processus enfants pour identifier d'éventuels comportements anormaux [S2].  \n- Examiner les paramètres de sécurité liés aux exécutions PowerShell et aux scripts [S1].\n\n4. LIMITES  \nLe verdict ML est probabiliste et ne constitue pas une preuve. La commande PowerShell décodée est non fiable. Aucune technique MITRE n'est suffisamment justifiée sans preuve supplémentaire.",
+  "sources": [
+    {
+      "ref": "S1",
+      "collection": "mitre",
+      "chunk_id": "f670234a-cf6c-5edc-b84d-4c6c43bd36b8",
+      "title": "PowerShell",
+      "url": "https://attack.mitre.org/techniques/T1059/001"
+    },
+    {
+      "ref": "S2",
+      "collection": "mitre",
+      "chunk_id": "000ba139-7019-5d93-a11d-a205b609f6b7",
+      "title": "Obfuscated Files or Information",
+      "url": "https://attack.mitre.org/techniques/T1027"
+    },
+    {
+      "ref": "S3",
+      "collection": "mitre",
+      "chunk_id": "b1c8f45c-f84e-58fa-85e2-ac1406b7fefb",
+      "title": "Reversible Encryption",
+      "url": "https://attack.mitre.org/techniques/T1556/005"
+    }
+  ],
+  "citation_check": {
+    "passed": true,
+    "n_citations": 5,
+    "invalid_citations": []
+  },
+  "llm_model": "qwen3:8b",
+  "prompt_version": "guide_v1",
+  "latency_s": 387.11,
+  "error_msg": null,
+  "created_at": "2026-12-26T23:23:05.857430+00:00"
+}

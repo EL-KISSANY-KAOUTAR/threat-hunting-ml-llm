@@ -1,0 +1,38 @@
+{
+  "alert_id": "1795290089.3841566",
+  "status": "done",
+  "guide": "1. OBSERVATIONS  \nL'alerte Wazuh C1 signale un événement système Windows (ID 1796) indiquant que la mise à jour du démarrage sécurisé (SBAT) a échoué car le démarrage sécurisé n’est pas activé. Le verdict du modèle ML C4 classe cet événement comme une attaque avec une probabilité de 0.8. L'alerte a un niveau de gravité faible (level 5) selon Wazuh, sans indication de compromission directe.\n\n2. HYPOTHESES MITRE  \nAucune technique MITRE n’est suffisamment justifiée par les observations ou les sources documentaires pour être proposée comme hypothèse.\n\n3. RECOMMANDATIONS SOC  \n- Vérifier la configuration du démarrage sécurisé sur l’ordinateur WIN11-AGENT via le panneau de configuration ou PowerShell. [S1]  \n- Examiner les logs système et les événements liés au démarrage sécurisé pour identifier d’éventuelles manipulations. [S2]  \n- Vérifier si des actions de suppression ou de modification des logs système ont été effectuées, en consultant les logs d’audit ou les commandes exécutées. [S1]\n\n4. LIMITES  \nLe verdict ML est une indication et non une preuve. Aucune technique MITRE n’est justifiée par les observations. L’absence de connexions ou d’activités suspectes limite les hypothèses. La probabilité ML ne doit pas être interprétée comme une certitude.",
+  "sources": [
+    {
+      "ref": "S1",
+      "collection": "mitre",
+      "chunk_id": "22309182-88e1-5d3c-ae94-4dcd464d8400",
+      "title": "Clear Windows Event Logs",
+      "url": "https://attack.mitre.org/techniques/T1685/005"
+    },
+    {
+      "ref": "S2",
+      "collection": "mitre",
+      "chunk_id": "fb067e41-3cf7-5987-84c1-b67b3327e67d",
+      "title": "Disable or Modify Windows Event Log",
+      "url": "https://attack.mitre.org/techniques/T1685/001"
+    },
+    {
+      "ref": "S3",
+      "collection": "mitre",
+      "chunk_id": "9e58776e-eb53-597c-b731-de85533cc9b9",
+      "title": "Password Spraying",
+      "url": "https://attack.mitre.org/techniques/T1110/003"
+    }
+  ],
+  "citation_check": {
+    "passed": true,
+    "n_citations": 3,
+    "invalid_citations": []
+  },
+  "llm_model": "qwen3:8b",
+  "prompt_version": "guide_v1",
+  "latency_s": 373.64,
+  "error_msg": null,
+  "created_at": "2026-12-26T23:16:38.715418+00:00"
+}

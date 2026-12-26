@@ -1,0 +1,38 @@
+{
+  "alert_id": "1795287080.841933",
+  "status": "done",
+  "guide": "1. OBSERVATIONS  \nL'alerte Wazuh (C1) signale l'ouverture d'une session pour l'utilisateur `root` via `sudo` depuis l'utilisateur `ubuntu`. Le niveau d'alerte est modéré (level 3). Le verdict du modèle ML (C4) indique une probabilité de 0.8 d'être une attaque, mais ne constitue pas une preuve. Aucune information de DBSCAN n'est disponible.\n\n2. HYPOTHESES MITRE  \n- **T1078 (Valid Accounts)** : L'utilisation de l'utilisateur `root` via `sudo` peut correspondre à l'abus de comptes valides, notamment si l'utilisateur `ubuntu` a accès à des credentials de `root` [S2].  \n- **T1078.001 (Default Accounts)** : L'utilisateur `root` est un compte par défaut, et son utilisation via `sudo` peut être liée à une tentative d'escalade de privilèges ou de persistance [S1].\n\n3. RECOMMANDATIONS SOC  \n- Vérifier si l'utilisateur `ubuntu` dispose effectivement des droits pour exécuter des commandes en tant que `root` [S2].  \n- Examiner les connexions SSH ou les accès distants depuis `ubuntu` pour identifier un mouvement lateral [S1].  \n- Vérifier les fichiers de configuration de persistance, notamment les plists sur macOS, pour détecter une technique T1547.007 [S3].\n\n4. LIMITES  \nLe verdict ML est probabiliste et ne confirme pas une attaque. Aucune information sur les connexions SSH ou les mouvements lateraux n’est disponible. L’hypothèse T1078.001 repose sur la nature du compte `root`, mais ne peut être confirmée sans preuve supplémentaire.",
+  "sources": [
+    {
+      "ref": "S1",
+      "collection": "mitre",
+      "chunk_id": "0e5c937f-b295-5a0c-8dfc-c9fb4a602e7b",
+      "title": "Default Accounts",
+      "url": "https://attack.mitre.org/techniques/T1078/001"
+    },
+    {
+      "ref": "S2",
+      "collection": "mitre",
+      "chunk_id": "e4ec72f2-f9ba-5c27-8382-9c3e7a9d5b5f",
+      "title": "Valid Accounts",
+      "url": "https://attack.mitre.org/techniques/T1078"
+    },
+    {
+      "ref": "S3",
+      "collection": "mitre",
+      "chunk_id": "2a84c54e-1e3d-5f88-bd25-e94fa5a714b8",
+      "title": "Re-opened Applications",
+      "url": "https://attack.mitre.org/techniques/T1547/007"
+    }
+  ],
+  "citation_check": {
+    "passed": true,
+    "n_citations": 5,
+    "invalid_citations": []
+  },
+  "llm_model": "qwen3:8b",
+  "prompt_version": "guide_v1",
+  "latency_s": 337.86,
+  "error_msg": null,
+  "created_at": "2026-12-26T22:55:10.354932+00:00"
+}
