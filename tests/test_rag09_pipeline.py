@@ -18,6 +18,7 @@ from citation_checker import check_citations, check_structure  # noqa: E402
 
 FIX = ROOT / "fixtures" / "c1_alerts"
 SSH = "06_synthetic_ssh_bruteforce.json"
+LOGON = "02_win_logon_success_4624.json"
 POWERSHELL = "05_synthetic_powershell_encoded_high.json"
 
 GUIDE = (
@@ -69,6 +70,7 @@ def point(attack_id, score, chunk=1):
 def services(monkeypatch):
     """Remplacer uniquement les appels HTTP ; tout le code de api.py s'execute."""
     state = {"guide": GUIDE.format(mitre="T1110"), "done_reason": "stop",
+             "prompt_tokens": 2600,
              "prompts": [], "filters": []}
 
     def http_json(url, data=None, timeout=60):
@@ -87,7 +89,8 @@ def services(monkeypatch):
             return {"message": {"content": json.dumps(EXTRACTION)}}
         state["prompts"].append(data["messages"][1]["content"])
         return {"message": {"content": state["guide"]},
-                "done_reason": state["done_reason"]}
+                "done_reason": state["done_reason"],
+                "prompt_eval_count": state["prompt_tokens"], "eval_count": 300}
 
     monkeypatch.setattr(rag, "http_json", http_json)
     return state
@@ -139,6 +142,27 @@ def test_guides_non_conformes_refuses(services, guide, message):
 def test_guide_tronque_refuse(services):
     services["done_reason"] = "length"
     assert "limite de tokens" in run()["error_msg"]
+
+
+def test_contexte_depasse_refuse(services):
+    services["prompt_tokens"] = 3879
+    assert "Contexte depasse : 4179" in run()["error_msg"]
+
+
+def test_long_message_windows_coupe_sans_modifier_l_alerte():
+    alert, _ = load(LOGON)
+    original = json.dumps(alert)
+    shortened = api.shorten_windows_message(alert)
+    assert shortened["data"]["win"]["system"]["message"].endswith("[message coupe]")
+    assert shortened["data"]["win"]["eventdata"] == alert["data"]["win"]["eventdata"]
+    assert len(json.dumps(shortened)) < 0.6 * len(original)
+    assert json.dumps(alert) == original
+
+
+@pytest.mark.parametrize("name", [SSH, "04_win_system_error_no_mitre.json"])
+def test_message_court_ou_absent_conserve(name):
+    alert, _ = load(name)
+    assert api.shorten_windows_message(alert) == alert
 
 
 def test_powershell_decode_sans_execution(services):
