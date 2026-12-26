@@ -1,4 +1,22 @@
 import re
+import unicodedata
+
+REF_PATTERN = r"\[\s*([A-Z]\d{1,2}(?:\s*[,;]\s*[A-Z]\d{1,2})*)\s*\]"
+
+SECTIONS = (
+    "1. OBSERVATIONS",
+    "2. HYPOTHESES MITRE",
+    "3. RECOMMANDATIONS SOC",
+    "4. LIMITES",
+)
+
+
+def check_structure(guide):
+    """Lister les sections obligatoires absentes (accents et casse ignores)."""
+    text = unicodedata.normalize("NFD", guide)
+    text = "".join(c for c in text if not unicodedata.combining(c)).upper()
+    text = re.sub(r"[*#\s]+", " ", text)
+    return [name for name in SECTIONS if name not in text]
 
 
 def check_citations(guide, sources):
@@ -16,7 +34,12 @@ def check_citations(guide, sources):
         for source in sources
     }
 
-    citations = re.findall(r"\[S\d+\]", guide)
+    # [S1], [S1, S2] et les references inventees comme [C1] ou [S9]
+    citations = [
+        f"[{ref.strip()}]"
+        for group in re.findall(REF_PATTERN, guide)
+        for ref in re.split(r"[,;]", group)
+    ]
     malformed = re.findall(r"\(S\d+\)", guide)
 
     invalid = [
