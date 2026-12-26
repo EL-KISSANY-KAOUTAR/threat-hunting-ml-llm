@@ -1,0 +1,38 @@
+{
+  "alert_id": "1795300000.000006",
+  "status": "done",
+  "guide": "1. OBSERVATIONS  \nL'alerte Wazuh C1 indique une tentative de force brute SSH avec un utilisateur invalide depuis l'IP 198.51.100.23. Le niveau d'alerte est moyen. Le verdict du modèle ML C4 classe l'événement comme une attaque avec une probabilité de 0.8. L'alerte est associée à une fixture synthétique, ce qui peut indiquer une simulation ou un test de système.\n\n2. HYPOTHESES MITRE  \n- **T1110 - Brute Force** : L'alerte correspond à une tentative de force brute SSH, conforme à la description de la technique MITRE T1110 [S3].  \n- **T1110.001 - Password Guessing** : La tentative avec un utilisateur invalide peut s'inscrire dans une stratégie de guessing password, comme décrit dans [S1].\n\n3. RECOMMANDATIONS SOC  \n- Vérifier les politiques de blocage des comptes après plusieurs tentatives de connexion SSH [S1].  \n- Analyser les logs d'authentification pour détecter d'autres tentatives de force brute ou de spraying [S2].  \n- Confirmer si l'IP 198.51.100.23 est associée à des activités suspectes ou à des tests de sécurité [S3].\n\n4. LIMITES  \nLe verdict ML est probabiliste et ne constitue pas une preuve. L'alerte est liée à une fixture synthétique, ce qui limite la certitude de l'hypothèse d'une attaque. Aucune technique MITRE n'est suffisamment justifiée sans observation supplémentaire.",
+  "sources": [
+    {
+      "ref": "S1",
+      "collection": "mitre",
+      "chunk_id": "4524356f-7b4a-5a77-a24a-1ccb8e9fddf4",
+      "title": "Password Guessing",
+      "url": "https://attack.mitre.org/techniques/T1110/001"
+    },
+    {
+      "ref": "S2",
+      "collection": "mitre",
+      "chunk_id": "9e58776e-eb53-597c-b731-de85533cc9b9",
+      "title": "Password Spraying",
+      "url": "https://attack.mitre.org/techniques/T1110/003"
+    },
+    {
+      "ref": "S3",
+      "collection": "mitre",
+      "chunk_id": "42489d75-abb4-597a-a972-4b6a18f5eb2e",
+      "title": "Brute Force",
+      "url": "https://attack.mitre.org/techniques/T1110"
+    }
+  ],
+  "citation_check": {
+    "passed": true,
+    "n_citations": 5,
+    "invalid_citations": []
+  },
+  "llm_model": "qwen3:8b",
+  "prompt_version": "guide_v1",
+  "latency_s": 318.08,
+  "error_msg": null,
+  "created_at": "2026-12-26T22:44:23.278287+00:00"
+}
