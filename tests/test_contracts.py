@@ -15,9 +15,9 @@ FIX = ROOT / "fixtures"
 
 def test_c1_vraies_alertes_et_synthetique_valides():
     files = sorted((FIX / "c1_alerts").glob("*.json"))
-    assert len(files) == 5
+    assert len(files) == 6
     n, errors = validate("C1", files)
-    assert n == 5
+    assert n == 6
     assert errors == []
 
 
@@ -66,7 +66,7 @@ def test_les_alertes_reelles_de_l_indexeur_sont_acceptees_telles_quelles(tmp_pat
     f = tmp_path / "reponse_indexeur.json"
     f.write_text(json.dumps(response), encoding="utf-8")
     n, errors = validate("C1", [f])
-    assert n == 5 and errors == []
+    assert n == 6 and errors == []
 
 
 # --------------------------------------------------------------------------- v1.1 (26/11/2026)
