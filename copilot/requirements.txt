@@ -1,0 +1,9 @@
+# Copilote RAG (E5) : versions exactes relevees sur le PC de E5 (Windows, Python 3.11).
+# Fichier separe de requirements.txt (ML), dont numpy 2.5.5 demande Python 3.12 ou plus.
+sentence-transformers==6.3.0
+transformers==5.23.0
+torch==2.15.0
+qdrant-client==1.20.0
+nltk==3.10.4
+jsonschema==4.26.0
+pytest==9.2.0
