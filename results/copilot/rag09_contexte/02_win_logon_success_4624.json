@@ -1,0 +1,38 @@
+{
+  "alert_id": "1795289943.3823681",
+  "status": "done",
+  "guide": "1. OBSERVATIONS  \nL’alerte Wazuh C1 signale une connexion réussie (eventID 4624) sur le système WIN11-AGENT, avec le processus `services.exe` et le compte `WIN11-AGENT$`. Le verdict ML C4 indique une probabilité de 0.8 d’être une attaque. L’alerte est classée au niveau 3 (modérée) et est associée à la technique MITRE T1078 (Valid Accounts). Aucune preuve de compromission n’est fournie.\n\n2. HYPOTHESES MITRE  \n- **T1078 - Valid Accounts** : Le compte `WIN11-AGENT$` pourrait être utilisé pour l’initialisation ou la persistance, comme indiqué dans [S1].  \n- **T1547 - Boot or Logon Autostart Execution** : Le processus `services.exe` pourrait être utilisé pour exécuter un script de démarrage ou de connexion, comme décrit dans [S3].\n\n3. RECOMMANDATIONS SOC  \n- Vérifier si le compte `WIN11-AGENT$` est un compte d’administrateur ou s’il a des privilèges élevés, comme indiqué dans [S1].  \n- Examiner les scripts de démarrage ou de connexion associés au processus `services.exe` pour détecter une persistance, comme suggéré dans [S3].  \n- Analyser les connexions SSH ou les accès distants depuis le système WIN11-AGENT pour identifier un mouvement lateral, comme mentionné dans [S1].\n\n4. LIMITES  \nLe verdict ML est basé sur une probabilité de 0.8, ce qui ne constitue pas une preuve. Aucune information sur les connexions SSH ou les mouvements lateraux n’est disponible. Les hypothèses MITRE sont justifiées par les observations et les sources, mais aucune preuve directe de compromission n’est présente.",
+  "sources": [
+    {
+      "ref": "S1",
+      "collection": "mitre",
+      "chunk_id": "e4ec72f2-f9ba-5c27-8382-9c3e7a9d5b5f",
+      "title": "Valid Accounts",
+      "url": "https://attack.mitre.org/techniques/T1078"
+    },
+    {
+      "ref": "S2",
+      "collection": "mitre",
+      "chunk_id": "4b046944-ba0f-5951-b680-54b08e02b8ab",
+      "title": "Logon Script (Windows)",
+      "url": "https://attack.mitre.org/techniques/T1037/001"
+    },
+    {
+      "ref": "S3",
+      "collection": "mitre",
+      "chunk_id": "a72b948f-ef96-5cc5-985d-f624abe3495f",
+      "title": "Boot or Logon Autostart Execution",
+      "url": "https://attack.mitre.org/techniques/T1547"
+    }
+  ],
+  "citation_check": {
+    "passed": true,
+    "n_citations": 5,
+    "invalid_citations": []
+  },
+  "llm_model": "qwen3:8b",
+  "prompt_version": "guide_v1",
+  "latency_s": 405.61,
+  "error_msg": null,
+  "created_at": "2026-12-26T23:34:21.042296+00:00"
+}

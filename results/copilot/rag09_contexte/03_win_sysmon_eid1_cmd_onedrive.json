@@ -1,0 +1,38 @@
+{
+  "alert_id": "1795289867.3791457",
+  "status": "done",
+  "guide": "1. OBSERVATIONS  \nL’alerte Wazuh (C1) signale l’exécution d’un processus `conhost.exe` avec une commande parente impliquant la suppression de répertoires dans le répertoire `AppData\\Local\\Microsoft\\OneDrive`. Le verdict du modèle ML (C4) indique une probabilité de 0.8 d’être une attaque. L’alerte est classée au niveau 3 (modérée) et est associée aux techniques MITRE T1087 (Account Discovery) et T1059.003 (Windows Command Shell).\n\n2. HYPOTHESES MITRE  \n- **T1059.003 - Windows Command Shell** : La commande parente implique la suppression de répertoires, ce qui correspond à l’utilisation du shell Windows pour exécuter des commandes suspectes [S1].  \n- **T1087 - Account Discovery** : La suppression de répertoires peut être liée à la collecte d’informations sur les comptes utilisateurs, comme dans les cas d’exploration de l’environnement [S2].\n\n3. RECOMMANDATIONS SOC  \n- Vérifier les logs d’activité des utilisateurs `analyst` pour détecter des comportements anormaux [S1].  \n- Analyser les fichiers présents dans `AppData\\Local\\Microsoft\\OneDrive` pour identifier des modifications ou des fichiers suspects [S2].  \n- Examiner les connexions SSH et les commandes exécutées via `cmd.exe` pour rechercher des comportements de lateral movement [S1].\n\n4. LIMITES  \nLe verdict ML est une probabilité (0.8), non une preuve. L’absence de cluster DBSCAN et de contexte sur le mouvement lateral limite la certitude. Les hypothèses MITRE sont justifiées par des observations et des sources, mais ne constituent pas une confirmation.",
+  "sources": [
+    {
+      "ref": "S1",
+      "collection": "mitre",
+      "chunk_id": "96d83a51-f34b-546e-8504-47c6a31bd793",
+      "title": "Windows Command Shell",
+      "url": "https://attack.mitre.org/techniques/T1059/003"
+    },
+    {
+      "ref": "S2",
+      "collection": "mitre",
+      "chunk_id": "dde5a773-5689-5b14-8e35-f2063744f6d3",
+      "title": "Account Discovery",
+      "url": "https://attack.mitre.org/techniques/T1087"
+    },
+    {
+      "ref": "S3",
+      "collection": "mitre",
+      "chunk_id": "585a6aec-b17a-5254-be6e-ba70b023432f",
+      "title": "Service Execution",
+      "url": "https://attack.mitre.org/techniques/T1569/002"
+    }
+  ],
+  "citation_check": {
+    "passed": true,
+    "n_citations": 5,
+    "invalid_citations": []
+  },
+  "llm_model": "qwen3:8b",
+  "prompt_version": "guide_v1",
+  "latency_s": 281.56,
+  "error_msg": null,
+  "created_at": "2026-12-26T23:39:02.648611+00:00"
+}

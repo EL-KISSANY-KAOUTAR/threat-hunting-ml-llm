@@ -1,0 +1,38 @@
+{
+  "alert_id": "1795300000.000001",
+  "status": "done",
+  "guide": "1. OBSERVATIONS  \nL’alerte Wazuh C1 signale l’exécution d’un processus PowerShell avec une commande encodée, marquée comme une fixture synthétique. Le verdict du modèle ML C4 indique une probabilité de 0.8 d’être une attaque. Aucune preuve de compromission n’est fournie, et la commande PowerShell décodée est simplement « Write-Host 'fixture' », sans indication de comportement malveillant. La règle Wazuh a un niveau d’alerte 12, sans indication de gravité.\n\n2. HYPOTHESES MITRE  \n- **T1059.001 - PowerShell** : L’exécution de PowerShell avec une commande encodée peut être liée à des techniques de commande obfusquée [S1]. Cependant, la commande décodée ne montre pas de comportement malveillant.  \n- **T1027 - Obfuscated Files or Information** : La commande encodée pourrait être un indicateur de masquage de contenu [S2], mais sans preuve de décodage ou d’action malveillante, cette hypothèse reste faible.\n\n3. RECOMMANDATIONS SOC  \n- Vérifier si la commande PowerShell encodée a été exécutée à partir d’un script ou d’un fichier téléchargé [S1].  \n- Analyser les connexions réseau et les processus enfants pour détecter un mouvement lateral [S1].  \n- Examiner les logs d’authentification et les propriétés AD pour identifier toute activité liée à l’encodage ou à la réversibilité [S3].\n\n4. LIMITES  \nLe verdict ML est une indication et non une preuve. Aucune technique MITRE n’est suffisamment justifiée par des observations concrètes. La commande PowerShell décodée ne montre pas de comportement malveillant. Les hypothèses restent basées sur des contextes et non sur des preuves.",
+  "sources": [
+    {
+      "ref": "S1",
+      "collection": "mitre",
+      "chunk_id": "f670234a-cf6c-5edc-b84d-4c6c43bd36b8",
+      "title": "PowerShell",
+      "url": "https://attack.mitre.org/techniques/T1059/001"
+    },
+    {
+      "ref": "S2",
+      "collection": "mitre",
+      "chunk_id": "000ba139-7019-5d93-a11d-a205b609f6b7",
+      "title": "Obfuscated Files or Information",
+      "url": "https://attack.mitre.org/techniques/T1027"
+    },
+    {
+      "ref": "S3",
+      "collection": "mitre",
+      "chunk_id": "b1c8f45c-f84e-58fa-85e2-ac1406b7fefb",
+      "title": "Reversible Encryption",
+      "url": "https://attack.mitre.org/techniques/T1556/005"
+    }
+  ],
+  "citation_check": {
+    "passed": true,
+    "n_citations": 5,
+    "invalid_citations": []
+  },
+  "llm_model": "qwen3:8b",
+  "prompt_version": "guide_v1",
+  "latency_s": 269.83,
+  "error_msg": null,
+  "created_at": "2026-12-26T23:43:32.503384+00:00"
+}
