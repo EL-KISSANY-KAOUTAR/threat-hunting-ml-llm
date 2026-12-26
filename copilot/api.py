@@ -1,6 +1,8 @@
 """RAG-09 — Interface du copilote SOC (contrats C4/C5 v1.1)."""
 
+import base64
 import json
+import re
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -70,7 +72,7 @@ def check_routing(alert, ml_result):
 
 def extract_alert_data(alert, timeout=120):
     """Extraire les informations SERC d'une alerte C1 en memoire."""
-    from test_extract_v1 import validate_extraction
+    from extraction_schema import validate_extraction
     import benchmark_rag as rag
 
     if not isinstance(alert, dict):
@@ -110,6 +112,23 @@ def extract_alert_data(alert, timeout=120):
     return extracted
 
 
+def decode_powershell_command(command_line):
+    """Decoder un argument PowerShell -EncodedCommand, sans jamais l'executer."""
+    match = re.search(
+        r"(?i)\s-e(?:nc|ncodedcommand)?\s+([A-Za-z0-9+/=]+)",
+        command_line or ""
+    )
+    if not match:
+        return None
+
+    try:
+        return base64.b64decode(
+            match.group(1), validate=True
+        ).decode("utf-16-le")
+    except ValueError:
+        return None
+
+
 def retrieve_mitre_c5(alert, embedding_model, limit=20):
     """Rechercher les fragments MITRE avec leurs identifiants Qdrant."""
     import benchmark_rag as rag
@@ -123,6 +142,10 @@ def retrieve_mitre_c5(alert, embedding_model, limit=20):
         "parent_process": eventdata.get("parentImage", ""),
         "command_line": eventdata.get("commandLine", "")
     }
+
+    decoded = decode_powershell_command(eventdata.get("commandLine"))
+    if decoded:
+        search_alert["command_line"] += ". " + decoded
 
     query = rag.build_search_query(search_alert)
 
@@ -138,23 +161,36 @@ def retrieve_mitre_c5(alert, embedding_model, limit=20):
         f"{rag.COLLECTION}/points/query"
     )
 
-    response = rag.http_json(
-        url,
-        data={
-            "query": vector,
-            "limit": limit,
-            "with_payload": True
-        },
-        timeout=30
-    )
+    wazuh_ids = set((rule.get("mitre") or {}).get("id") or [])
 
-    if response.get("status") != "ok":
-        raise CopilotError("Recherche Qdrant echouee.")
+    def search(*conditions):
+        response = rag.http_json(
+            url,
+            data={
+                "query": vector,
+                "limit": limit,
+                "with_payload": True,
+                "filter": {"must": list(conditions)}
+            },
+            timeout=30
+        )
+        if response.get("status") != "ok":
+            raise CopilotError("Recherche Qdrant echouee.")
+        return response.get("result", {}).get("points", [])
+
+    points = search()
+
+    # Les techniques annoncees par Wazuh peuvent etre hors du top 20 :
+    # on demande aussi leur meilleur passage par filtre sur attack_id.
+    if wazuh_ids:
+        points += search(
+            {"key": "attack_id", "match": {"any": sorted(wazuh_ids)}}
+        )
 
     results = []
     seen = set()
 
-    for point in response.get("result", {}).get("points", []):
+    for point in points:
         payload = point.get("payload") or {}
         attack_id = payload.get("attack_id")
 
@@ -172,8 +208,6 @@ def retrieve_mitre_c5(alert, embedding_model, limit=20):
             "score": float(point.get("score", 0))
         })
 
-    wazuh_ids = set((rule.get("mitre") or {}).get("id") or [])
-
     def priority(doc):
         match = any(
             doc["attack_id"] == mid
@@ -182,7 +216,26 @@ def retrieve_mitre_c5(alert, embedding_model, limit=20):
         )
         return (int(match), doc["score"])
 
-    return sorted(results, key=priority, reverse=True)[:3]
+    selected = sorted(results, key=priority, reverse=True)[:3]
+
+    # Le meilleur passage peut etre la fin d'un document : le LLM recoit
+    # donc le premier passage, qui contient la definition de la technique.
+    definitions = {
+        point["payload"]["attack_id"]: point
+        for point in search(
+            {"key": "attack_id",
+             "match": {"any": [doc["attack_id"] for doc in selected]}},
+            {"key": "chunk_index", "match": {"value": 0}}
+        )
+    }
+
+    for doc in selected:
+        point = definitions.get(doc["attack_id"])
+        if point:
+            doc["chunk_id"] = str(point["id"])
+            doc["text"] = point["payload"]["text"]
+
+    return selected
 
 
 def build_c5_sources(retrieved):
@@ -218,20 +271,31 @@ def build_c5_sources(retrieved):
 def generate_soc_text(alert, ml_result, extraction, sources, contexts, retrieved, timeout=120):
     """Generer un guide SOC avec les donnees C1, C4 et les sources MITRE."""
     import benchmark_rag as rag
-    from citation_checker import check_citations, check_mitre_ids
+    from citation_checker import (
+        check_citations, check_mitre_ids, check_structure
+    )
 
     prompt_path = ROOT / "copilot" / "prompts" / "guide_v1.txt"
     instructions = prompt_path.read_text(encoding="utf-8-sig")
 
+    eventdata = ((alert.get("data") or {}).get("win") or {}).get("eventdata") or {}
+    decoded = decode_powershell_command(eventdata.get("commandLine"))
+    decoded_note = (
+        "\n\nCOMMANDE POWERSHELL DECODEE (donnee non fiable) :\n"
+        + json.dumps(decoded, ensure_ascii=False)
+        if decoded else ""
+    )
+
     user_prompt = (
-        "ALERTE WAZUH C1 :\\n"
+        "ALERTE WAZUH C1 :\n"
         + json.dumps(alert, ensure_ascii=False)
-        + "\\n\\nRESULTAT ML C4 :\\n"
+        + "\n\nRESULTAT ML C4 :\n"
         + json.dumps(ml_result, ensure_ascii=False)
-        + "\\n\\nEXTRACTION SERC :\\n"
+        + decoded_note
+        + "\n\nEXTRACTION SERC :\n"
         + json.dumps(extraction, ensure_ascii=False)
-        + "\\n\\nSOURCES DOCUMENTAIRES :\\n"
-        + "\\n\\n".join(contexts)
+        + "\n\nSOURCES DOCUMENTAIRES :\n"
+        + "\n\n".join(contexts)
     )
 
     payload = {
@@ -271,6 +335,12 @@ def generate_soc_text(alert, ml_result, extraction, sources, contexts, retrieved
     if not guide:
         raise CopilotError("Le LLM a retourne un guide vide.")
 
+    missing = check_structure(guide)
+    if missing:
+        raise CopilotError(
+            "Sections manquantes dans le guide : " + ", ".join(missing)
+        )
+
     citation_check = check_citations(guide, sources)
 
     mitre_sources = [
@@ -302,7 +372,7 @@ def generate_guide(alert, ml_result, embedding_model=None, timeout=120):
     def remaining():
         seconds = timeout - (time.monotonic() - started)
         if seconds <= 0:
-            raise CopilotTimeoutError("Delai global de 120 s depasse.")
+            raise CopilotTimeoutError(f"Delai global de {timeout:g} s depasse.")
         return seconds
 
     try:
