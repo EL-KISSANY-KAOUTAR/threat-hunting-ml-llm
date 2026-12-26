@@ -1,0 +1,38 @@
+{
+  "alert_id": "1795300000.000006",
+  "status": "done",
+  "guide": "1. OBSERVATIONS  \nL’alerte Wazuh C1 indique une tentative de force brute SSH avec un utilisateur invalide depuis l’IP 198.51.100.23. Le niveau d’alerte est à 10, et la règle est associée à la technique MITRE T1110 (Brute Force). Le verdict du modèle ML C4 classe l’alerte comme une attaque avec une probabilité de 0.8. Cependant, l’alerte est liée à une fixture synthétique, ce qui soulève des doutes sur sa validité.\n\n2. HYPOTHESES MITRE  \n- **T1110 - Brute Force** : L’alerte correspond à une tentative de force brute SSH, ce qui est cohérent avec la technique MITRE T1110. [S3]  \n- **T1110.001 - Password Guessing** : La tentative avec un utilisateur invalide peut être une forme de guessing, typique de la technique T1110.001. [S1]\n\n3. RECOMMANDATIONS SOC  \n- Vérifier les logs SSH pour détecter d’autres tentatives de connexion depuis l’IP 198.51.100.23. [S1]  \n- Analyser les connexions SSH vers d’autres systèmes pour identifier un mouvement lateral. [S3]  \n- Examiner les politiques de mot de passe et les mesures de détection de force brute sur les serveurs SSH. [S2]\n\n4. LIMITES  \nLe verdict ML est probabiliste et ne constitue pas une preuve. L’alerte est associée à une fixture synthétique, ce qui limite sa pertinence. Aucune information sur les connexions vers d’autres systèmes n’est disponible, empêchant une hypothèse sur un mouvement lateral.",
+  "sources": [
+    {
+      "ref": "S1",
+      "collection": "mitre",
+      "chunk_id": "cc2ada8c-9fc2-511a-8868-40bdad32596b",
+      "title": "Password Guessing",
+      "url": "https://attack.mitre.org/techniques/T1110/001"
+    },
+    {
+      "ref": "S2",
+      "collection": "mitre",
+      "chunk_id": "30cf1e8b-6a3a-5cd3-b8a4-11afac20d48e",
+      "title": "Password Spraying",
+      "url": "https://attack.mitre.org/techniques/T1110/003"
+    },
+    {
+      "ref": "S3",
+      "collection": "mitre",
+      "chunk_id": "42489d75-abb4-597a-a972-4b6a18f5eb2e",
+      "title": "Brute Force",
+      "url": "https://attack.mitre.org/techniques/T1110"
+    }
+  ],
+  "citation_check": {
+    "passed": true,
+    "n_citations": 5,
+    "invalid_citations": []
+  },
+  "llm_model": "qwen3:8b",
+  "prompt_version": "guide_v1",
+  "latency_s": 430.69,
+  "error_msg": null,
+  "created_at": "2026-12-26T22:25:51.879406+00:00"
+}
