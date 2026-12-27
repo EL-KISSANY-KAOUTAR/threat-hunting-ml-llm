@@ -107,6 +107,12 @@ def test_chaine_complete_produit_un_c5_done(services):
     assert api.validate_c5(document)
 
 
+@pytest.mark.parametrize("version", ["guide_v1", "guide_v2"])
+def test_version_du_prompt_enregistree(services, monkeypatch, version):
+    monkeypatch.setattr(api, "PROMPT_VERSION", version)
+    assert run()["prompt_version"] == version
+
+
 def test_technique_wazuh_hors_top_20_est_recuperee(services):
     document = run()
     alert, _ = load(SSH)

@@ -42,9 +42,11 @@ def main():
     parser.add_argument("--out", type=Path, default=ROOT / "results" / "copilot" / "rag09")
     parser.add_argument("--only", default="", help="debut du nom de fichier, ex. 06")
     parser.add_argument("--timeout", type=float, default=600)
+    parser.add_argument("--prompt", choices=["guide_v1", "guide_v2"], default="guide_v1")
     args = parser.parse_args()
 
-    from api import generate_guide
+    import api
+    api.PROMPT_VERSION = args.prompt
 
     paths = sorted(args.alerts.glob(args.only + "*.json"))
     if not paths:
@@ -62,7 +64,7 @@ def main():
             json.loads((args.c4 / path.name).read_text(encoding="utf-8-sig"))
             if args.c4 else simulated_c4(alert)
         )
-        document = generate_guide(alert, c4, timeout=args.timeout)
+        document = api.generate_guide(alert, c4, timeout=args.timeout)
         output.write_text(
             json.dumps(document, ensure_ascii=False, indent=2), encoding="utf-8"
         )

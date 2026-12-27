@@ -27,6 +27,12 @@ copilot\.venv\Scripts\python.exe copilot\index_mitre.py
 crée la collection `mitre_bge_small_v15`. Résultat attendu : 943 points.
 Ensuite, l'API charge BGE depuis le cache local, sans Internet.
 
+Vérifier l'installation, sans rien modifier :
+
+```powershell
+copilot\.venv\Scripts\python.exe copilot\check_setup.py
+```
+
 ## Utilisation
 
 Interface prévue pour le worker INT-06 :
@@ -55,6 +61,13 @@ Essai sur les alertes d'exemple (sans `--c4`, le verdict ML est **simulé**) :
 
 ```powershell
 copilot\.venv\Scripts\python.exe copilot\run_c5_cases.py --only 06 --timeout 600 --out results\copilot\essai
+```
+
+`--prompt guide_v2` essaie le nouveau prompt. `guide_v1` reste la version par
+défaut tant que la comparaison n'est pas faite. Pour résumer une campagne :
+
+```powershell
+copilot\.venv\Scripts\python.exe eval\eval_copilot.py results\copilot\essai
 ```
 
 ## Tests

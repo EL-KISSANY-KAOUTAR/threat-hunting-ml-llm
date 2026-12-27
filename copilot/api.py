@@ -14,6 +14,7 @@ C5_SCHEMA_PATH = ROOT / "schemas" / "C5_copilot_response_v1.schema.json"
 
 
 NUM_CTX = 4096
+PROMPT_VERSION = "guide_v1"
 
 
 class CopilotError(Exception):
@@ -291,7 +292,7 @@ def generate_soc_text(alert, ml_result, extraction, sources, contexts, retrieved
         check_citations, check_mitre_ids, check_structure
     )
 
-    prompt_path = ROOT / "copilot" / "prompts" / "guide_v1.txt"
+    prompt_path = ROOT / "copilot" / "prompts" / f"{PROMPT_VERSION}.txt"
     instructions = prompt_path.read_text(encoding="utf-8-sig")
 
     eventdata = ((alert.get("data") or {}).get("win") or {}).get("eventdata") or {}
@@ -452,7 +453,7 @@ def generate_guide(alert, ml_result, embedding_model=None, timeout=120):
             "sources": sources,
             "citation_check": citation_check,
             "llm_model": "qwen3:8b",
-            "prompt_version": "guide_v1",
+            "prompt_version": PROMPT_VERSION,
             "latency_s": round(time.monotonic() - started, 2),
             "error_msg": None,
             "created_at": datetime.now(timezone.utc).isoformat()
@@ -484,7 +485,7 @@ def build_error_c5(alert_id, error, latency_s=None):
         "sources": [],
         "citation_check": None,
         "llm_model": "qwen3:8b",
-        "prompt_version": "guide_v1",
+        "prompt_version": PROMPT_VERSION,
         "latency_s": latency_s,
         "error_msg": str(error) or "Erreur inconnue",
         "created_at": datetime.now(timezone.utc).isoformat()
