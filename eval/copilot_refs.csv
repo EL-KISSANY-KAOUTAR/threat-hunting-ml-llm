@@ -1,0 +1,7 @@
+scenario_id,mitre_id,titre_playbook,url,commentaire
+S01,T1136.001,Elastic - User Account Creation,https://detection.fyi/elastic/detection-rules/windows/persistence_user_account_creation/,guide de triage d une regle
+S02,T1053.005,Incident-Playbook - T1053 Scheduled Task,https://github.com/austinsonger/Incident-Playbook/blob/main/Playbooks/MITRE-ATTACK/Persistence/T1053-Scheduled-Task-Job.md,technique parente
+S03,T1059.001,IR-PB-03 Malware on an Endpoint,https://github.com/iamafrozmohd/ir-playbooks,couverture partielle
+S04,T1087.001,Splunk - Windows User Discovery Via Net,https://research.splunk.com/endpoint/7742987e-88c1-476b-a626-a869e088ab72/,detection seulement
+S05,T1110.001,IR-PB-02 Brute Force and Password Spraying,https://github.com/iamafrozmohd/ir-playbooks,technique listee
+S06,T1110.001,IR-PB-02 Brute Force and Password Spraying,https://github.com/iamafrozmohd/ir-playbooks,contenu SSH a verifier

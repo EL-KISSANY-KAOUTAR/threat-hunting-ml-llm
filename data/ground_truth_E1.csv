@@ -1,0 +1,25 @@
+run_id,campaign,scenario_id,mitre_id,host,start_utc,end_utc,kind,operator,notes
+R-103,1,S01,T1136.001,SOC-ENDPOINT,2026-12-25T22:46:12Z,2026-12-25T22:46:30Z,attack,Khadija,compte th_test cree puis supprime
+R-104,1,S02,T1053.005,SOC-ENDPOINT,2026-12-25T22:48:55Z,2026-12-25T22:49:10Z,attack,Khadija,tache th_task creee puis supprimee
+R-105,1,S03,T1059.001,SOC-ENDPOINT,2026-12-25T22:52:00Z,2026-12-25T22:52:11Z,attack,Khadija,PowerShell encodee affichant th_ps
+R-106,1,S04,T1087.001,SOC-ENDPOINT,2026-12-25T22:53:27Z,2026-12-25T22:53:37Z,attack,Khadija,liste des comptes locaux avec net user
+R-108,1,S06,T1110.001,ubuntu-2204,2026-12-25T23:03:36Z,2026-12-25T23:04:42Z,attack,Khadija,10 tentatives SSH utilisateur inexistant th_inconnu
+R-107,1,S05,T1110.001,SOC-ENDPOINT,2026-12-25T22:56:15Z,2026-12-25T23:02:32Z,attack,Khadija,5 echecs de connexion th_inconnu - dernier echec 22:56:41Z - fin relevee en retard
+R-900,1,B01,,SOC-ENDPOINT,2026-12-25T23:07:13Z,2026-12-25T23:38:58Z,benign,script,Generateur activite normale DATA-03 - 27 actions - session complete
+R-109,2,S01,T1136.001,SOC-ENDPOINT,2026-12-26T00:03:11Z,2026-12-26T00:03:27Z,attack,Khadija,compte th_test2 cree puis supprime
+R-110,2,S02,T1053.005,SOC-ENDPOINT,2026-12-26T00:05:27Z,2026-12-26T00:05:42Z,attack,Khadija,tache th_task2 creee puis supprimee
+R-111,2,S03,T1059.001,SOC-ENDPOINT,2026-12-26T00:07:42Z,2026-12-26T00:07:48Z,attack,Khadija,PowerShell encodee affichant th_ps2
+R-112,2,S04,T1087.001,SOC-ENDPOINT,2026-12-26T00:09:48Z,2026-12-26T00:09:53Z,attack,Khadija,decouverte de comptes avec net user analyst
+R-113,2,S05,T1110.001,SOC-ENDPOINT,2026-12-26T00:11:53Z,2026-12-26T00:12:42Z,attack,Khadija,7 echecs de connexion compte inexistant th_inconnu2
+R-114,2,S06,T1110.001,ubuntu-2204,2026-12-26T00:14:42Z,2026-12-26T00:15:01Z,attack,Khadija,12 tentatives SSH utilisateur inexistant th_inconnu2
+R-901,2,B01,,SOC-ENDPOINT,2026-12-26T11:46:19Z,2026-12-26T12:16:19Z,benign,script,Generateur activite normale DATA-03 - 140 actions - session complete
+R-115,3,S01,T1136.001,SOC-ENDPOINT,2026-12-26T12:18:20Z,2026-12-26T12:18:35Z,attack,Khadija,compte th_test3 cree puis supprime
+R-116,3,S02,T1053.005,SOC-ENDPOINT,2026-12-26T12:20:35Z,2026-12-26T12:20:50Z,attack,Khadija,tache th_task3 creee puis supprimee - file agent saturee - alertes absentes ou en retard
+R-117,3,S03,T1059.001,SOC-ENDPOINT,2026-12-26T12:22:50Z,2026-12-26T12:22:58Z,attack,Khadija,PowerShell encodee affichant th_ps3 - file agent saturee - alertes absentes ou en retard
+R-118,3,S04,T1087.001,SOC-ENDPOINT,2026-12-26T12:24:58Z,2026-12-26T12:25:03Z,attack,Khadija,decouverte de comptes avec cmd.exe /c net user - file agent saturee - alertes absentes ou en retard
+R-119,3,S05,T1110.001,SOC-ENDPOINT,2026-12-26T12:27:03Z,2026-12-26T12:27:33Z,attack,Khadija,4 echecs de connexion compte inexistant th_inconnu3
+R-120,3,S06,T1110.001,ubuntu-2204,2026-12-26T12:29:33Z,2026-12-26T12:29:49Z,attack,Khadija,9 tentatives SSH utilisateur inexistant th_inconnu3
+R-902,3,B01,,SOC-ENDPOINT,2026-12-26T12:31:51Z,2026-12-26T13:08:42Z,benign,script,Generateur activite normale DATA-03 - 88 actions - session complete
+R-127,3,S02,T1053.005,SOC-ENDPOINT,2026-12-26T13:25:08Z,2026-12-26T13:25:48Z,attack,Khadija,rattrapage tache th_task4
+R-128,3,S03,T1059.001,SOC-ENDPOINT,2026-12-26T13:27:48Z,2026-12-26T13:28:20Z,attack,Khadija,rattrapage PowerShell encodee th_ps4
+R-129,3,S04,T1087.001,SOC-ENDPOINT,2026-12-26T13:30:20Z,2026-12-26T13:30:50Z,attack,Khadija,rattrapage net user

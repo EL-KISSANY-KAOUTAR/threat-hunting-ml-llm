@@ -1,7 +1,6 @@
 # Journal des preuves
 
 Une ligne par preuve utile au rapport : quoi, où la retrouver, et son état de relecture.
-
 | Date | Ticket | Auteur | Preuve | Où la retrouver | Relecture |
 |---|---|---|---|---|---|
 | 22/11/2026 | ML-01 | E3 | Pipeline scikit-learn de caractéristiques C3 (Month, Day, Hour, Minute en UTC ; one-hot de rule_description ; groupes multi-hot ; TF-IDF de command_line ; bascule rule_level). `.venv/Scripts/python.exe -m pytest -v` : 26 tests passés (18 ML-01 + 8 contrats), Python 3.12.10, scikit-learn 1.9.1. Exécuté uniquement sur les fixtures (pas encore sur `dataset_v1`). | `ml/features.py`, `tests/test_features.py`, `ml/README.md` (branche `feature/e3-ml-01-ml-02`) | En attente (E4) |
@@ -17,31 +16,18 @@ Une ligne par preuve utile au rapport : quoi, où la retrouver, et son état de 
 **Responsable :** Khadija Lakbita  
 
 **Date de vérification :** 24/11/2026
-
 | ID | Élément vérifié | Preuve | Statut |
-
 |---|---|---|---|
-
 | E1-EV-01 | Service Sysmon | Get-Service Sysmon64 : Running | PASS |
-
 | E1-EV-02 | Service Wazuh Agent | Get-Service WazuhSvc : Running | PASS |
-
 | E1-EV-03 | Configuration Sysmon | Sysmon64.exe -c | PASS |
-
 | E1-EV-04 | Collecte locale Windows | Get-WinEvent : événements Sysmon disponibles | PASS |
-
 | E1-EV-05 | Archivage JSON | logall_json = yes | PASS |
-
 | E1-EV-06 | Transfert des scripts | SCP : transfert réussi | PASS |
-
 | E1-EV-07 | Syntaxe Bash | bash -n export_baseline.sh | PASS |
-
 | E1-EV-08 | Syntaxe Python | python -m py_compile | PASS |
-
 | E1-EV-09 | Baseline historique | 2 496 événements, 12 colonnes, 0 ligne invalide | PASS |
-
 | E1-EV-10 | Extraction automatique | 16 779 événements JSONL, 16 780 lignes CSV physiques | PASS |
-
 | E1-EV-11 | Validation du nouveau baseline | 16 779 événements, 0 ligne invalide | PASS |
 
 ### Preuve — Validation du baseline historique
@@ -77,15 +63,10 @@ Validation: PASSED
 ```
 
 ### Traçabilité Git
-
 | Commit | Description |
-
 |---|---|
-
 | d195223 | Documentation technique |
-
 | 8e36851 | Configurations Sysmon et Wazuh |
-
 | 95eca38 | Scripts d'extraction et de validation testés |
 
 ### Limitations
@@ -102,3 +83,27 @@ Validation: PASSED
 
 - Les données brutes ne sont pas versionnées dans Git.
 
+
+
+## Sprint 2 — E1 : préparation du 14/12/2026
+
+| Ticket | Preuve | Statut |
+|---|---|---|
+| DATA-02 | Catalogue proposé, S03/S06 confirmés par les fixtures fictives C2 | À valider par E2 et D5 |
+| DATA-04 / DATA-05 | Plan de campagnes, aucune exécution attestée par ce patch | En attente laboratoire |
+| DATA-06 | Générateur E4 présent, adaptateur hors ligne | Tests Python uniquement |
+| VAL-02 | Campagne 99 planifiée, non exécutée | En attente |
+
+### Validation locale du patch E1 - 14/12/2026
+
+| Verification | Resultat |
+|---|---|
+| Tests unitaires E1 | 9/9 PASS |
+| Tests des contrats C1-C5 | 10/10 PASS |
+| Validation des exemples C2 | 3/3 PASS |
+| Plan des campagnes | 28 executions planifiees |
+| Execution sur les VM | En attente |
+| Validation des alertes Wazuh | En attente |
+
+Environnement : Windows, Python 3.12.8, pytest 9.1.1.
+Les tests hors ligne ne prouvent pas l'execution des campagnes.
