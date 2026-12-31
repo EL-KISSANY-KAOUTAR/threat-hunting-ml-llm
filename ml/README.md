@@ -219,12 +219,12 @@ La contrainte limitante est la validation croisée à 10 plis, qui demande au mo
 
 ## ML-04 — Protocole A (`ml/protocol_a.py`)
 
-**Statut (09/12/2026) : ML-04 et ML-05 NE SONT PAS TERMINÉES.** Le jeu gelé n'est pas livré, et le v0 annoncé ne permettrait ni A ni B (DOC-04, § 3.2, « État des données »).
+**Statut (31/12/2026) : exécutées sur `dataset_v1` (livré par E1 le 31/12) et reproduites indépendamment par E3.** Résultats agrégés : `results/expA`, `results/expB` ; lecture : DOC-07. A est conditionnel à la déclaration sur la période de V ; `rf_v1` est remis à E4 dans un paquet privé, sa réception reste à confirmer par E4.
 
 | | ML-04 (protocole A) | ML-05 (protocole B) |
 |---|---|---|
 | **Tests techniques** (code vérifié sur données ARTIFICIELLES) | ✅ réussis (`tests/test_protocol_a.py`) | ✅ réussis (`tests/test_protocol_b.py`) |
-| **Résultats expérimentaux** (jeu gelé de E2) | ❌ absents : `results/expA` non produit | ❌ absents : `results/expB` et `rf_v1` non produits |
+| **Résultats expérimentaux** (`dataset_v1`, 31/12) | ✅ `results/expA/metrics.json` (conditionnel : période de V) | ✅ `results/expB/metrics.json` ; `rf_v1` LIVRABLE (9/9), hors Git |
 | **Relecture des fuites** (E4, ML-08) | 🟡 retour de E4 du 16/12 sur `3054f53` : conforme (message) ; corrections à revérifier ; liste ML-08 non signée | 🟡 idem |
 
 Les chiffres obtenus sur données artificielles prouvent seulement que le code fonctionne ; ce ne sont **pas** des résultats expérimentaux. Aucune expérience réelle n'est lancée avant réception et vérification du jeu gelé (empreinte, colonnes, effectifs, identification de la validation V).

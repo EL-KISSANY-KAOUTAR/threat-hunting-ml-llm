@@ -4,7 +4,7 @@
 
 **Sources de cette section :** le code du dépôt (`ml/features.py`, `ml/protocol_a.py`, `ml/protocol_b.py`, `ml/precheck.py`, `ml/check_delivery.py`), les contrats `schemas/` (C2, C3 v1.1), le planning final et l'article A1, **relu le 05/12/2026** dans sa version publiée. Référence : S. A. Chamkar, M. Zaydi, Y. Maleh, N. Gherabi, « Improving Threat Detection in Wazuh Using Machine Learning Techniques », *J. Cybersecur. Priv.* 2025, 5, 34, DOI 10.3390/jcp5020034. Le titre et les auteurs ont été vérifiés sur la première page du PDF local `jcp-05-00034.pdf` (SHA-256 `38fd6b89…b354`). Ils concordent avec les renvois du planning (« Chamkar et al., 2025 », tableaux 3 et 5). L'équipe doit encore confirmer que c'est bien l'article A1 de GOV-01. La comparaison détaillée est au § 3.13.
 
-**Résultats :** aucun résultat réel n'est disponible au 16/12/2026. Le jeu gelé de E2 n'a pas été reçu (§ 3.2, « État des données ») et aucune expérience n'a été lancée. Les chiffres obtenus sur données artificielles ne vérifient que le code ; ils ne figurent pas ici. Les résultats et leur discussion relèvent de DOC-07 (S3).
+**Résultats :** les résultats réels de A, B et ML-11 (jeu v1 livré le 31/12/2026, reproduits indépendamment par E3) sont présentés dans DOC-07. Aucune évaluation sur V : la campagne 99 n'est pas jouée.
 
 ---
 
@@ -95,6 +95,11 @@ A et B changent **trois éléments à la fois** (étiquettes, présence de `rule
   - `a1_class` : low 17, medium 1, high 0. A exige au moins 13 alertes par classe.
 - **Conséquence.** Les exigences de A et B ne sont pas abaissées. Aucune exécution réelle n'a été lancée.
 - **Mise à jour du 15/12/2026.** Le plan de campagnes de E1 (PR #23, `data/campaign_plan.csv`, 14/12) marque les 28 exécutions des campagnes 1, 2, 3 et 99 `PLANNED_NOT_EXECUTED`. Sans campagnes jouées, il n'existe ni vérité terrain C2 réelle ni jeu gelé v1. Le plan prévoit, par campagne, six exécutions d'attaque et une exécution normale (`R-90x`) : la forme nécessaire à B. Les effectifs par classe `a1_class` utiles à A ne peuvent pas être prévus.
+- **Mise à jour du 31/12/2026.**
+  - Campagnes 1, 2 et 3 jouées les 25 et 26/12 ; vérité terrain `data/ground_truth_E1.csv` (PR #23, fusionnée le 30/12) : 24 exécutions, conforme à C2, sans chevauchement sur une même machine.
+  - **Campagne V (99) non jouée.**
+  - `dataset_v1.csv` livré par E1 le 31/12 hors Git (SHA-256 `31a3e398…ecac0`) : 8 206 alertes, dont 609 étiquetées. Réception conforme ; contrôle préalable : B éligible, A conditionnel (`v.unlabeled_provenance`, période de V non située).
+  - R-117 et R-118 n'ont produit aucune alerte (file de l'agent saturée).
 
 ## 3.3 Caractéristiques (ML-01)
 
@@ -297,11 +302,12 @@ Ces contrôles ont été vérifiés par l'autrice sur données artificielles. **
 8. **Biais temporel possible (B)** (signalé par E4, relecture du 16/12/2026).
    - `label_gt` est construit à partir des fenêtres temporelles de C2. Si les activités normales et les attaques sont jouées à des horaires ou des jours différents, mois, jour, heure et minute peuvent devenir des **indicateurs artificiels de la classe** : le modèle apprendrait l'horaire des exécutions plutôt que leur contenu.
    - Avec une seule campagne de test, ce risque ne peut pas être écarté par les seules métriques de B.
+   - **Observé dans les données du 31/12** : en entraînement, attaques à 0, 22 et 23 h UTC, activité normale à 11, 12 et 23 h ; au test, les deux classes à 12-13 h. Les 4 composantes temporelles pèsent 0,585 de l'importance de B (indicatif ; DOC-07, § 6.5).
    - **Analyse de sensibilité proposée** : B sans composantes temporelles, avec les mêmes lignes, étiquettes, partitions, graine et paramètres. Elle est distincte de ML-11, sur une branche séparée soumise à validation (`feature/e3-ml-b-temporal`). Le protocole B et `rf_v1` ne sont pas modifiés.
 
 ## 3.12 Résultats
 
-**Non obtenus au 16/12/2026** (remise prévue par le planning le 09/12) ; les campagnes ne sont pas jouées (§ 3.2). Il manque le jeu gelé, le contrôle préalable au statut PRÊT et les exécutions réelles (§ 3.2, « État des données »). Aucun score n'est rapporté dans cette section. `results/expA`, `results/expB` et `models/rf_v1` n'existent pas. Les résultats de A, B et ML-11, rattachés aux fichiers de `results/` (empreinte, graine, paramètres), seront présentés dans DOC-07.
+**Obtenus le 31/12/2026 pour A, B et ML-11** sur `dataset_v1` ; présentés et discutés dans DOC-07 (section 6), chaque valeur rattachée à son fichier `results/`. A et ML-11 sont conditionnels à la déclaration sur la période de V (§ 3.2). **ML-09 n'est pas réalisée** : la campagne V n'est pas jouée.
 
 ## 3.13 Comparaison avec l'article A1 (relu le 05/12/2026)
 
