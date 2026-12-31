@@ -1,6 +1,6 @@
-# Décision : contrat C4 v1.1 (statut du ML) et un seul guide C5 par alerte
+# DEC-C4-001 — Décision : contrat C4 v1.1 (statut du ML) et un seul guide C5 par alerte
 
-**Date :** 26/11/2026 · **Proposée par :** E2 (Sara) · **Acceptée par :** E4 (Kawtar), E5 (Chaimae) · **À numéroter par :** E3 (Fatima Ezzahra)
+**Date :** 26/11/2026 · **Proposée par :** E2 (Sara) · **Acceptée par :** E4 (Kawtar), E5 (Chaimae) · **Numéro :** DEC-C4-001 (attribué par E3 le 31/12/2026, registre `docs/decisions/README.md`)
 
 ## Contexte
 
