@@ -281,7 +281,7 @@ Ces contrôles ont été vérifiés par l'autrice sur données artificielles. **
 
 1. **Cible de A dérivée des règles.**
    - `a1_class` est une fonction de `rule_level`, aussi présent en entrée : des scores élevés sont attendus et ne prouvent pas une détection indépendante.
-   - Même sans `rule_level` (ML-11), `rule_description` et `rule_groups` identifient souvent la règle, dont le niveau est fixe.
+   - Même sans `rule_level` (ML-11), `rule_description` et `rule_groups` peuvent permettre de retrouver la règle, dont le niveau est fixe. C'est une hypothèse : le résultat de ML-11 (F1 macro 0,979) y est compatible, mais la contribution de ces variables n'est pas mesurée (DOC-07, § 6.4).
    - `ml.precheck` et `ml.ml11` mesurent cette part de manière descriptive.
 2. **Découpage aléatoire par alerte (A).**
    - Des alertes d'une même exécution se retrouvent en entraînement et en test.
