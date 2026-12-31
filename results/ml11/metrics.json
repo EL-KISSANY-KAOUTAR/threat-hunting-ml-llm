@@ -1,0 +1,187 @@
+{
+  "banner": null,
+  "ticket": "ML-11",
+  "target": "a1_class",
+  "include_rule_level": false,
+  "selection": {
+    "rows_total": 8206,
+    "excluded_validation_reserved": 0,
+    "excluded_validation_by_campaign": {},
+    "rows_used": 8206,
+    "rows_used_by_class": {
+      "low": 6730,
+      "medium": 1340,
+      "high": 136
+    },
+    "rows_used_by_label_gt": {
+      "attack": 241,
+      "benign": 368,
+      "unlabeled": 7597
+    },
+    "label_gt_used": false,
+    "warnings": [],
+    "rows_train": 6564,
+    "rows_test": 1642
+  },
+  "campaign_types": {
+    "types_seen": {
+      "NoneType": 7597,
+      "int": 609
+    },
+    "converted_float_to_int": 0
+  },
+  "sample_size_checks": {
+    "train_counts": {
+      "low": 5383,
+      "medium": 1072,
+      "high": 109
+    },
+    "cv_fold_train_min": {
+      "low": 4844,
+      "medium": 964,
+      "high": 98
+    },
+    "smote_min_required": 6,
+    "cv_folds_min_required": 10
+  },
+  "support_train": {
+    "low": 5383,
+    "medium": 1072,
+    "high": 109
+  },
+  "support_train_after_smote": {
+    "low": 5383,
+    "medium": 5383,
+    "high": 5383
+  },
+  "cross_validation": {
+    "n_splits": 10,
+    "scope": "80 % d'entrainement (meme decoupage que A)",
+    "accuracy": {
+      "per_fold": [
+        0.989345509893455,
+        0.9908675799086758,
+        0.9908675799086758,
+        0.9984779299847792,
+        0.989329268292683,
+        0.9954268292682927,
+        0.9939024390243902,
+        0.9954268292682927,
+        0.9984756097560976,
+        0.9984756097560976
+      ],
+      "mean": 0.9940595185061438,
+      "std": 0.003567406951232243
+    },
+    "f1_macro": {
+      "per_fold": [
+        0.9725345266423583,
+        0.9891218321124864,
+        0.9745877565160453,
+        0.9981261267533116,
+        0.9303725712301191,
+        0.9788562426497932,
+        0.9926400109544024,
+        0.9617060021737096,
+        0.998139534883721,
+        0.998139534883721
+      ],
+      "mean": 0.9794224138799669,
+      "std": 0.020273552868368117
+    },
+    "precision_macro": {
+      "per_fold": [
+        0.9931116305425697,
+        0.9824561403508771,
+        0.986637322950172,
+        0.9993827160493827,
+        0.9859157322460076,
+        0.9932075818073339,
+        0.9879879879879879,
+        0.9932087313039694,
+        0.9969135802469135,
+        0.9969135802469135
+      ],
+      "mean": 0.9915735003732126,
+      "std": 0.005273377882482091
+    },
+    "recall_macro": {
+      "per_fold": [
+        0.9536452922450445,
+        0.9962825278810409,
+        0.9641079881400308,
+        0.9968847352024922,
+        0.8925326120252688,
+        0.9659621262129687,
+        0.9975216852540273,
+        0.9362786745964317,
+        0.9993804213135068,
+        0.9993804213135068
+      ],
+      "mean": 0.9701976484184319,
+      "std": 0.03369547708954673
+    }
+  },
+  "test": {
+    "class_order": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "per_class": {
+      "low": {
+        "precision": 0.9970304380103935,
+        "recall": 0.9970304380103935,
+        "f1": 0.9970304380103935,
+        "support_test": 1347
+      },
+      "medium": {
+        "precision": 0.9851301115241635,
+        "recall": 0.9888059701492538,
+        "f1": 0.9869646182495344,
+        "support_test": 268
+      },
+      "high": {
+        "precision": 1.0,
+        "recall": 0.9629629629629629,
+        "f1": 0.9811320754716981,
+        "support_test": 27
+      }
+    },
+    "confusion_matrix": {
+      "rows": "classe reelle (ordre class_order)",
+      "columns": "classe predite (ordre class_order)",
+      "values": [
+        [
+          1343,
+          4,
+          0
+        ],
+        [
+          3,
+          265,
+          0
+        ],
+        [
+          1,
+          0,
+          26
+        ]
+      ]
+    },
+    "accuracy": 0.9951278928136419
+  },
+  "rule_description_a1_class": {
+    "train_distinct_descriptions": 3183,
+    "train_rows_whose_description_has_one_class": 1.0,
+    "test_rows_predictable_by_description_lookup": 0.571863580998782,
+    "note": "mesure descriptive, sans modele ; proche de 1 = a1_class deductible de rule_description"
+  },
+  "leakage_transparency": {
+    "a1_class_derived_from_rule_level": true,
+    "rule_level_in_features": false,
+    "runs_in_both_train_and_test": 14,
+    "test_rows_whose_run_is_also_in_train": 131
+  },
+  "interpretation": "ML-11 retire seulement rule_level du protocole A (memes lignes, meme decoupage, meme ordre, meme graine, memes parametres). Il mesure la dependance de A envers cette variable. Il ne corrige ni la cible a1_class derivee des regles Wazuh (rule_description et rule_groups identifient souvent la regle, dont le niveau est fixe), ni le melange d'une meme execution entre entrainement et test cause par le decoupage aleatoire par alerte."
+}
