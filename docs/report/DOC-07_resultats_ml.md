@@ -116,7 +116,7 @@ Protocole A relancé sans `rule_level`, avec les mêmes 6 564 / 1 642 lignes dan
 
 **Tableau 6.4 — A et ML-11 sur les mêmes plis**
 
-| Mesure (CV, moyenne) | A | ML-11 | Écart apparié moyen | Min / max par pli | Plis où ML-11 < A |
+| Mesure (CV, moyenne) | A | ML-11 | Écart apparié moyen Δ = ML-11 − A | Min / max de Δ par pli | Plis où ML-11 < A |
 |---|---|---|---|---|---|
 | F1 macro | 0,992 | **0,979** | −0,012 | −0,028 / −0,002 | 10 / 10 |
 | Précision macro | 0,999 | 0,992 | −0,007 | −0,018 / −0,001 | 10 / 10 |
@@ -129,16 +129,19 @@ Protocole A relancé sans `rule_level`, avec les mêmes 6 564 / 1 642 lignes dan
 
 **Diagnostic.** 57,2 % des lignes de test ont une `rule_description` vue en entraînement avec une seule `a1_class`, la même que la leur (`results/ml11/metrics.json`).
 
+**Convention de signe.** Dans tout ce document, dans `results/ruleLevel_ablation.md`, dans `results/ml11/comparison_with_A.json` (clés `ML-11_minus_A`, `cv_paired_fold_differences`) et sur la figure 6.4, l'écart est **Δ = ML-11 − A**. Il est négatif quand ML-11 est inférieur à A.
+
 **Écart exact** (valeurs non arrondies) :
 - F1 macro en CV : A 0,9917849425 ; ML-11 0,9794224139 ;
-- écart des moyennes = écart apparié moyen = **−0,0123625286** ;
+- Δ = ML-11 − A = **−0,0123625286** (écart des moyennes = moyenne des écarts appariés), soit **A − ML-11 = +0,0123625286** ;
 - écart-type des 10 écarts appariés : 0,0104 ; écart-type de A entre plis : 0,0156.
-- Au test : F1 macro −0,0109 (0,9993 → 0,9884). Rappel de `high` : 1,000 → 0,963, soit 1 alerte sur 27.
+- Au test : F1 macro de A 0,9993, de ML-11 0,9884, soit Δ = −0,0109. Rappel de `high` : 1,000 pour A, 0,963 pour ML-11, soit 1 alerte sur 27.
 
 **Lecture : influence réelle de `rule_level`.**
-- Le retrait de `rule_level` fait baisser A **dans les 10 plis**, mais d'environ 1,2 point de F1 macro, une baisse de l'ordre de la dispersion de A entre plis.
-- **Sans `rule_level`, `a1_class` reste retrouvée presque entièrement.** La description et les groupes identifient la règle Wazuh, dont le niveau est fixe : 57,2 % des lignes de test sont déjà retrouvables par simple recherche de leur description.
-- Conclusion : `rule_level` n'est pas la seule voie par laquelle la cible de A est accessible. La fuite structurelle de A tient à la cible elle-même, dérivée des règles, plus qu'à cette seule variable.
+- Retirer `rule_level` fait baisser le F1 macro **dans les 10 plis**, d'environ 1,2 point (A − ML-11 = +0,0124). Cette baisse est de l'ordre de la dispersion de A entre plis.
+- **Sans `rule_level`, `a1_class` reste presque entièrement retrouvée** : F1 macro de ML-11 de 0,979 en CV.
+- **Hypothèse, compatible avec les données mais non démontrée :** d'autres variables, notamment `rule_description` et `rule_groups`, servent de substituts à `rule_level`. Le niveau d'une règle Wazuh est fixe. Une seule preuve est descriptive : 57,2 % des lignes de test ont une description vue en entraînement avec une seule classe, la leur. Aucune analyse d'importance ni d'ablation de ces variables n'a été faite. Leur contribution respective n'est donc pas mesurée.
+- Conclusion limitée à ce que ML-11 établit : `rule_level` n'est pas indispensable pour retrouver `a1_class` dans ce jeu. ML-11 ne permet pas de dire quelle autre variable porte l'information.
 - Aucun test statistique n'est appliqué : les plis partagent 8/9 de leurs données d'entraînement, donc les écarts ne sont pas indépendants.
 - ML-11 ne corrige ni la cible dérivée des règles ni le mélange des exécutions, et ne se généralise pas à B.
 
@@ -190,7 +193,7 @@ Source : `results/b_temporal/metrics.json` (figure 6.5).
 ## 6.7 Discussion
 
 1. **Deux protocoles.** A (F1 macro en CV de 0,992) et B (F1 macro de 0,893 sur la campagne 3) changent à la fois les étiquettes, la présence de `rule_level` et le découpage. Leur écart **ne s'attribue ni à la fuite ni à `rule_level` seuls**.
-2. **ML-11**, seule comparaison contrôlée, montre une dépendance de A envers `rule_level` faible mais systématique. L'essentiel de la performance de A vient de variables qui identifient la règle Wazuh.
+2. **ML-11**, seule comparaison contrôlée, montre une dépendance de A envers `rule_level` faible mais systématique (Δ = ML-11 − A = −0,012 en F1 macro, 10 plis sur 10). Sans `rule_level`, la performance reste très élevée : d'autres variables portent donc l'information de classe, sans que ML-11 permette de dire lesquelles.
 3. **B** est le seul protocole qui évalue la détection d'une activité réellement jouée, sur une campagne jamais vue. Il détecte 32 des 44 alertes d'attaque, sans fausse alerte sur la seule session normale du test.
    - Pour 7 manques, une hypothèse d'étiquetage discutable par la règle de fenêtre est plausible (santé de l'agent, SMB). Elle reste à vérifier.
    - Les 5 autres concernent des signatures rares à l'entraînement, jouées à une heure associée à l'activité normale.
