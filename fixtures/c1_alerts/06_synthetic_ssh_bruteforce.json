@@ -1,0 +1,46 @@
+{
+  "id": "1795300000.000006",
+  "timestamp": "2026-11-26T10:05:00.000+0000",
+  "@timestamp": "2026-11-26T10:05:00.000Z",
+  "agent": {
+    "id": "006",
+    "name": "UBUNTU-LAB-SYNTHETIC",
+    "ip": "192.0.2.10"
+  },
+  "manager": {
+    "name": "ubuntu2204"
+  },
+  "rule": {
+    "id": "5712",
+    "level": 10,
+    "firedtimes": 10,
+    "description": "[FIXTURE SYNTHETIQUE] SSH brute force attempts with an invalid user",
+    "groups": [
+      "syslog",
+      "sshd",
+      "authentication_failures"
+    ],
+    "mitre": {
+      "id": [
+        "T1110"
+      ],
+      "technique": [
+        "Brute Force"
+      ],
+      "tactic": [
+        "Credential Access"
+      ]
+    }
+  },
+  "data": {
+    "srcip": "198.51.100.23",
+    "srcuser": "invalid_lab_user"
+  },
+  "decoder": {
+    "name": "sshd"
+  },
+  "input": {
+    "type": "log"
+  },
+  "location": "/var/log/auth.log"
+}

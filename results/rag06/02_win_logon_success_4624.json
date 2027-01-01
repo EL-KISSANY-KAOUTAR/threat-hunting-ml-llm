@@ -1,0 +1,40 @@
+{
+  "alert_id": "1795289943.3823681",
+  "test_mode": "rag06_fixture_without_c4",
+  "guide": "1. OBSERVATIONS  \nL’alerte Wazuh C1 correspond à un événement de connexion réussie (EventID 4624) sur un système Windows, avec un processus `services.exe` et un utilisateur `WIN11-AGENT$`. Le niveau d’alerte est 3, indiquant une alerte modérée. Le verdict ML C4 est indisponible. Aucune information supplémentaire n’est fournie pour confirmer une activité malveillante.\n\n2. HYPOTHESES MITRE  \n- **T1547.004 - Winlogon Helper DLL** : L’ouverture de session via `services.exe` peut être liée à l’exécution de DLLs via Winlogon, notamment si des modifications ont été apportées aux clés de registre associées à `Winlogon\\Userinit` ou `Winlogon\\Shell` [S3].  \n- **T1547 - Boot or Logon Autostart Execution** : L’ouverture de session peut être exploitée pour exécuter des programmes au démarrage ou à la connexion, notamment via des clés de registre de configuration [S2].\n\n3. RECOMMANDATIONS SOC  \n- Vérifier les clés de registre `HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon` et `HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon` pour détecter des modifications suspectes [S3].  \n- Analyser les scripts de connexion associés au compte `WIN11-AGENT$` pour identifier des exécutions automatiques de scripts malveillants [S1].  \n- Examiner les logs d’activité des processus `services.exe` et vérifier leur origine et leur comportement [S2].\n\n4. LIMITES  \nLe verdict ML C4 est indisponible, limitant l’analyse contextuelle. L’alerte ne fournit pas de preuve directe d’une activité malveillante. Les hypothèses MITRE reposent sur des associations possibles et nécessitent une investigation approfondie.",
+  "sources": [
+    {
+      "ref": "S1",
+      "attack_id": "T1037.001",
+      "title": "Logon Script (Windows)",
+      "url": "https://attack.mitre.org/techniques/T1037/001"
+    },
+    {
+      "ref": "S2",
+      "attack_id": "T1547",
+      "title": "Boot or Logon Autostart Execution",
+      "url": "https://attack.mitre.org/techniques/T1547"
+    },
+    {
+      "ref": "S3",
+      "attack_id": "T1547.004",
+      "title": "Winlogon Helper DLL",
+      "url": "https://attack.mitre.org/techniques/T1547/004"
+    }
+  ],
+  "citation_check": {
+    "passed": true,
+    "n_citations": 5,
+    "invalid_citations": []
+  },
+  "mitre_check": {
+    "passed": true,
+    "mentioned_ids": [
+      "T1547",
+      "T1547.004"
+    ],
+    "unsupported_ids": []
+  },
+  "llm_model": "qwen3:8b",
+  "latency_s": 361.48
+}

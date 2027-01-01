@@ -1,0 +1,37 @@
+{
+  "alert_id": "1795290089.3841566",
+  "test_mode": "rag06_fixture_without_c4",
+  "guide": "1. OBSERVATIONS  \nL'alerte Wazuh (C1) signale un événement système Windows (ID 1796) lié à l'erreur de mise à jour du démarrage sécurisé (SBAT). L'erreur indique que le démarrage sécurisé n’est pas activé sur l’ordinateur. Le verdict ML (C4) est indisponible. Aucune action suspecte n’est directement observée dans les logs.\n\n2. HYPOTHESES MITRE  \nAucune technique MITRE ne peut être justifiée par les observations ou les documents fournis. L'alerte ne montre pas de comportement malveillant ou de modification des logs, ni de tentative de compromission.\n\n3. RECOMMANDATIONS SOC  \n- Vérifier l’état du démarrage sécurisé sur l’ordinateur WIN11-AGENT [S1].  \n- Examiner les politiques d’audit des logs Windows pour détecter toute modification [S2].  \n- Contrôler les tentatives de connexion récentes pour identifier d’éventuelles attaques de type password spraying [S3].\n\n4. LIMITES  \nLe verdict ML est indisponible. Aucune preuve de compromission n’est disponible. Les hypothèses MITRE ne peuvent pas être établies en raison de l’absence de comportements suspects dans les logs.",
+  "sources": [
+    {
+      "ref": "S1",
+      "attack_id": "T1685.005",
+      "title": "Clear Windows Event Logs",
+      "url": "https://attack.mitre.org/techniques/T1685/005"
+    },
+    {
+      "ref": "S2",
+      "attack_id": "T1685.001",
+      "title": "Disable or Modify Windows Event Log",
+      "url": "https://attack.mitre.org/techniques/T1685/001"
+    },
+    {
+      "ref": "S3",
+      "attack_id": "T1110.003",
+      "title": "Password Spraying",
+      "url": "https://attack.mitre.org/techniques/T1110/003"
+    }
+  ],
+  "citation_check": {
+    "passed": true,
+    "n_citations": 3,
+    "invalid_citations": []
+  },
+  "mitre_check": {
+    "passed": true,
+    "mentioned_ids": [],
+    "unsupported_ids": []
+  },
+  "llm_model": "qwen3:8b",
+  "latency_s": 200.91
+}

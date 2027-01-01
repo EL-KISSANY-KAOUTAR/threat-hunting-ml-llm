@@ -1,0 +1,42 @@
+{
+  "alert_id": "1795289867.3791457",
+  "test_mode": "rag06_fixture_without_c4",
+  "guide": "1. OBSERVATIONS  \nL’alerte Wazuh (C1) signale la création d’un processus `conhost.exe` lié à l’exécution d’une commande `rmdir` via `cmd.exe`. Le niveau d’alerte est 3 (modérée). Le verdict ML (C4) est indisponible. L’analyse montre une exécution de commande Windows, sans indication claire de compromission.\n\n2. HYPOTHESES MITRE  \n- **T1059.003 - Windows Command Shell** : L’exécution de `rmdir` via `cmd.exe` correspond à l’utilisation du shell Windows, comme décrit dans [S1].  \n- **T1087 - Account Discovery** : La suppression de répertoires dans `AppData\\\\Local\\\\Microsoft\\\\OneDrive` peut être liée à la découverte d’informations d’identification, comme mentionné dans [S1].\n\n3. RECOMMANDATIONS SOC  \n- Vérifier les accès et les permissions de l’utilisateur `WIN11-AGENT\\\\analyst` sur les répertoires OneDrive ([S1]).  \n- Analyser les processus parents et les commandes exécutées via `cmd.exe` pour identifier d’éventuelles exécutions malveillantes ([S1]).  \n- Examiner les logs de connexion SSH et les connexions distantes pour détecter d’éventuelles exécutions à distance ([S1]).\n\n4. LIMITES  \nLe verdict ML est indisponible. L’alerte ne prouve pas une attaque. L’hypothèse de mouvement lateral ne peut être émise sans preuve supplémentaire. Les techniques MITRE proposées sont justifiées par les observations et les sources, mais ne constituent pas une preuve.",
+  "sources": [
+    {
+      "ref": "S1",
+      "attack_id": "T1059.003",
+      "title": "Windows Command Shell",
+      "url": "https://attack.mitre.org/techniques/T1059/003"
+    },
+    {
+      "ref": "S2",
+      "attack_id": "T1569.002",
+      "title": "Service Execution",
+      "url": "https://attack.mitre.org/techniques/T1569/002"
+    },
+    {
+      "ref": "S3",
+      "attack_id": "T1546.017",
+      "title": "Udev Rules",
+      "url": "https://attack.mitre.org/techniques/T1546/017"
+    }
+  ],
+  "citation_check": {
+    "passed": true,
+    "n_citations": 5,
+    "invalid_citations": []
+  },
+  "mitre_check": {
+    "passed": false,
+    "mentioned_ids": [
+      "T1059.003",
+      "T1087"
+    ],
+    "unsupported_ids": [
+      "T1087"
+    ]
+  },
+  "llm_model": "qwen3:8b",
+  "latency_s": 302.78
+}
