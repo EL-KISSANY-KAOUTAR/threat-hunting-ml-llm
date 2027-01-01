@@ -1,0 +1,33 @@
+{
+  "problem": "Un utilisateur 'ubuntu' a ouvert une session pour l'utilisateur 'root' via sudo.",
+  "severity": {
+    "level": "medium",
+    "justification": "L'alerte indique une session ouverte pour l'utilisateur root, ce qui peut représenter un risque de compromission ou d'escalade de privilèges."
+  },
+  "mitre": {
+    "tactics": [
+      "Defense Evasion",
+      "Persistence",
+      "Privilege Escalation",
+      "Initial Access"
+    ],
+    "techniques": [
+      "T1078"
+    ]
+  },
+  "compliance": {
+    "observations": [
+      "PCI DSS 10.2.5",
+      "HIPAA 164.312.b",
+      "TSC CC6.8",
+      "TSC CC7.2",
+      "TSC CC7.3",
+      "NIST 800-53 AU.14",
+      "NIST 800-53 AC.7",
+      "GDPR IV_32.2",
+      "GPG 7.8",
+      "GPG 7.9"
+    ],
+    "confirmed_violation": false
+  }
+}
