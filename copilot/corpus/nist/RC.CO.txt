@@ -1,0 +1,20 @@
+NIST CSF 2.0 ID: RC.CO
+Category: Incident Recovery Communication
+Function: RECOVER (RC)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+Assets and operations affected by a cybersecurity incident are restored
+
+Category description:
+Restoration activities are coordinated with internal and external parties
+
+Subcategories:
+RC.CO-03: Recovery activities and progress in restoring operational capabilities are communicated to designated internal and external stakeholders
+  - Implementation example RC.CO-03.358: Securely share recovery information, including restoration progress, consistent with response plans and information sharing agreements
+  - Implementation example RC.CO-03.359: Regularly update senior leadership on recovery status and restoration progress for major incidents
+  - Implementation example RC.CO-03.360: Follow the rules and protocols defined in contracts for incident information sharing between the organization and its suppliers
+  - Implementation example RC.CO-03.361: Coordinate crisis communication between the organization and its critical suppliers
+RC.CO-04: Public updates on incident recovery are shared using approved methods and messaging
+  - Implementation example RC.CO-04.362: Follow the organization's breach notification procedures for recovering from a data breach incident
+  - Implementation example RC.CO-04.363: Explain the steps being taken to recover from the incident and to prevent a recurrence

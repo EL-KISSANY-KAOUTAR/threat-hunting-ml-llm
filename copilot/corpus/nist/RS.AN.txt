@@ -1,0 +1,25 @@
+NIST CSF 2.0 ID: RS.AN
+Category: Incident Analysis
+Function: RESPOND (RS)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+Actions regarding a detected cybersecurity incident are taken
+
+Category description:
+Investigations are conducted to ensure effective response and support forensics and recovery activities
+
+Subcategories:
+RS.AN-03: Analysis is performed to establish what has taken place during an incident and the root cause of the incident
+  - Implementation example RS.AN-03.321: Determine the sequence of events that occurred during the incident and which assets and resources were involved in each event
+  - Implementation example RS.AN-03.322: Attempt to determine what vulnerabilities, threats, and threat actors were directly or indirectly involved in the incident
+  - Implementation example RS.AN-03.323: Analyze the incident to find the underlying, systemic root causes
+  - Implementation example RS.AN-03.324: Check any cyber deception technology for additional information on attacker behavior
+RS.AN-06: Actions performed during an investigation are recorded, and the records' integrity and provenance are preserved
+  - Implementation example RS.AN-06.325: Require each incident responder and others (e.g., system administrators, cybersecurity engineers) who perform incident response tasks to record their actions and make the record immutable
+  - Implementation example RS.AN-06.326: Require the incident lead to document the incident in detail and be responsible for preserving the integrity of the documentation and the sources of all information being reported
+RS.AN-07: Incident data and metadata are collected, and their integrity and provenance are preserved
+  - Implementation example RS.AN-07.327: Collect, preserve, and safeguard the integrity of all pertinent incident data and metadata (e.g., data source, date/time of collection) based on evidence preservation and chain-of-custody procedures
+RS.AN-08: An incident's magnitude is estimated and validated
+  - Implementation example RS.AN-08.328: Review other potential targets of the incident to search for indicators of compromise and evidence of persistence
+  - Implementation example RS.AN-08.329: Automatically run tools on targets to look for indicators of compromise and evidence of persistence

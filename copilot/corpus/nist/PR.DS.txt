@@ -1,0 +1,31 @@
+NIST CSF 2.0 ID: PR.DS
+Category: Data Security
+Function: PROTECT (PR)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+Safeguards to manage the organization's cybersecurity risks are used
+
+Category description:
+Data are managed consistent with the organization's risk strategy to protect the confidentiality, integrity, and availability of information
+
+Subcategories:
+PR.DS-01: The confidentiality, integrity, and availability of data-at-rest are protected
+  - Implementation example PR.DS-01.223: Use encryption, digital signatures, and cryptographic hashes to protect the confidentiality and integrity of stored data in files, databases, virtual machine disk images, container images, and other resources
+  - Implementation example PR.DS-01.224: Use full disk encryption to protect data stored on user endpoints
+  - Implementation example PR.DS-01.225: Confirm the integrity of software by validating signatures
+  - Implementation example PR.DS-01.226: Restrict the use of removable media to prevent data exfiltration
+  - Implementation example PR.DS-01.227: Physically secure removable media containing unencrypted sensitive information, such as within locked offices or file cabinets
+PR.DS-02: The confidentiality, integrity, and availability of data-in-transit are protected
+  - Implementation example PR.DS-02.228: Use encryption, digital signatures, and cryptographic hashes to protect the confidentiality and integrity of network communications
+  - Implementation example PR.DS-02.229: Automatically encrypt or block outbound emails and other communications that contain sensitive data, depending on the data classification
+  - Implementation example PR.DS-02.230: Block access to personal email, file sharing, file storage services, and other personal communications applications and services from organizational systems and networks
+  - Implementation example PR.DS-02.231: Prevent reuse of sensitive data from production environments (e.g., customer records) in development, testing, and other non-production environments
+PR.DS-10: The confidentiality, integrity, and availability of data-in-use are protected
+  - Implementation example PR.DS-10.232: Remove data that must remain confidential (e.g., from processors and memory) as soon as it is no longer needed
+  - Implementation example PR.DS-10.233: Protect data in use from access by other users and processes of the same platform
+PR.DS-11: Backups of data are created, protected, maintained, and tested
+  - Implementation example PR.DS-11.234: Continuously back up critical data in near-real-time, and back up other data frequently at agreed-upon schedules
+  - Implementation example PR.DS-11.235: Test backups and restores for all types of data sources at least annually
+  - Implementation example PR.DS-11.236: Securely store some backups offline and offsite so that an incident or disaster will not damage them
+  - Implementation example PR.DS-11.237: Enforce geographic separation and geolocation restrictions for data backup storage

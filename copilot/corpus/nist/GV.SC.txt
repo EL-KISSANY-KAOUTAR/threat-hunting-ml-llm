@@ -1,0 +1,76 @@
+NIST CSF 2.0 ID: GV.SC
+Category: Cybersecurity Supply Chain Risk Management
+Function: GOVERN (GV)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+The organization's cybersecurity risk management strategy, expectations, and policy are established, communicated, and monitored
+
+Category description:
+Cyber supply chain risk management processes are identified, established, managed, monitored, and improved by organizational stakeholders
+
+Subcategories:
+GV.SC-01: A cybersecurity supply chain risk management program, strategy, objectives, policies, and processes are established and agreed to by organizational stakeholders
+  - Implementation example GV.SC-01.066: Establish a strategy that expresses the objectives of the cybersecurity supply chain risk management program
+  - Implementation example GV.SC-01.067: Develop the cybersecurity supply chain risk management program, including a plan (with milestones), policies, and procedures that guide implementation and improvement of the program, and share the policies and procedures with the organizational stakeholders
+  - Implementation example GV.SC-01.068: Develop and implement program processes based on the strategy, objectives, policies, and procedures that are agreed upon and performed by the organizational stakeholders
+  - Implementation example GV.SC-01.069: Establish a cross-organizational mechanism that ensures alignment between functions that contribute to cybersecurity supply chain risk management, such as cybersecurity, IT, operations, legal, human resources, and engineering
+GV.SC-02: Cybersecurity roles and responsibilities for suppliers, customers, and partners are established, communicated, and coordinated internally and externally
+  - Implementation example GV.SC-02.070: Identify one or more specific roles or positions that will be responsible and accountable for planning, resourcing, and executing cybersecurity supply chain risk management activities
+  - Implementation example GV.SC-02.071: Document cybersecurity supply chain risk management roles and responsibilities in policy
+  - Implementation example GV.SC-02.072: Create responsibility matrixes to document who will be responsible and accountable for cybersecurity supply chain risk management activities and how those teams and individuals will be consulted and informed
+  - Implementation example GV.SC-02.073: Include cybersecurity supply chain risk management responsibilities and performance requirements in personnel descriptions to ensure clarity and improve accountability
+  - Implementation example GV.SC-02.074: Document performance goals for personnel with cybersecurity risk management-specific responsibilities, and periodically measure them to demonstrate and improve performance
+  - Implementation example GV.SC-02.075: Develop roles and responsibilities for suppliers, customers, and business partners to address shared responsibilities for applicable cybersecurity risks, and integrate them into organizational policies and applicable third-party agreements
+  - Implementation example GV.SC-02.076: Internally communicate cybersecurity supply chain risk management roles and responsibilities for third parties
+  - Implementation example GV.SC-02.077: Establish rules and protocols for information sharing and reporting processes between the organization and its suppliers
+GV.SC-03: Cybersecurity supply chain risk management is integrated into cybersecurity and enterprise risk management, risk assessment, and improvement processes
+  - Implementation example GV.SC-03.078: Identify areas of alignment and overlap with cybersecurity and enterprise risk management
+  - Implementation example GV.SC-03.079: Establish integrated control sets for cybersecurity risk management and cybersecurity supply chain risk management
+  - Implementation example GV.SC-03.080: Integrate cybersecurity supply chain risk management into improvement processes
+  - Implementation example GV.SC-03.081: Escalate material cybersecurity risks in supply chains to senior management, and address them at the enterprise risk management level
+GV.SC-04: Suppliers are known and prioritized by criticality
+  - Implementation example GV.SC-04.082: Develop criteria for supplier criticality based on, for example, the sensitivity of data processed or possessed by suppliers, the degree of access to the organization's systems, and the importance of the products or services to the organization's mission
+  - Implementation example GV.SC-04.083: Keep a record of all suppliers, and prioritize suppliers based on the criticality criteria
+GV.SC-05: Requirements to address cybersecurity risks in supply chains are established, prioritized, and integrated into contracts and other types of agreements with suppliers and other relevant third parties
+  - Implementation example GV.SC-05.084: Establish security requirements for suppliers, products, and services commensurate with their criticality level and potential impact if compromised
+  - Implementation example GV.SC-05.085: Include all cybersecurity and supply chain requirements that third parties must follow and how compliance with the requirements may be verified in default contractual language
+  - Implementation example GV.SC-05.086: Define the rules and protocols for information sharing between the organization and its suppliers and sub-tier suppliers in agreements
+  - Implementation example GV.SC-05.087: Manage risk by including security requirements in agreements based on their criticality and potential impact if compromised
+  - Implementation example GV.SC-05.088: Define security requirements in service-level agreements (SLAs) for monitoring suppliers for acceptable security performance throughout the supplier relationship lifecycle
+  - Implementation example GV.SC-05.089: Contractually require suppliers to disclose cybersecurity features, functions, and vulnerabilities of their products and services for the life of the product or the term of service
+  - Implementation example GV.SC-05.090: Contractually require suppliers to provide and maintain a current component inventory (e.g., software or hardware bill of materials) for critical products
+  - Implementation example GV.SC-05.091: Contractually require suppliers to vet their employees and guard against insider threats
+  - Implementation example GV.SC-05.092: Contractually require suppliers to provide evidence of performing acceptable security practices through, for example, self-attestation, conformance to known standards, certifications, or inspections
+  - Implementation example GV.SC-05.093: Specify in contracts and other agreements the rights and responsibilities of the organization, its suppliers, and their supply chains, with respect to potential cybersecurity risks
+GV.SC-06: Planning and due diligence are performed to reduce risks before entering into formal supplier or other third-party relationships
+  - Implementation example GV.SC-06.094: Perform thorough due diligence on prospective suppliers that is consistent with procurement planning and commensurate with the level of risk, criticality, and complexity of each supplier relationship
+  - Implementation example GV.SC-06.095: Assess the suitability of the technology and cybersecurity capabilities and the risk management practices of prospective suppliers
+  - Implementation example GV.SC-06.096: Conduct supplier risk assessments against business and applicable cybersecurity requirements
+  - Implementation example GV.SC-06.097: Assess the authenticity, integrity, and security of critical products prior to acquisition and use
+GV.SC-07: The risks posed by a supplier, their products and services, and other third parties are understood, recorded, prioritized, assessed, responded to, and monitored over the course of the relationship
+  - Implementation example GV.SC-07.098: Adjust assessment formats and frequencies based on the third party's reputation and the criticality of the products or services they provide
+  - Implementation example GV.SC-07.099: Evaluate third parties' evidence of compliance with contractual cybersecurity requirements, such as self-attestations, warranties, certifications, and other artifacts
+  - Implementation example GV.SC-07.100: Monitor critical suppliers to ensure that they are fulfilling their security obligations throughout the supplier relationship lifecycle using a variety of methods and techniques, such as inspections, audits, tests, or other forms of evaluation
+  - Implementation example GV.SC-07.101: Monitor critical suppliers, services, and products for changes to their risk profiles, and reevaluate supplier criticality and risk impact accordingly
+  - Implementation example GV.SC-07.102: Plan for unexpected supplier and supply chain-related interruptions to ensure business continuity
+GV.SC-08: Relevant suppliers and other third parties are included in incident planning, response, and recovery activities
+  - Implementation example GV.SC-08.103: Define and use rules and protocols for reporting incident response and recovery activities and the status between the organization and its suppliers
+  - Implementation example GV.SC-08.104: Identify and document the roles and responsibilities of the organization and its suppliers for incident response
+  - Implementation example GV.SC-08.105: Include critical suppliers in incident response exercises and simulations
+  - Implementation example GV.SC-08.106: Define and coordinate crisis communication methods and protocols between the organization and its critical suppliers
+  - Implementation example GV.SC-08.107: Conduct collaborative lessons learned sessions with critical suppliers
+GV.SC-09: Supply chain security practices are integrated into cybersecurity and enterprise risk management programs, and their performance is monitored throughout the technology product and service life cycle
+  - Implementation example GV.SC-09.108: Policies and procedures require provenance records for all acquired technology products and services
+  - Implementation example GV.SC-09.109: Periodically provide risk reporting to leaders about how acquired components are proven to be untampered and authentic
+  - Implementation example GV.SC-09.110: Communicate regularly among cybersecurity risk managers and operations personnel about the need to acquire software patches, updates, and upgrades only from authenticated and trustworthy software providers
+  - Implementation example GV.SC-09.111: Review policies to ensure that they require approved supplier personnel to perform maintenance on supplier products
+  - Implementation example GV.SC-09.112: Policies and procedure require checking upgrades to critical hardware for unauthorized changes
+GV.SC-10: Cybersecurity supply chain risk management plans include provisions for activities that occur after the conclusion of a partnership or service agreement
+  - Implementation example GV.SC-10.113: Establish processes for terminating critical relationships under both normal and adverse circumstances
+  - Implementation example GV.SC-10.114: Define and implement plans for component end-of-life maintenance support and obsolescence
+  - Implementation example GV.SC-10.115: Verify that supplier access to organization resources is deactivated promptly when it is no longer needed
+  - Implementation example GV.SC-10.116: Verify that assets containing the organization's data are returned or properly disposed of in a timely, controlled, and safe manner
+  - Implementation example GV.SC-10.117: Develop and execute a plan for terminating or transitioning supplier relationships that takes supply chain security risk and resiliency into account
+  - Implementation example GV.SC-10.118: Mitigate risks to data and systems created by supplier termination
+  - Implementation example GV.SC-10.119: Manage data leakage risks associated with supplier termination

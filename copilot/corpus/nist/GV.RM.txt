@@ -1,0 +1,40 @@
+NIST CSF 2.0 ID: GV.RM
+Category: Risk Management Strategy
+Function: GOVERN (GV)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+The organization's cybersecurity risk management strategy, expectations, and policy are established, communicated, and monitored
+
+Category description:
+The organization's priorities, constraints, risk tolerance and appetite statements, and assumptions are established, communicated, and used to support operational risk decisions
+
+Subcategories:
+GV.RM-01: Risk management objectives are established and agreed to by organizational stakeholders
+  - Implementation example GV.RM-01.012: Update near-term and long-term cybersecurity risk management objectives as part of annual strategic planning and when major changes occur
+  - Implementation example GV.RM-01.013: Establish measurable objectives for cybersecurity risk management (e.g., manage the quality of user training, ensure adequate risk protection for industrial control systems)
+  - Implementation example GV.RM-01.014: Senior leaders agree about cybersecurity objectives and use them for measuring and managing risk and performance
+GV.RM-02: Risk appetite and risk tolerance statements are established, communicated, and maintained
+  - Implementation example GV.RM-02.015: Determine and communicate risk appetite statements that convey expectations about the appropriate level of risk for the organization
+  - Implementation example GV.RM-02.016: Translate risk appetite statements into specific, measurable, and broadly understandable risk tolerance statements
+  - Implementation example GV.RM-02.017: Refine organizational objectives and risk appetite periodically based on known risk exposure and residual risk
+GV.RM-03: Cybersecurity risk management activities and outcomes are included in enterprise risk management processes
+  - Implementation example GV.RM-03.018: Aggregate and manage cybersecurity risks alongside other enterprise risks (e.g., compliance, financial, operational, regulatory, reputational, safety)
+  - Implementation example GV.RM-03.019: Include cybersecurity risk managers in enterprise risk management planning
+  - Implementation example GV.RM-03.020: Establish criteria for escalating cybersecurity risks within enterprise risk management
+GV.RM-04: Strategic direction that describes appropriate risk response options is established and communicated
+  - Implementation example GV.RM-04.021: Specify criteria for accepting and avoiding cybersecurity risk for various classifications of data
+  - Implementation example GV.RM-04.022: Determine whether to purchase cybersecurity insurance
+  - Implementation example GV.RM-04.023: Document conditions under which shared responsibility models are acceptable (e.g., outsourcing certain cybersecurity functions, having a third party perform financial transactions on behalf of the organization, using public cloud-based services)
+GV.RM-05: Lines of communication across the organization are established for cybersecurity risks, including risks from suppliers and other third parties
+  - Implementation example GV.RM-05.024: Determine how to update senior executives, directors, and management on the organization's cybersecurity posture at agreed-upon intervals
+  - Implementation example GV.RM-05.025: Identify how all departments across the organization - such as management, operations, internal auditors, legal, acquisition, physical security, and HR - will communicate with each other about cybersecurity risks
+GV.RM-06: A standardized method for calculating, documenting, categorizing, and prioritizing cybersecurity risks is established and communicated
+  - Implementation example GV.RM-06.026: Establish criteria for using a quantitative approach to cybersecurity risk analysis, and specify probability and exposure formulas
+  - Implementation example GV.RM-06.027: Create and use templates (e.g., a risk register) to document cybersecurity risk information (e.g., risk description, exposure, treatment, and ownership)
+  - Implementation example GV.RM-06.028: Establish criteria for risk prioritization at the appropriate levels within the enterprise
+  - Implementation example GV.RM-06.029: Use a consistent list of risk categories to support integrating, aggregating, and comparing cybersecurity risks
+GV.RM-07: Strategic opportunities (i.e., positive risks) are characterized and are included in organizational cybersecurity risk discussions
+  - Implementation example GV.RM-07.030: Define and communicate guidance and methods for identifying opportunities and including them in risk discussions (e.g., strengths, weaknesses, opportunities, and threats [SWOT] analysis)
+  - Implementation example GV.RM-07.031: Identify stretch goals and document them
+  - Implementation example GV.RM-07.032: Calculate, document, and prioritize positive risks alongside negative risks

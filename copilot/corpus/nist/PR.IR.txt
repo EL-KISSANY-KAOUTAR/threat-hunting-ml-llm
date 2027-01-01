@@ -1,0 +1,27 @@
+NIST CSF 2.0 ID: PR.IR
+Category: Technology Infrastructure Resilience
+Function: PROTECT (PR)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+Safeguards to manage the organization's cybersecurity risks are used
+
+Category description:
+Security architectures are managed with the organization's risk strategy to protect asset confidentiality, integrity, and availability, and organizational resilience
+
+Subcategories:
+PR.IR-01: Networks and environments are protected from unauthorized logical access and usage
+  - Implementation example PR.IR-01.260: Logically segment organization networks and cloud-based platforms according to trust boundaries and platform types (e.g., IT, IoT, OT, mobile, guests), and permit required communications only between segments
+  - Implementation example PR.IR-01.261: Logically segment organization networks from external networks, and permit only necessary communications to enter the organization's networks from the external networks
+  - Implementation example PR.IR-01.262: Implement zero trust architectures to restrict network access to each resource to the minimum necessary
+  - Implementation example PR.IR-01.263: Check the cyber health of endpoints before allowing them to access and use production resources
+PR.IR-02: The organization's technology assets are protected from environmental threats
+  - Implementation example PR.IR-02.264: Protect organizational equipment from known environmental threats, such as flooding, fire, wind, and excessive heat and humidity
+  - Implementation example PR.IR-02.265: Include protection from environmental threats and provisions for adequate operating infrastructure in requirements for service providers that operate systems on the organization's behalf
+PR.IR-03: Mechanisms are implemented to achieve resilience requirements in normal and adverse situations
+  - Implementation example PR.IR-03.266: Avoid single points of failure in systems and infrastructure
+  - Implementation example PR.IR-03.267: Use load balancing to increase capacity and improve reliability
+  - Implementation example PR.IR-03.268: Use high-availability components like redundant storage and power supplies to improve system reliability
+PR.IR-04: Adequate resource capacity to ensure availability is maintained
+  - Implementation example PR.IR-04.269: Monitor usage of storage, power, compute, network bandwidth, and other resources
+  - Implementation example PR.IR-04.270: Forecast future needs, and scale resources accordingly

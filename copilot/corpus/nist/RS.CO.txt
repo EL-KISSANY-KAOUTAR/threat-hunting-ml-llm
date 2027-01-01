@@ -1,0 +1,23 @@
+NIST CSF 2.0 ID: RS.CO
+Category: Incident Response Reporting and Communication
+Function: RESPOND (RS)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+Actions regarding a detected cybersecurity incident are taken
+
+Category description:
+Response activities are coordinated with internal and external stakeholders as required by laws, regulations, or policies
+
+Subcategories:
+RS.CO-02: Internal and external stakeholders are notified of incidents
+  - Implementation example RS.CO-02.330: Follow the organization's breach notification procedures after discovering a data breach incident, including notifying affected customers
+  - Implementation example RS.CO-02.331: Notify business partners and customers of incidents in accordance with contractual requirements
+  - Implementation example RS.CO-02.332: Notify law enforcement agencies and regulatory bodies of incidents based on criteria in the incident response plan and management approval
+RS.CO-03: Information is shared with designated internal and external stakeholders
+  - Implementation example RS.CO-03.333: Securely share information consistent with response plans and information sharing agreements
+  - Implementation example RS.CO-03.334: Voluntarily share information about an attacker's observed TTPs, with all sensitive data removed, with an Information Sharing and Analysis Center (ISAC)
+  - Implementation example RS.CO-03.335: Notify HR when malicious insider activity occurs
+  - Implementation example RS.CO-03.336: Regularly update senior leadership on the status of major incidents
+  - Implementation example RS.CO-03.337: Follow the rules and protocols defined in contracts for incident information sharing between the organization and its suppliers
+  - Implementation example RS.CO-03.338: Coordinate crisis communication methods between the organization and its critical suppliers

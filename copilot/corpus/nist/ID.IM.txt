@@ -1,0 +1,33 @@
+NIST CSF 2.0 ID: ID.IM
+Category: Improvement
+Function: IDENTIFY (ID)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+The organization's current cybersecurity risks are understood
+
+Category description:
+Improvements to organizational cybersecurity risk management processes, procedures and activities are identified across all CSF Functions
+
+Subcategories:
+ID.IM-01: Improvements are identified from evaluations
+  - Implementation example ID.IM-01.177: Perform self-assessments of critical services that take current threats and TTPs into consideration
+  - Implementation example ID.IM-01.178: Invest in third-party assessments or independent audits of the effectiveness of the organization's cybersecurity program to identify areas that need improvement
+  - Implementation example ID.IM-01.179: Constantly evaluate compliance with selected cybersecurity requirements through automated means
+ID.IM-02: Improvements are identified from security tests and exercises, including those done in coordination with suppliers and relevant third parties
+  - Implementation example ID.IM-02.180: Identify improvements for future incident response activities based on findings from incident response assessments (e.g., tabletop exercises and simulations, tests, internal reviews, independent audits)
+  - Implementation example ID.IM-02.181: Identify improvements for future business continuity, disaster recovery, and incident response activities based on exercises performed in coordination with critical service providers and product suppliers
+  - Implementation example ID.IM-02.182: Involve internal stakeholders (e.g., senior executives, legal department, HR) in security tests and exercises as appropriate
+  - Implementation example ID.IM-02.183: Perform penetration testing to identify opportunities to improve the security posture of selected high-risk systems as approved by leadership
+  - Implementation example ID.IM-02.184: Exercise contingency plans for responding to and recovering from the discovery that products or services did not originate with the contracted supplier or partner or were altered before receipt
+  - Implementation example ID.IM-02.185: Collect and analyze performance metrics using security tools and services to inform improvements to the cybersecurity program
+ID.IM-03: Improvements are identified from execution of operational processes, procedures, and activities
+  - Implementation example ID.IM-03.186: Conduct collaborative lessons learned sessions with suppliers
+  - Implementation example ID.IM-03.187: Annually review cybersecurity policies, processes, and procedures to take lessons learned into account
+  - Implementation example ID.IM-03.188: Use metrics to assess operational cybersecurity performance over time
+ID.IM-04: Incident response plans and other cybersecurity plans that affect operations are established, communicated, maintained, and improved
+  - Implementation example ID.IM-04.189: Establish contingency plans (e.g., incident response, business continuity, disaster recovery) for responding to and recovering from adverse events that can interfere with operations, expose confidential information, or otherwise endanger the organization's mission and viability
+  - Implementation example ID.IM-04.190: Include contact and communication information, processes for handling common scenarios, and criteria for prioritization, escalation, and elevation in all contingency plans
+  - Implementation example ID.IM-04.191: Create a vulnerability management plan to identify and assess all types of vulnerabilities and to prioritize, test, and implement risk responses
+  - Implementation example ID.IM-04.192: Communicate cybersecurity plans (including updates) to those responsible for carrying them out and to affected parties
+  - Implementation example ID.IM-04.193: Review and update all cybersecurity plans annually or when a need for significant improvements is identified

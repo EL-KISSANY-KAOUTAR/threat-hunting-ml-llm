@@ -1,0 +1,32 @@
+NIST CSF 2.0 ID: GV.RR
+Category: Roles, Responsibilities, and Authorities
+Function: GOVERN (GV)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+The organization's cybersecurity risk management strategy, expectations, and policy are established, communicated, and monitored
+
+Category description:
+Cybersecurity roles, responsibilities, and authorities to foster accountability, performance assessment, and continuous improvement are established and communicated
+
+Subcategories:
+GV.RR-01: Organizational leadership is responsible and accountable for cybersecurity risk and fosters a culture that is risk-aware, ethical, and continually improving
+  - Implementation example GV.RR-01.033: Leaders (e.g., directors) agree on their roles and responsibilities in developing, implementing, and assessing the organization's cybersecurity strategy
+  - Implementation example GV.RR-01.034: Share leaders' expectations regarding a secure and ethical culture, especially when current events present the opportunity to highlight positive or negative examples of cybersecurity risk management
+  - Implementation example GV.RR-01.035: Leaders direct the CISO to maintain a comprehensive cybersecurity risk strategy and review and update it at least annually and after major events
+  - Implementation example GV.RR-01.036: Conduct reviews to ensure adequate authority and coordination among those responsible for managing cybersecurity risk
+GV.RR-02: Roles, responsibilities, and authorities related to cybersecurity risk management are established, communicated, understood, and enforced
+  - Implementation example GV.RR-02.037: Document risk management roles and responsibilities in policy
+  - Implementation example GV.RR-02.038: Document who is responsible and accountable for cybersecurity risk management activities and how those teams and individuals are to be consulted and informed
+  - Implementation example GV.RR-02.039: Include cybersecurity responsibilities and performance requirements in personnel descriptions
+  - Implementation example GV.RR-02.040: Document performance goals for personnel with cybersecurity risk management responsibilities, and periodically measure performance to identify areas for improvement
+  - Implementation example GV.RR-02.041: Clearly articulate cybersecurity responsibilities within operations, risk functions, and internal audit functions
+GV.RR-03: Adequate resources are allocated commensurate with the cybersecurity risk strategy, roles, responsibilities, and policies
+  - Implementation example GV.RR-03.042: Conduct periodic management reviews to ensure that those given cybersecurity risk management responsibilities have the necessary authority
+  - Implementation example GV.RR-03.043: Identify resource allocation and investment in line with risk tolerance and response
+  - Implementation example GV.RR-03.044: Provide adequate and sufficient people, process, and technical resources to support the cybersecurity strategy
+GV.RR-04: Cybersecurity is included in human resources practices
+  - Implementation example GV.RR-04.045: Integrate cybersecurity risk management considerations into human resources processes (e.g., personnel screening, onboarding, change notification, offboarding)
+  - Implementation example GV.RR-04.046: Consider cybersecurity knowledge to be a positive factor in hiring, training, and retention decisions
+  - Implementation example GV.RR-04.047: Conduct background checks prior to onboarding new personnel for sensitive roles, and periodically repeat background checks for personnel with such roles
+  - Implementation example GV.RR-04.048: Define and enforce obligations for personnel to be aware of, adhere to, and uphold security policies as they relate to their roles

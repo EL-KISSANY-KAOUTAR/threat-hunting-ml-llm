@@ -1,0 +1,21 @@
+Document: NIST SP 800-61 Rev. 3 (April 2025) - Incident Response Recommendations and Considerations for Cybersecurity Risk Management: A CSF 2.0 Community Profile
+Section: 3 CSF 2.0 Community Profile for Cyber Incident Risk Management
+Source: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf
+
+Text:
+A CSF Community Profile is a baseline of CSF outcomes that is created and published to address shared interests and goals for reducing cybersecurity risk among a number of organizations. A Community Profile is typically developed for a particular sector, subsector, technology, threat type, or other use case [CSF2.0].
+This section defines NIST’s CSF 2.0 Community Profile for cyber incident risk management. It uses the CSF Core as the basis for highlighting and prioritizing cybersecurity outcomes that are important for incident response, makes recommendations, and provides other supporting information for certain CSF outcomes within the context of incident response [CSWP32]. The Community Profile is split into two tables: Table 2 covers Preparation (Govern, Identify, and Protect) and Lessons Learned (Identify-Improvement), while Table 3 covers Incident Response (Detect, Respond, and Recover).
+Each CSF 2.0 Function, Category, and Subcategory has its own row in one of the two tables. Each row’s relative priority within the context of incident response is indicated by one of the following:
+• High: Functions as a core incident response activity for most organizations
+• Medium: Directly supports incident response activities for most organizations
+• Low: Indirectly supports incident response activities for most organizations
+These priorities are intended as a starting point for organizations, who are encouraged to customize this Community Profile to reflect their own priorities and needs.
+The last column may contain one or more items that recommend what to do or describe additional considerations or supporting information for some rows. Each item in that column has an ID starting with one of the following:
+• “R” (recommendation: something the organization should do)
+• “C” (consideration: something the organization should consider doing)
+• “N” (note: additional information besides recommendations and considerations)
+An R, C, or N designation and its number can be appended to the row’s CSF ID to create an identifier that is unique within the Community Profile (e.g., “GV.OC-03.R1” is recommendation 1 for CSF Subcategory GV.OC-03).
+Recommendations, considerations, and notes made at a higher level of the CSF (Function or Category) also apply to their component elements (Categories or Subcategories).
+The recommendations, considerations, and notes supplement what the CSF 2.0 already provides through its documents and online resources. The recommendations, considerations, and notes are not comprehensive, and not all of them will be applicable to every organization. Technologies mentioned in recommendations, considerations, and notes are examples as of this writing and may become outdated.
+Some recommendations, considerations, and notes use terms that are not defined in this publication (e.g., “data breach”). Organizations that adopt the Community Profile should define these terms in the context of their own environments, use cases, and applicable laws and regulations. Readers may also choose to consult NIST’s glossary, which contains an aggregation of terms and definitions from numerous NIST standards, guidelines, and other publications.
+The Community Profile is intended for use by most organizations, regardless of sector, size, or other factors. Additional versions of this Community Profile could be developed for narrower audiences, such as federal agencies, small businesses, or educational institutions. For more information on CSF 2.0 Community Profiles, see the Framework Resource Center.

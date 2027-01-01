@@ -229,6 +229,8 @@ __marimo__/
 *.vmdk
 *.mp4
 .env
+# RAG-08 : sources NIST brutes telechargees (regenerables, voir copilot/corpus/README_RAG08.md)
+/data/raw/nist/
 # Sorties locales du smoke test ML-02 (donnees artificielles)
 models/rf_smoke.*
 /data/raw/enterprise-attack-20.1.json

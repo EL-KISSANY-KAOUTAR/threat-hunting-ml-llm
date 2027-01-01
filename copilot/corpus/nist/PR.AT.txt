@@ -1,0 +1,23 @@
+NIST CSF 2.0 ID: PR.AT
+Category: Awareness and Training
+Function: PROTECT (PR)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+Safeguards to manage the organization's cybersecurity risks are used
+
+Category description:
+The organization's personnel are provided with cybersecurity awareness and training so that they can perform their cybersecurity-related tasks
+
+Subcategories:
+PR.AT-01: Personnel are provided with awareness and training so that they possess the knowledge and skills to perform general tasks with cybersecurity risks in mind
+  - Implementation example PR.AT-01.214: Provide basic cybersecurity awareness and training to employees, contractors, partners, suppliers, and all other users of the organization's non-public resources
+  - Implementation example PR.AT-01.215: Train personnel to recognize social engineering attempts and other common attacks, report attacks and suspicious activity, comply with acceptable use policies, and perform basic cyber hygiene tasks (e.g., patching software, choosing passwords, protecting credentials)
+  - Implementation example PR.AT-01.216: Explain the consequences of cybersecurity policy violations, both to individual users and the organization as a whole
+  - Implementation example PR.AT-01.217: Periodically assess or test users on their understanding of basic cybersecurity practices
+  - Implementation example PR.AT-01.218: Require annual refreshers to reinforce existing practices and introduce new practices
+PR.AT-02: Individuals in specialized roles are provided with awareness and training so that they possess the knowledge and skills to perform relevant tasks with cybersecurity risks in mind
+  - Implementation example PR.AT-02.219: Identify the specialized roles within the organization that require additional cybersecurity training, such as physical and cybersecurity personnel, finance personnel, senior leadership, and anyone with access to business-critical data
+  - Implementation example PR.AT-02.220: Provide role-based cybersecurity awareness and training to all those in specialized roles, including contractors, partners, suppliers, and other third parties
+  - Implementation example PR.AT-02.221: Periodically assess or test users on their understanding of cybersecurity practices for their specialized roles
+  - Implementation example PR.AT-02.222: Require annual refreshers to reinforce existing practices and introduce new practices

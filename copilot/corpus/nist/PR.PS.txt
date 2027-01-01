@@ -1,0 +1,40 @@
+NIST CSF 2.0 ID: PR.PS
+Category: Platform Security
+Function: PROTECT (PR)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+Safeguards to manage the organization's cybersecurity risks are used
+
+Category description:
+The hardware, software (e.g., firmware, operating systems, applications), and services of physical and virtual platforms are managed consistent with the organization's risk strategy to protect their confidentiality, integrity, and availability
+
+Subcategories:
+PR.PS-01: Configuration management practices are established and applied
+  - Implementation example PR.PS-01.238: Establish, test, deploy, and maintain hardened baselines that enforce the organization's cybersecurity policies and provide only essential capabilities (i.e., principle of least functionality)
+  - Implementation example PR.PS-01.239: Review all default configuration settings that may potentially impact cybersecurity when installing or upgrading software
+  - Implementation example PR.PS-01.240: Monitor implemented software for deviations from approved baselines
+PR.PS-02: Software is maintained, replaced, and removed commensurate with risk
+  - Implementation example PR.PS-02.241: Perform routine and emergency patching within the timeframes specified in the vulnerability management plan
+  - Implementation example PR.PS-02.242: Update container images, and deploy new container instances to replace rather than update existing instances
+  - Implementation example PR.PS-02.243: Replace end-of-life software and service versions with supported, maintained versions
+  - Implementation example PR.PS-02.244: Uninstall and remove unauthorized software and services that pose undue risks
+  - Implementation example PR.PS-02.245: Uninstall and remove any unnecessary software components (e.g., operating system utilities) that attackers might misuse
+  - Implementation example PR.PS-02.246: Define and implement plans for software and service end-of-life maintenance support and obsolescence
+PR.PS-03: Hardware is maintained, replaced, and removed commensurate with risk
+  - Implementation example PR.PS-03.247: Replace hardware when it lacks needed security capabilities or when it cannot support software with needed security capabilities
+  - Implementation example PR.PS-03.248: Define and implement plans for hardware end-of-life maintenance support and obsolescence
+  - Implementation example PR.PS-03.249: Perform hardware disposal in a secure, responsible, and auditable manner
+PR.PS-04: Log records are generated and made available for continuous monitoring
+  - Implementation example PR.PS-04.250: Configure all operating systems, applications, and services (including cloud-based services) to generate log records
+  - Implementation example PR.PS-04.251: Configure log generators to securely share their logs with the organization's logging infrastructure systems and services
+  - Implementation example PR.PS-04.252: Configure log generators to record the data needed by zero-trust architectures
+PR.PS-05: Installation and execution of unauthorized software are prevented
+  - Implementation example PR.PS-05.253: When risk warrants it, restrict software execution to permitted products only or deny the execution of prohibited and unauthorized software
+  - Implementation example PR.PS-05.254: Verify the source of new software and the software's integrity before installing it
+  - Implementation example PR.PS-05.255: Configure platforms to use only approved DNS services that block access to known malicious domains
+  - Implementation example PR.PS-05.256: Configure platforms to allow the installation of organization-approved software only
+PR.PS-06: Secure software development practices are integrated, and their performance is monitored throughout the software development life cycle
+  - Implementation example PR.PS-06.257: Protect all components of organization-developed software from tampering and unauthorized access
+  - Implementation example PR.PS-06.258: Secure all software produced by the organization, with minimal vulnerabilities in their releases
+  - Implementation example PR.PS-06.259: Maintain the software used in production environments, and securely dispose of software once it is no longer needed

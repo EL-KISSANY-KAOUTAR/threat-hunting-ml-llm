@@ -1,0 +1,23 @@
+NIST CSF 2.0 ID: GV.OV
+Category: Oversight
+Function: GOVERN (GV)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+The organization's cybersecurity risk management strategy, expectations, and policy are established, communicated, and monitored
+
+Category description:
+Results of organization-wide cybersecurity risk management activities and performance are used to inform, improve, and adjust the risk management strategy
+
+Subcategories:
+GV.OV-01: Cybersecurity risk management strategy outcomes are reviewed to inform and adjust strategy and direction
+  - Implementation example GV.OV-01.058: Measure how well the risk management strategy and risk results have helped leaders make decisions and achieve organizational objectives
+  - Implementation example GV.OV-01.059: Examine whether cybersecurity risk strategies that impede operations or innovation should be adjusted
+GV.OV-02: The cybersecurity risk management strategy is reviewed and adjusted to ensure coverage of organizational requirements and risks
+  - Implementation example GV.OV-02.060: Review audit findings to confirm whether the existing cybersecurity strategy has ensured compliance with internal and external requirements
+  - Implementation example GV.OV-02.061: Review the performance oversight of those in cybersecurity-related roles to determine whether policy changes are necessary
+  - Implementation example GV.OV-02.062: Review strategy in light of cybersecurity incidents
+GV.OV-03: Organizational cybersecurity risk management performance is evaluated and reviewed for adjustments needed
+  - Implementation example GV.OV-03.063: Review key performance indicators (KPIs) to ensure that organization-wide policies and procedures achieve objectives
+  - Implementation example GV.OV-03.064: Review key risk indicators (KRIs) to identify risks the organization faces, including likelihood and potential impact
+  - Implementation example GV.OV-03.065: Collect and communicate metrics on cybersecurity risk management with senior leadership

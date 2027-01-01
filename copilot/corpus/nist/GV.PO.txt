@@ -1,0 +1,23 @@
+NIST CSF 2.0 ID: GV.PO
+Category: Policy
+Function: GOVERN (GV)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+The organization's cybersecurity risk management strategy, expectations, and policy are established, communicated, and monitored
+
+Category description:
+Organizational cybersecurity policy is established, communicated, and enforced
+
+Subcategories:
+GV.PO-01: Policy for managing cybersecurity risks is established based on organizational context, cybersecurity strategy, and priorities and is communicated and enforced
+  - Implementation example GV.PO-01.049: Create, disseminate, and maintain an understandable, usable risk management policy with statements of management intent, expectations, and direction
+  - Implementation example GV.PO-01.050: Periodically review policy and supporting processes and procedures to ensure that they align with risk management strategy objectives and priorities, as well as the high-level direction of the cybersecurity policy
+  - Implementation example GV.PO-01.051: Require approval from senior management on policy
+  - Implementation example GV.PO-01.052: Communicate cybersecurity risk management policy and supporting processes and procedures across the organization
+  - Implementation example GV.PO-01.053: Require personnel to acknowledge receipt of policy when first hired, annually, and whenever policy is updated
+GV.PO-02: Policy for managing cybersecurity risks is reviewed, updated, communicated, and enforced to reflect changes in requirements, threats, technology, and organizational mission
+  - Implementation example GV.PO-02.054: Update policy based on periodic reviews of cybersecurity risk management results to ensure that policy and supporting processes and procedures adequately maintain risk at an acceptable level
+  - Implementation example GV.PO-02.055: Provide a timeline for reviewing changes to the organization's risk environment (e.g., changes in risk or in the organization's mission objectives), and communicate recommended policy updates
+  - Implementation example GV.PO-02.056: Update policy to reflect changes in legal and regulatory requirements
+  - Implementation example GV.PO-02.057: Update policy to reflect changes in technology (e.g., adoption of artificial intelligence) and changes to the business (e.g., acquisition of a new business, new contract requirements)

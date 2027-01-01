@@ -1,0 +1,30 @@
+NIST CSF 2.0 ID: RC.RP
+Category: Incident Recovery Plan Execution
+Function: RECOVER (RC)
+Source: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+
+Function description:
+Assets and operations affected by a cybersecurity incident are restored
+
+Category description:
+Restoration activities are performed to ensure operational availability of systems and services affected by cybersecurity incidents
+
+Subcategories:
+RC.RP-01: The recovery portion of the incident response plan is executed once initiated from the incident response process
+  - Implementation example RC.RP-01.346: Begin recovery procedures during or after incident response processes
+  - Implementation example RC.RP-01.347: Make all individuals with recovery responsibilities aware of the plans for recovery and the authorizations required to implement each aspect of the plans
+RC.RP-02: Recovery actions are selected, scoped, prioritized, and performed
+  - Implementation example RC.RP-02.348: Select recovery actions based on the criteria defined in the incident response plan and available resources
+  - Implementation example RC.RP-02.349: Change planned recovery actions based on a reassessment of organizational needs and resources
+RC.RP-03: The integrity of backups and other restoration assets is verified before using them for restoration
+  - Implementation example RC.RP-03.350: Check restoration assets for indicators of compromise, file corruption, and other integrity issues before use
+RC.RP-04: Critical mission functions and cybersecurity risk management are considered to establish post-incident operational norms
+  - Implementation example RC.RP-04.351: Use business impact and system categorization records (including service delivery objectives) to validate that essential services are restored in the appropriate order
+  - Implementation example RC.RP-04.352: Work with system owners to confirm the successful restoration of systems and the return to normal operations
+  - Implementation example RC.RP-04.353: Monitor the performance of restored systems to verify the adequacy of the restoration
+RC.RP-05: The integrity of restored assets is verified, systems and services are restored, and normal operating status is confirmed
+  - Implementation example RC.RP-05.354: Check restored assets for indicators of compromise and remediation of root causes of the incident before production use
+  - Implementation example RC.RP-05.355: Verify the correctness and adequacy of the restoration actions taken before putting a restored system online
+RC.RP-06: The end of incident recovery is declared based on criteria, and incident-related documentation is completed
+  - Implementation example RC.RP-06.356: Prepare an after-action report that documents the incident itself, the response and recovery actions taken, and lessons learned
+  - Implementation example RC.RP-06.357: Declare the end of incident recovery once the criteria are met
