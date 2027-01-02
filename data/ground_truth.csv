@@ -1,0 +1,4 @@
+run_id,campaign,scenario_id,mitre_id,host,start_utc,end_utc,kind,operator,notes
+R-100,1,S06,T1110.001,ubuntu2204,2026-11-27T10:24:00Z,2026-11-27T10:27:00Z,attack,E4,"Test J1 : 12 echecs SSH user faux_user depuis 192.168.174.1 (laptop) ; 20 alertes Wazuh 10:24:23-10:26:55 UTC dont regle 5712 brute force niveau 10 (PROVISOIRE : run_id/scenario a confirmer par E1)"
+R-101,1,S06,T1110.001,ubuntu2204,2026-11-29T15:33:00Z,2026-11-29T15:35:00Z,attack,E2,"Mini-J1 INT-02 : echecs SSH user faux_user2 depuis 192.168.174.1 (laptop) ; 8 alertes Wazuh 15:33:24-15:34:28 UTC dont regle 5712 niveau 10 (PROVISOIRE)"
+R-102,1,S03,T1059.001,SOC-ENDPOINT,2026-11-29T16:16:00Z,2026-11-29T16:19:00Z,attack,E2,"INT02-LAB-TEST : PowerShell -EncodedCommand (payload inoffensif Write-Output) ; regle 92057 niveau 12 a 16:17:48 UTC (PROVISOIRE)"
