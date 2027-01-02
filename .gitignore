@@ -232,3 +232,14 @@ __marimo__/
 # Sorties locales du smoke test ML-02 (donnees artificielles)
 models/rf_smoke.*
 /data/raw/enterprise-attack-20.1.json
+# Jeu de donnees C3 gele (donnees issues d'alertes reelles) : diffuse hors Git, empreinte publiee
+data/dataset_v*.csv
+# Sorties privees des experiences reelles (E3, 31/12/2026) : jamais dans Git
+# (identifiants d'alerte, vocabulaire des lignes de commande du labo, chemins locaux ;
+#  voir results/README_resultats_reels.md)
+models/rf_v1.*
+results/**/predictions_*.csv
+results/**/split_assignment.csv
+results/**/config.json
+results/reception/
+results/precheck/

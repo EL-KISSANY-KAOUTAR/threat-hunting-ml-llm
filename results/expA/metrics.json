@@ -1,0 +1,184 @@
+{
+  "banner": null,
+  "protocol": "A",
+  "target": "a1_class",
+  "selection": {
+    "rows_total": 8206,
+    "excluded_validation_reserved": 0,
+    "excluded_validation_by_campaign": {},
+    "rows_used": 8206,
+    "rows_used_by_class": {
+      "low": 6730,
+      "medium": 1340,
+      "high": 136
+    },
+    "rows_used_by_label_gt": {
+      "attack": 241,
+      "benign": 368,
+      "unlabeled": 7597
+    },
+    "label_gt_used": false,
+    "warnings": [],
+    "rows_train": 6564,
+    "rows_test": 1642,
+    "split_column_disagreements": {
+      "train_rows_with_split_test": 0,
+      "test_rows_with_split_train": 0
+    }
+  },
+  "campaign_types": {
+    "types_seen": {
+      "NoneType": 7597,
+      "int": 609
+    },
+    "converted_float_to_int": 0
+  },
+  "sample_size_checks": {
+    "train_counts": {
+      "low": 5383,
+      "medium": 1072,
+      "high": 109
+    },
+    "cv_fold_train_min": {
+      "low": 4844,
+      "medium": 964,
+      "high": 98
+    },
+    "smote_min_required": 6,
+    "cv_folds_min_required": 10
+  },
+  "support_train": {
+    "low": 5383,
+    "medium": 1072,
+    "high": 109
+  },
+  "support_train_after_smote": {
+    "low": 5383,
+    "medium": 5383,
+    "high": 5383
+  },
+  "cross_validation": {
+    "n_splits": 10,
+    "scope": "80 % d'entrainement",
+    "accuracy": {
+      "per_fold": [
+        0.9969558599695586,
+        1.0,
+        1.0,
+        1.0,
+        0.9954268292682927,
+        1.0,
+        1.0,
+        0.9969512195121951,
+        1.0,
+        1.0
+      ],
+      "mean": 0.9989333908750047,
+      "std": 0.0016762813389722484
+    },
+    "f1_macro": {
+      "per_fold": [
+        0.9962663060126343,
+        1.0,
+        1.0,
+        1.0,
+        0.9580028721524939,
+        1.0,
+        1.0,
+        0.9635802469135802,
+        1.0,
+        1.0
+      ],
+      "mean": 0.9917849425078709,
+      "std": 0.015585974262512339
+    },
+    "precision_macro": {
+      "per_fold": [
+        0.9987654320987654,
+        1.0,
+        1.0,
+        1.0,
+        0.9932098765432098,
+        1.0,
+        1.0,
+        0.9938837920489297,
+        1.0,
+        1.0
+      ],
+      "mean": 0.9985859100690906,
+      "std": 0.002550322152884805
+    },
+    "recall_macro": {
+      "per_fold": [
+        0.9938271604938271,
+        1.0,
+        1.0,
+        1.0,
+        0.9302180685358256,
+        1.0,
+        1.0,
+        0.9393939393939394,
+        1.0,
+        1.0
+      ],
+      "mean": 0.9863439168423593,
+      "std": 0.025914919287046194
+    }
+  },
+  "test": {
+    "class_order": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "per_class": {
+      "low": {
+        "precision": 0.9992581602373887,
+        "recall": 1.0,
+        "f1": 0.9996289424860854,
+        "support_test": 1347
+      },
+      "medium": {
+        "precision": 1.0,
+        "recall": 0.996268656716418,
+        "f1": 0.9981308411214953,
+        "support_test": 268
+      },
+      "high": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support_test": 27
+      }
+    },
+    "confusion_matrix": {
+      "rows": "classe reelle (ordre class_order)",
+      "columns": "classe predite (ordre class_order)",
+      "values": [
+        [
+          1347,
+          0,
+          0
+        ],
+        [
+          1,
+          267,
+          0
+        ],
+        [
+          0,
+          0,
+          27
+        ]
+      ]
+    },
+    "accuracy": 0.9993909866017052
+  },
+  "leakage_transparency": {
+    "a1_class_derived_from_rule_level": true,
+    "rule_level_in_features": true,
+    "runs_in_both_train_and_test": 14,
+    "test_rows_whose_run_is_also_in_train": 131,
+    "note": "a1_class est derivee de rule_level, qui est aussi une entree du modele : des scores eleves sont attendus et ne prouvent pas une capacite de detection independante. Resultat d'une reproduction du protocole de A1, non comparable directement au protocole B."
+  }
+}

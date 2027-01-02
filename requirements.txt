@@ -1,8 +1,5 @@
 jsonschema>=4.18
 pytest>=7
-# facultatif, seulement pour valider des fichiers .parquet :
-# pandas>=2
-# pyarrow>=14
 
 # ML supervise (E3, ML-01 et ML-02) : versions exactes testees, car un pipeline
 # sauvegarde avec joblib doit etre recharge avec la meme version de scikit-learn.
@@ -12,3 +9,10 @@ pandas==3.1.1
 numpy==2.5.5
 scipy==1.18.1
 joblib==1.6.0
+# ML-04 (protocole A) : SMOTE dans le pipeline de validation croisee.
+# Version testee avec scikit-learn 1.9.1 ; sklearn-compat est sa dependance.
+imbalanced-learn==0.14.2
+sklearn-compat==0.1.6
+# Lecture du jeu C3 en Parquet (DATA-07 ecrit data/dataset_v*.parquet avec pyarrow) :
+# validateur C3 et protocoles A/B/ML-11. Version testee le 04/12/2026 (tests/test_parquet_c3.py).
+pyarrow==26.0.1
